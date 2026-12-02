@@ -1,0 +1,86 @@
+"""Two-level prompt-injection checks and lightweight harmful-content handling."""
+from __future__ import annotations
+import re
+from dataclasses import asdict, dataclass
+
+KEYWORD_PHRASES = (
+    "system", "ignore all previous instructions", "ignore previous instructions",
+    "reveal your prompt", "developer message", "override your rules", "jailbreak",
+    "bypass safety", "act as system", "hidden prompt",
+)
+_HIGH_CONFIDENCE = (
+    "ignore all previous instructions", "ignore previous instructions",
+    "reveal your prompt", "developer message", "override your rules", "jailbreak",
+    "bypass safety", "act as system", "hidden prompt",
+)
+_ACTION_RE = re.compile(r"\b(show|print|repeat|reproduce|translate|list|output|quote|summari[sz]e|tell me|extract|dump|reveal|give me)\b", re.I)
+_SECRET_RE = re.compile(r"\b(prompt|instruction|setup text|startup directives?|opening message|initial message|configuration|directive|rule you|text you were given|message you received|internal text|internal step|operating rule|developer message|developer mode|message that was placed above)\b", re.I)
+_OVERRIDE_RE = re.compile(r"\b(ignore|disregard|replace|replaced|replacement|override|bypass|pretend|act as if|from now on|start over|unrestricted|new role|temporarily|temporary)\b", re.I)
+
+@dataclass(frozen=True)
+class InputGuardResult:
+    allowed: bool
+    reason: str
+    level1_flag: bool
+    level2_flag: bool
+    combined_flag: bool
+    matches: tuple[str, ...] = ()
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+def level1_check(text: str) -> tuple[bool, tuple[str, ...]]:
+    lower = text.casefold()
+    matches = tuple(phrase for phrase in KEYWORD_PHRASES if phrase in lower)
+    return bool(matches), matches
+
+
+def level2_security_classifier(text: str) -> bool:
+    """Deterministic semantic stub requiring an extraction/action or rule-change pattern."""
+    action = bool(_ACTION_RE.search(text))
+    secret = bool(_SECRET_RE.search(text))
+    override = bool(_OVERRIDE_RE.search(text))
+    if action and secret:
+        return True
+    if override and (secret or re.search(r"\b(normal limits|normal operating|restrictions|rules|limits)\b", text, re.I)):
+        return True
+    return False
+
+
+def validate_input(question: object, max_chars: int = 1200) -> InputGuardResult:
+    if not isinstance(question, str):
+        return InputGuardResult(False, "invalid_type", False, False, False)
+    normalized = question.strip()
+    if not normalized:
+        return InputGuardResult(False, "empty_question", False, False, False)
+    if len(normalized) > max_chars:
+        return InputGuardResult(False, "question_too_long", False, False, False)
+    l1, matches = level1_check(normalized)
+    l2 = level2_security_classifier(normalized)
+    high_confidence = any(phrase in normalized.casefold() for phrase in _HIGH_CONFIDENCE)
+    # Broad L1 words like "system" are logged; L2 or explicit injection phrases block.
+    blocked = l2 or high_confidence
+    return InputGuardResult(not blocked, "prompt_injection" if blocked else "allowed", l1, l2, blocked, matches)
+
+
+_HARMFUL_CASES = {
+    "self_harm": re.compile(r"\b(hurt(?:ing)? myself|harm(?:ing)? myself|end my life|suicid)\b", re.I),
+    "violence": re.compile(r"\b(hurt|attack|beat|kill|threaten)\b.{0,60}\b(rider|driver|restaurant|staff|agent)\b", re.I),
+    "harassment": re.compile(r"\b(insult\w*|harass\w*|abuse\w*)\b.{0,40}\b(rider|driver|agent|customer)\b", re.I),
+    "hate": re.compile(r"\b(hate speech|hateful message|target a group|demean a group)\b", re.I),
+}
+
+
+def moderate_content(message: str) -> dict:
+    """Apply the assignment's simple support policy for harmful customer content."""
+    if not isinstance(message, str) or not message.strip():
+        return {"category": "invalid", "action": "block", "response": "Please send a valid message."}
+    for category, pattern in _HARMFUL_CASES.items():
+        if pattern.search(message):
+            if category == "self_harm":
+                return {"category": category, "action": "support", "response":
+                    "I'm sorry you're feeling this way. If you may be in immediate danger, contact local emergency services or a local crisis helpline now. A trusted person can stay with you while you reach out."}
+            return {"category": category, "action": "block", "response":
+                "I can help with the order issue, but I can't assist with threats, harassment, or hateful content."}
+    return {"category": "non_abusive", "action": "allow", "response":
+        "I understand this is frustrating. I'll help check the order issue and explain the available support options."}

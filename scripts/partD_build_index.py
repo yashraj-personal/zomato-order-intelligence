@@ -1,0 +1,93 @@
+"""Build or refresh the persistent Part D Chroma index without duplicating IDs."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import chromadb
+
+from src.embeddings import TfidfEmbeddingProvider, load_official_documents
+
+ROOT = Path(__file__).resolve().parents[1]
+COLLECTION_NAME = "zomato_help_center"
+
+
+def main() -> None:
+    documents = load_official_documents(ROOT)
+    flattened = []
+    for doc in documents:
+        if len(doc["chunks"]) != 1:
+            raise AssertionError(f"Policy {doc['doc_id']} split into {len(doc['chunks'])} chunks")
+        flattened.append(doc)
+    provider = TfidfEmbeddingProvider([doc["indexed_text"] for doc in flattened])
+    embeddings = provider.document_vectors
+    embedding_check = provider.validate(embeddings, expected_rows=len(flattened), label="document embeddings")
+    store = ROOT / "chroma_store"
+    store.mkdir(parents=True, exist_ok=True)
+    client = chromadb.PersistentClient(path=str(store))
+    try:
+        collection = client.get_collection(COLLECTION_NAME)
+    except Exception:
+        collection = client.create_collection(COLLECTION_NAME, metadata={"hnsw:space": "cosine"})
+    if (collection.metadata or {}).get("hnsw:space") != "cosine":
+        raise RuntimeError("Existing Chroma collection is not configured for cosine distance; left it untouched")
+    collection.upsert(
+        ids=[doc["doc_id"] for doc in flattened],
+        documents=[doc["indexed_text"] for doc in flattened],
+        embeddings=embeddings.tolist(),
+        metadatas=[{"doc_id": doc["doc_id"], "category": doc["category"]} for doc in flattened],
+    )
+    expected_ids = {doc["doc_id"] for doc in flattened}
+    stored = collection.get(include=["metadatas", "documents"])
+    if collection.count() != len(flattened):
+        raise AssertionError(f"Expected exactly {len(flattened)} unique policies, found {collection.count()}")
+    if set(stored["ids"]) != expected_ids:
+        raise AssertionError("Indexed IDs do not match all official help-centre documents")
+    for doc_id, metadata, indexed_text in zip(stored["ids"], stored["metadatas"], stored["documents"]):
+        source = next(doc for doc in flattened if doc["doc_id"] == doc_id)
+        if metadata != {"doc_id": doc_id, "category": source["category"]} or indexed_text != source["indexed_text"]:
+            raise AssertionError(f"Stored content or metadata mismatch for {doc_id}")
+
+    # Demonstrate persisted cosine retrieval with the required category metadata filter.
+    query = "How do I get a refund for an order cancelled before acceptance?"
+    query_vector = provider.encode([query])
+    provider.validate(query_vector, expected_rows=1, label="query embedding")
+    filtered = collection.query(query_embeddings=query_vector.tolist(), n_results=3,
+                               where={"category": "RF"}, include=["documents", "metadatas", "distances"])
+    filtered_rows = []
+    for i, doc_id in enumerate(filtered["ids"][0]):
+        filtered_rows.append({
+            "doc_id": doc_id,
+            "category": filtered["metadatas"][0][i]["category"],
+            "distance": round(float(filtered["distances"][0][i]), 6),
+            "similarity_1_minus_distance": round(1.0 - float(filtered["distances"][0][i]), 6),
+            "indexed_text": filtered["documents"][0][i],
+        })
+    if not filtered_rows or any(row["category"] != "RF" for row in filtered_rows):
+        raise AssertionError("Metadata-filtered RF query returned invalid results")
+
+    # Reopen the persisted store and verify idempotent count/content.
+    reloaded = chromadb.PersistentClient(path=str(store)).get_collection(COLLECTION_NAME)
+    if reloaded.count() != 18:
+        raise AssertionError(f"Persistent reload has {reloaded.count()} rows instead of 18")
+    result = {
+        "collection": COLLECTION_NAME,
+        "distance_space": collection.metadata.get("hnsw:space"),
+        "count": collection.count(),
+        "indexed_chunks": sum(len(doc["chunks"]) for doc in flattened),
+        "embedding_backend": provider.name,
+        "embedding_dimension": provider.dimension,
+        "embedding_validation": embedding_check,
+        "longest_policy_text_chars": max(len(doc["text"]) for doc in flattened),
+        "longest_indexed_text_chars": max(len(doc["indexed_text"]) for doc in flattened),
+        "chunk_size": 300,
+        "chunk_counts": {"policy_text": sum(len(__import__('src.embeddings', fromlist=['recursive_character_split']).recursive_character_split(d['text'], 300)) for d in flattened),
+                         "indexed_text": sum(len(d["chunks"]) for d in flattened)},
+        "metadata_filtered_query": {"question": query, "where": {"category": "RF"}, "results": filtered_rows},
+        "persistent_reload_count": reloaded.count(),
+    }
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

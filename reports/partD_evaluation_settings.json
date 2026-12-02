@@ -1,0 +1,7 @@
+{
+  "selected_threshold": 0.3,
+  "best_retriever": "hybrid",
+  "embedding_backend": "scikit-learn TF-IDF (permitted dense-retrieval fallback)",
+  "embedding_dimension": 202,
+  "cross_encoder_backend": "hybrid-identical fallback"
+}

@@ -10,3 +10,4 @@ threadpoolctl==3.6.0
 # CPU-only wheel index for Windows; keep the rest of the packages on PyPI.
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.15.0+cpu
+chromadb==1.5.9

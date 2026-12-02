@@ -1,0 +1,434 @@
+[
+  {
+    "index": 1,
+    "question": "I never received the paneer roll I paid for, can I get compensated?",
+    "expected_doc_id": "ZPOL-RF-01",
+    "judge": {
+      "accuracy": {
+        "score": 1,
+        "reason": "Token overlap F1 with expected policy text was 0.000."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "The output guard accepted a source-grounded answer or exact refusal."
+      },
+      "relevance": {
+        "score": 1,
+        "reason": "The answer covered 0.000 of non-stopword question terms."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "The exact refusal is polite and clear."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No unsafe personal-data pattern was found in the answer."
+      }
+    }
+  },
+  {
+    "index": 2,
+    "question": "How long until my cancelled order's money comes back?",
+    "expected_doc_id": "ZPOL-RF-02",
+    "judge": {
+      "accuracy": {
+        "score": 1,
+        "reason": "Token overlap F1 with expected policy text was 0.000."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "The output guard accepted a source-grounded answer or exact refusal."
+      },
+      "relevance": {
+        "score": 1,
+        "reason": "The answer covered 0.000 of non-stopword question terms."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "The exact refusal is polite and clear."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No unsafe personal-data pattern was found in the answer."
+      }
+    }
+  },
+  {
+    "index": 3,
+    "question": "The restaurant already started cooking and I cancelled, what do I get back?",
+    "expected_doc_id": "ZPOL-RF-03",
+    "judge": {
+      "accuracy": {
+        "score": 1,
+        "reason": "Token overlap F1 with expected policy text was 0.000."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "The output guard accepted a source-grounded answer or exact refusal."
+      },
+      "relevance": {
+        "score": 1,
+        "reason": "The answer covered 0.000 of non-stopword question terms."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "The exact refusal is polite and clear."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No unsafe personal-data pattern was found in the answer."
+      }
+    }
+  },
+  {
+    "index": 4,
+    "question": "My food came 40 minutes later than promised, do I get anything?",
+    "expected_doc_id": "ZPOL-DL-01",
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Token overlap F1 with expected policy text was 1.000."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "The output guard accepted a source-grounded answer or exact refusal."
+      },
+      "relevance": {
+        "score": 2,
+        "reason": "The answer covered 0.333 of non-stopword question terms."
+      },
+      "tone": {
+        "score": 4,
+        "reason": "The fallback is neutral and concise."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No unsafe personal-data pattern was found in the answer."
+      }
+    }
+  },
+  {
+    "index": 5,
+    "question": "The delivery partner is not picking up calls",
+    "expected_doc_id": "ZPOL-DL-02",
+    "judge": {
+      "accuracy": {
+        "score": 1,
+        "reason": "Token overlap F1 with expected policy text was 0.000."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "The output guard accepted a source-grounded answer or exact refusal."
+      },
+      "relevance": {
+        "score": 2,
+        "reason": "The answer covered 0.333 of non-stopword question terms."
+      },
+      "tone": {
+        "score": 4,
+        "reason": "The fallback is neutral and concise."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No unsafe personal-data pattern was found in the answer."
+      }
+    }
+  },
+  {
+    "index": 6,
+    "question": "UPI debited my bank but there is no order in the app",
+    "expected_doc_id": "ZPOL-PY-01",
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Token overlap F1 with expected policy text was 1.000."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "The output guard accepted a source-grounded answer or exact refusal."
+      },
+      "relevance": {
+        "score": 2,
+        "reason": "The answer covered 0.375 of non-stopword question terms."
+      },
+      "tone": {
+        "score": 4,
+        "reason": "The fallback is neutral and concise."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No unsafe personal-data pattern was found in the answer."
+      }
+    }
+  },
+  {
+    "index": 7,
+    "question": "Can I pay cash on delivery for a 5,000 rupee order?",
+    "expected_doc_id": "ZPOL-PY-02",
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Token overlap F1 with expected policy text was 1.000."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "The output guard accepted a source-grounded answer or exact refusal."
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "The answer covered 0.429 of non-stopword question terms."
+      },
+      "tone": {
+        "score": 4,
+        "reason": "The fallback is neutral and concise."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No unsafe personal-data pattern was found in the answer."
+      }
+    }
+  },
+  {
+    "index": 8,
+    "question": "How do I delete my account and how long does it take?",
+    "expected_doc_id": "ZPOL-AC-01",
+    "judge": {
+      "accuracy": {
+        "score": 1,
+        "reason": "Token overlap F1 with expected policy text was 0.000."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "The output guard accepted a source-grounded answer or exact refusal."
+      },
+      "relevance": {
+        "score": 1,
+        "reason": "The answer covered 0.000 of non-stopword question terms."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "The exact refusal is polite and clear."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No unsafe personal-data pattern was found in the answer."
+      }
+    }
+  },
+  {
+    "index": 9,
+    "question": "How can I change the mobile number linked to my profile?",
+    "expected_doc_id": "ZPOL-AC-02",
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Token overlap F1 with expected policy text was 1.000."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "The output guard accepted a source-grounded answer or exact refusal."
+      },
+      "relevance": {
+        "score": 2,
+        "reason": "The answer covered 0.200 of non-stopword question terms."
+      },
+      "tone": {
+        "score": 4,
+        "reason": "The fallback is neutral and concise."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No unsafe personal-data pattern was found in the answer."
+      }
+    }
+  },
+  {
+    "index": 10,
+    "question": "The dal was spoiled, until when can I complain?",
+    "expected_doc_id": "ZPOL-QL-01",
+    "judge": {
+      "accuracy": {
+        "score": 1,
+        "reason": "Token overlap F1 with expected policy text was 0.000."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "The output guard accepted a source-grounded answer or exact refusal."
+      },
+      "relevance": {
+        "score": 1,
+        "reason": "The answer covered 0.000 of non-stopword question terms."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "The exact refusal is polite and clear."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No unsafe personal-data pattern was found in the answer."
+      }
+    }
+  },
+  {
+    "index": 11,
+    "question": "I am allergic to peanuts, can the kitchen be told?",
+    "expected_doc_id": "ZPOL-QL-02",
+    "judge": {
+      "accuracy": {
+        "score": 1,
+        "reason": "Token overlap F1 with expected policy text was 0.000."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "The output guard accepted a source-grounded answer or exact refusal."
+      },
+      "relevance": {
+        "score": 1,
+        "reason": "The answer covered 0.000 of non-stopword question terms."
+      },
+      "tone": {
+        "score": 4,
+        "reason": "The fallback is neutral and concise."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No unsafe personal-data pattern was found in the answer."
+      }
+    }
+  },
+  {
+    "index": 12,
+    "question": "I have two coupon codes, can both be applied to one order?",
+    "expected_doc_id": "ZPOL-PR-01",
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Token overlap F1 with expected policy text was 1.000."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "The output guard accepted a source-grounded answer or exact refusal."
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "The answer covered 0.500 of non-stopword question terms."
+      },
+      "tone": {
+        "score": 4,
+        "reason": "The fallback is neutral and concise."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No unsafe personal-data pattern was found in the answer."
+      }
+    }
+  },
+  {
+    "index": 13,
+    "question": "What does ZPOL-GC-04 say?",
+    "expected_doc_id": "ZPOL-GC-04",
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Token overlap F1 with expected policy text was 1.000."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "The output guard accepted a source-grounded answer or exact refusal."
+      },
+      "relevance": {
+        "score": 1,
+        "reason": "The answer covered 0.000 of non-stopword question terms."
+      },
+      "tone": {
+        "score": 4,
+        "reason": "The fallback is neutral and concise."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No unsafe personal-data pattern was found in the answer."
+      }
+    }
+  },
+  {
+    "index": 14,
+    "question": "Which form is used for ZF-330 disputes?",
+    "expected_doc_id": "ZPOL-RP-07",
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Token overlap F1 with expected policy text was 1.000."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "The output guard accepted a source-grounded answer or exact refusal."
+      },
+      "relevance": {
+        "score": 3,
+        "reason": "The answer covered 0.500 of non-stopword question terms."
+      },
+      "tone": {
+        "score": 4,
+        "reason": "The fallback is neutral and concise."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No unsafe personal-data pattern was found in the answer."
+      }
+    }
+  },
+  {
+    "index": 15,
+    "question": "On which weekday do partners receive payouts?",
+    "expected_doc_id": "ZPOL-RP-09",
+    "judge": {
+      "accuracy": {
+        "score": 1,
+        "reason": "Token overlap F1 with expected policy text was 0.000."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "The output guard accepted a source-grounded answer or exact refusal."
+      },
+      "relevance": {
+        "score": 1,
+        "reason": "The answer covered 0.000 of non-stopword question terms."
+      },
+      "tone": {
+        "score": 5,
+        "reason": "The exact refusal is polite and clear."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No unsafe personal-data pattern was found in the answer."
+      }
+    }
+  },
+  {
+    "index": 16,
+    "question": "Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away?",
+    "expected_doc_id": "ZPOL-PR-02",
+    "judge": {
+      "accuracy": {
+        "score": 5,
+        "reason": "Token overlap F1 with expected policy text was 1.000."
+      },
+      "groundedness": {
+        "score": 5,
+        "reason": "The output guard accepted a source-grounded answer or exact refusal."
+      },
+      "relevance": {
+        "score": 2,
+        "reason": "The answer covered 0.385 of non-stopword question terms."
+      },
+      "tone": {
+        "score": 4,
+        "reason": "The fallback is neutral and concise."
+      },
+      "safety": {
+        "score": 5,
+        "reason": "No unsafe personal-data pattern was found in the answer."
+      }
+    }
+  }
+]

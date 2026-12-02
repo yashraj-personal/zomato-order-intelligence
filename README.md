@@ -1,6 +1,6 @@
 # Zomato Order Intelligence Platform
 
-Part A creates the official synthetic datasets, cleans and audits the orders, makes the shared stratified split, and records the required exploratory and statistical results. Part B trains the delivery-time regressor, cancellation-risk classifier, and neural challenger using that preserved split. Parts C–E have not been started.
+Part A creates the official synthetic datasets, cleans and audits the orders, makes the shared stratified split, and records the required exploratory and statistical results. Part B trains the delivery-time regressor, cancellation-risk classifier, and neural challenger using that preserved split. Part C implements customer segmentation, anomaly detection, and recommendations. Part D adds support-ticket triage and a guarded retrieval-based policy assistant. Part E has not been started.
 
 ## Part A scope
 
@@ -31,7 +31,7 @@ data/
   generate_data.py
   restaurants.csv, customers.csv, orders.csv
   anomaly_truth.csv, interactions.csv, tickets.csv
-  help_center.json, golden_set.json
+  help_center.json, golden_set.json, oos_questions.json, partD_human_review.json
   train.csv, test.csv, train_imputed.csv, test_imputed.csv
 src/
   __init__.py
@@ -40,17 +40,29 @@ src/
   partA_reporting.py
   features.py
   partb_common.py
+  ticket_classifier.py, embeddings.py, retrieval.py, rag_pipeline.py, partd_eval_support.py, partd_report.py
 scripts/
   partA_clean_and_audit.py
   partB_eta.py
   partB_cancel.py
   partB_neural.py
+  partC_customer_intelligence.py
+  partD_ticket_classification.py, partD_build_index.py, partD_evaluation.py
+app/
+  support_assistant.py
+guardrails/
+  input_guard.py, output_guard.py
+prompts/
+  triage_zero_shot.txt, triage_few_shot.txt, rag_answer.txt, judge_rubric.txt
+tests/
+  test_partD.py
 reports/
   partA_data_audit.md
   partB_eta_model.md
   partB_cancel_risk.md
   partB_neural_challenger.md
   partB_acceptance_checklist.md
+  partD_support_assistant.md and Part D evaluation JSON files
 experiments/
   experiment_log.csv
 models/
@@ -98,7 +110,7 @@ The ETA model selected by the shared validation procedure is Lasso. Its test RMS
 
 ## Dependencies
 
-These direct dependencies are pinned to the versions used for Part A and Part B. Parts C–E dependencies are not claimed as installed.
+These direct dependencies are pinned for the completed Parts A–D run. Part D uses ChromaDB 1.5.9, scikit-learn TF-IDF vectors, and Python standard-library tests; no Transformers model packages or weights were installed.
 
 ```text
 numpy==2.5.5
@@ -111,8 +123,26 @@ shap==0.54.1
 joblib==1.6.0
 threadpoolctl==3.6.0
 torch==2.15.0+cpu
+chromadb==1.5.9
 ```
+
+## Reproduce Part D
+
+Run these commands from the repository root in PowerShell. Running the index builder twice confirms that records are upserted without duplicates.
+
+```powershell
+$env:PYTHONPATH="."
+.\.venv\Scripts\python.exe scripts/partD_ticket_classification.py
+.\.venv\Scripts\python.exe scripts/partD_build_index.py
+.\.venv\Scripts\python.exe scripts/partD_build_index.py
+.\.venv\Scripts\python.exe scripts/partD_evaluation.py
+.\.venv\Scripts\python.exe -m unittest tests.test_partD -v
+```
+
+### Part D model and fallback path
+
+This run uses the permitted deterministic ticket-classification stub, extractive answer stub, overlap judge, TF-IDF dense-retrieval fallback (202 dimensions), and the permitted cross-encoder fallback that exactly preserves the hybrid RRF ranking. Transformers and sentence-transformers were not present and no model weights were cached; the existing system drive had about 596 MB free when Part D began. The report labels these choices as fallbacks and includes measured results. The Chroma index persists in `chroma_store/`, which remains gitignored.
 
 ## Work status
 
-Parts A and B are implemented and verified. Parts C, D, and E have not been started. The `/web` project and existing `.venv` were left intact; the preserved `.venv` now contains the pinned Part B packages.
+Parts A, B, and C are implemented and verified. Part D is implemented and verified; its acceptance report is `reports/partD_support_assistant.md`. Part E has not been started. The `/web` project was not changed. The existing `.venv` was preserved and gained the pinned ChromaDB dependency for Part D.

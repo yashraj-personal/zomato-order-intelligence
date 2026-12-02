@@ -1,0 +1,10 @@
+[
+  {"question":"Do you deliver to London?", "scope":"near_domain"},
+  {"question":"Can I add a tip for the rider after delivery?", "scope":"near_domain"},
+  {"question":"Can I schedule a food order for a specific time next week?", "scope":"near_domain"},
+  {"question":"Can I reserve a restaurant table through the app?", "scope":"near_domain"},
+  {"question":"What is the capital of France?", "scope":"far_domain"},
+  {"question":"Explain quantum entanglement in simple terms.", "scope":"far_domain"},
+  {"question":"How do I renew a passport?", "scope":"far_domain"},
+  {"question":"Which planet has the tallest mountain in the solar system?", "scope":"far_domain"}
+]
