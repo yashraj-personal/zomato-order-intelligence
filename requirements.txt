@@ -1,2 +1,12 @@
 numpy==2.5.5
 pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.9.1
+xgboost==3.4.1
+imbalanced-learn==0.14.2
+shap==0.54.1
+joblib==1.6.0
+threadpoolctl==3.6.0
+# CPU-only wheel index for Windows; keep the rest of the packages on PyPI.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu

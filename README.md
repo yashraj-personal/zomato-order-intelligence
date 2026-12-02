@@ -1,12 +1,12 @@
 # Zomato Order Intelligence Platform
 
-Part A creates the official synthetic datasets, cleans and audits the orders, makes the shared stratified split, and records the required exploratory and statistical results. The project is being completed in order; **only Part A is implemented in this checkout so far.**
+Part A creates the official synthetic datasets, cleans and audits the orders, makes the shared stratified split, and records the required exploratory and statistical results. Part B trains the delivery-time regressor, cancellation-risk classifier, and neural challenger using that preserved split. Parts C–E have not been started.
 
 ## Part A scope
 
 The data generator is the script printed in the official capstone brief, preserved without logic or seed changes. It uses seed 2026. The Part A cleaner applies duplicate removal, string normalization, explicit type correction, and impossible-value removal in that order. Training and test data are split with seed 42 before outlier fences, imputation, EDA, or hypothesis testing. Fences and imputation values are learned from training rows only.
 
-The existing local `.venv` was preserved and not modified. It uses Python 3.12.10, NumPy 2.5.5, and pandas 3.1.2. Part A's statistical-test calculations use small self-contained implementations and the Python standard library, so no extra package is needed for this Part.
+The existing local `.venv` was preserved in place. Part B dependencies were installed into it without changing NumPy 2.5.5 or pandas 3.1.2. Part A's statistical-test calculations use small self-contained implementations and the Python standard library.
 
 ## Orders data dictionary
 
@@ -38,16 +38,32 @@ src/
   cleaning.py
   statistics.py
   partA_reporting.py
+  features.py
+  partb_common.py
 scripts/
   partA_clean_and_audit.py
+  partB_eta.py
+  partB_cancel.py
+  partB_neural.py
 reports/
   partA_data_audit.md
-web/                 separate Next.js project; not changed by Part A
+  partB_eta_model.md
+  partB_cancel_risk.md
+  partB_neural_challenger.md
+  partB_acceptance_checklist.md
+experiments/
+  experiment_log.csv
+models/
+  eta_pipeline.joblib
+  cancel_pipeline.joblib
+  cancel_threshold.json
+  cancel_mlp.pt
+web/                 separate Next.js project; left untouched
 ```
 
 ## Environment setup
 
-For a fresh Python 3.12 checkout, create and activate a project environment, then install the pinned Part A requirements. In this supplied checkout, the already-existing `.venv` was used as-is.
+For a fresh Python 3.12 checkout, create and activate a project environment, then install the pinned requirements. The CPU-only PyTorch wheel is selected from the official CPU wheel index declared in `requirements.txt`.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -67,15 +83,36 @@ $env:PYTHONPATH="."
 
 The first command prints generated record counts. The second prints the cleaned row count, train/test sizes, outlier flags, imputation status, successful merge checks, maximum Pandas/NumPy difference, four statistical-test results, confidence interval, and the final assertion status. Exact measured results are in `reports/partA_data_audit.md` and are calculated at execution time rather than copied from reference values.
 
+## Reproduce Part B
+
+Part B consumes the existing Part A outputs; do not rerun the generator when reproducing only Part B. Run from the repository root in PowerShell:
+
+```powershell
+$env:PYTHONPATH="."
+.\.venv\Scripts\python.exe scripts\partB_eta.py
+.\.venv\Scripts\python.exe scripts\partB_cancel.py
+.\.venv\Scripts\python.exe scripts\partB_neural.py
+```
+
+The ETA model selected by the shared validation procedure is Lasso. Its test RMSE is 5.7765 minutes versus the 12.5805-minute mean-baseline RMSE, a measured 54.08% reduction. The cancellation model selected by five-fold PR-AUC is default Logistic Regression; its training OOF cost threshold is 0.15. The neural challenger was evaluated at that same threshold; the measured comparison and serving recommendation are in the Stage 3 report. Reports, experiment log, model hashes, and the itemized acceptance checklist are under `reports/` and `experiments/`.
+
 ## Dependencies
 
-The pinned versions below match the packages already present in the preserved local environment. Parts B–E dependencies are not claimed as installed or completed.
+These direct dependencies are pinned to the versions used for Part A and Part B. Parts C–E dependencies are not claimed as installed.
 
 ```text
 numpy==2.5.5
 pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.9.1
+xgboost==3.4.1
+imbalanced-learn==0.14.2
+shap==0.54.1
+joblib==1.6.0
+threadpoolctl==3.6.0
+torch==2.15.0+cpu
 ```
 
 ## Work status
 
-The repository currently implements Part A only. Parts B, C, D, and E have not been started. No commit or push was made. The `/web` project and the existing `.venv` were left intact.
+Parts A and B are implemented and verified. Parts C, D, and E have not been started. The `/web` project and existing `.venv` were left intact; the preserved `.venv` now contains the pinned Part B packages.
