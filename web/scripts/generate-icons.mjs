@@ -4,23 +4,26 @@ import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+const source = path.resolve(here, "../public/brand/icon.webp");
 const output = path.resolve(here, "../public/icons");
-const red = "#df1c2f";
-const whiteMark = "<circle cx='256' cy='256' r='148' fill='none' stroke='white' stroke-width='26'/><path d='M174 180h164v40H220v38h102v40H220v42h118v40H174z' fill='white'/>";
+const red = { r: 223, g: 28, b: 47, alpha: 1 };
 
 await mkdir(output, { recursive: true });
 
-function iconSvg(size, maskable = false) {
-  const markScale = maskable ? "translate(0 0) scale(.78) translate(72 72)" : "";
-  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="${red}"/><g transform="${markScale}">${whiteMark}</g></svg>`);
+for (const [name, size] of [
+  ["icon-192.png", 192],
+  ["icon-512.png", 512],
+  ["apple-touch-icon.png", 180],
+  ["favicon-32.png", 32],
+]) {
+  await sharp(source).resize(size, size, { fit: "cover" }).png().toFile(path.join(output, name));
 }
 
-for (const [name, size, maskable] of [
-  ["icon-192.png", 192, false],
-  ["icon-512.png", 512, false],
-  ["icon-maskable-512.png", 512, true],
-  ["apple-touch-icon.png", 180, false],
-  ["favicon-32.png", 32, false],
-]) {
-  await sharp(iconSvg(size, maskable)).png().toFile(path.join(output, name));
-}
+const size = 512;
+const innerSize = Math.round(size * 0.78);
+const padding = Math.floor((size - innerSize) / 2);
+const mark = await sharp(source).resize(innerSize, innerSize, { fit: "cover" }).png().toBuffer();
+await sharp({ create: { width: size, height: size, channels: 4, background: red } })
+  .composite([{ input: mark, left: padding, top: padding }])
+  .png()
+  .toFile(path.join(output, "icon-maskable-512.png"));

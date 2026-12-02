@@ -7,7 +7,7 @@ import { MascotLoader } from "@/components/mascot-loader";
 import { useAppContext } from "@/components/providers";
 import { predictCancellation, predictETA } from "@/lib/api-client";
 import type { CancellationResponse, ETAResponse } from "@/lib/api-types";
-import { localDateTimeValue, shortVersion } from "@/lib/format";
+import { localDateTimeValue, shortVersion, waitForMinimumLoadingTime } from "@/lib/format";
 import { createDefaultOrderValues, validateOrder, type FormErrors, type OrderFormValues } from "@/lib/validation";
 
 type Mode = "eta" | "cancellation";
@@ -64,16 +64,21 @@ export function PredictionForm({ mode }: { mode: Mode }) {
     }
 
     setLoading(true);
+    const startedAt = Date.now();
     const controller = new AbortController();
     requestController.current = controller;
     try {
       const response = mode === "eta"
         ? await predictETA(checked.payload, apiBaseUrl, controller.signal)
         : await predictCancellation(checked.payload, apiBaseUrl, controller.signal);
+      await waitForMinimumLoadingTime(startedAt);
       if (requestController.current === controller && !controller.signal.aborted) setResult(response);
     } catch (error) {
       if (requestController.current === controller && !controller.signal.aborted) {
-        setRequestError(error instanceof Error ? error.message : "The prediction request failed.");
+        await waitForMinimumLoadingTime(startedAt);
+        if (requestController.current === controller && !controller.signal.aborted) {
+          setRequestError(error instanceof Error ? error.message : "The prediction request failed.");
+        }
       }
     } finally {
       if (requestController.current === controller) {
@@ -191,7 +196,7 @@ export function PredictionForm({ mode }: { mode: Mode }) {
           </button>
           <button className="button button-quiet" type="button" onClick={reset}>Reset inputs</button>
         </div>
-        {loading && <MascotLoader compact label={isEta ? "Asking the ETA model" : "Asking the cancellation model"} />}
+        {loading && <MascotLoader compact mascot={isEta ? 2 : 3} label={isEta ? "Asking the ETA model" : "Asking the cancellation model"} />}
       </form>
 
       <aside className="result-column">

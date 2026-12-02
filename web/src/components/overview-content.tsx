@@ -1,15 +1,17 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
 import { MascotLoader } from "@/components/mascot-loader";
 import { useAppContext } from "@/components/providers";
 import { formatApiStatus } from "@/lib/format";
+import { withBasePath } from "@/lib/paths";
 
-const features: { title: string; detail: string; href: string; icon: IconName; badge: string; state: "live" | "offline" | "limited" }[] = [
-  { title: "Delivery time intelligence", detail: "Estimate delivery minutes from the saved ETA model.", href: "/eta", icon: "clock", badge: "Model API", state: "live" },
-  { title: "Cancellation risk", detail: "Review the returned probability and the saved decision threshold.", href: "/cancellation", icon: "shield", badge: "Model API", state: "live" },
-  { title: "AI Support Assistant", detail: "Ask about the supported order, refund, payment, and delivery policies.", href: "/support", icon: "chat", badge: "Support API", state: "limited" },
+const features: { title: string; detail: string; href: string; icon: IconName; badge: string; state: "live" | "offline" | "limited"; mascot?: 2 | 3 | 4 }[] = [
+  { title: "Delivery time intelligence", detail: "Estimate delivery minutes from the saved ETA model.", href: "/eta", icon: "clock", badge: "Model API", state: "live", mascot: 2 },
+  { title: "Cancellation risk", detail: "Review the returned probability and the saved decision threshold.", href: "/cancellation", icon: "shield", badge: "Model API", state: "live", mascot: 3 },
+  { title: "AI Support Assistant", detail: "Ask about the supported order, refund, payment, and delivery policies.", href: "/support", icon: "chat", badge: "Support API", state: "limited", mascot: 4 },
   { title: "Customer intelligence", detail: "Explore the verified customer segments from Part C.", href: "/insights#segments", icon: "chart", badge: "Offline analysis", state: "offline" },
   { title: "Anomaly detection", detail: "Compare the tested methods against the labelled project set.", href: "/insights#anomalies", icon: "spark", badge: "Offline analysis", state: "offline" },
   { title: "Restaurant recommendations", detail: "Review the measured item-based recommendation results.", href: "/insights#recommendations", icon: "arrowUp", badge: "Offline analysis", state: "offline" },
@@ -23,7 +25,7 @@ export function OverviewContent() {
     <div className="page-stack">
       <section className="overview-hero">
         <div className="hero-copy">
-          <span className="eyebrow"><span className="hero-spark" />ORDER INTELLIGENCE PLATFORM</span>
+          <span className="eyebrow"><span className="hero-spark" />ZOMATO ORDER INTELLIGENCE</span>
           <h1>Every order.<br /><span>Smarter decisions.</span></h1>
           <p>Predict delivery times, assess cancellation risk, and resolve customer questions with machine-learning systems built around real project data.</p>
           <div className="hero-actions">
@@ -34,11 +36,10 @@ export function OverviewContent() {
           <div className="hero-note"><span className={"status-dot status-" + connectionStatus} />{apiBaseUrl ? formatApiStatus(connectionStatus) + " · status is checked against the configured backend" : "Set a backend URL to enable live model requests"}</div>
         </div>
         <div className="hero-art-wrap">
-          <div className="hero-banner" role="img" aria-label="Food delivery and order intelligence">
-            <div className="hero-banner-copy"><span>Order intelligence</span><strong>Every order<br />in motion.</strong><small>ETA · Risk · Support</small></div>
-            <div className="hero-banner-food" aria-hidden="true"><span>🍕</span><span>🥡</span><span>🛵</span></div>
+          <div className="hero-banner">
+            <Image className="hero-banner-image" src={withBasePath("/brand/banner.webp")} alt="Zomato Order Intelligence food delivery banner" width={1600} height={600} priority sizes="(max-width: 1020px) 100vw, 50vw" />
           </div>
-          <div className="hero-art-caption"><span>FastAPI · Saved models</span><span>Human oversight included</span></div>
+          <div className="hero-art-caption"><span>ETA · Risk · Support</span><span>People stay in control</span><Image src={withBasePath("/mascots/mascot-1.webp")} alt="" width={40} height={51} /></div>
         </div>
       </section>
 
@@ -57,8 +58,9 @@ export function OverviewContent() {
         </div>
         <div className="feature-grid">
           {features.map((feature) => (
-            <Link className="surface-card feature-card" href={feature.href} key={feature.title}>
+            <Link className={"surface-card feature-card" + (feature.mascot ? " feature-card-has-mascot" : "")} href={feature.href} key={feature.title}>
               <div className="feature-card-top"><span className="feature-icon"><Icon name={feature.icon} size={20} /></span><span className={"feature-badge feature-" + feature.state}>{feature.badge}</span></div>
+              {feature.mascot && <Image className="feature-mascot" src={withBasePath(`/mascots/mascot-${feature.mascot}.webp`)} alt="" width={40} height={48} />}
               <h3>{feature.title}</h3><p>{feature.detail}</p>
               <span className="feature-link">Open section <Icon name="arrow" size={15} /></span>
             </Link>

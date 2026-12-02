@@ -13,6 +13,7 @@ import {
 import { API_URL_STORAGE_KEY, getInitialApiBaseUrl, normalizeApiBaseUrl } from "@/lib/api-config";
 import { getHealth, getInfo, getRoot } from "@/lib/api-client";
 import type { ApiInfo } from "@/lib/api-types";
+import { withBasePath } from "@/lib/paths";
 
 export type Theme = "light" | "dark";
 export type ConnectionStatus = "unconfigured" | "connecting" | "connected" | "offline" | "error";
@@ -137,7 +138,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     else if (!initialUrl) setConnectionStatus("unconfigured");
 
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+      navigator.serviceWorker.register(withBasePath("/sw.js")).catch(() => undefined);
     }
     return () => {
       connectionRequestId.current += 1;

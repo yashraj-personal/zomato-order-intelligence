@@ -6,5 +6,5 @@ export function normalizeApiBaseUrl(value: string): string {
 }
 
 export function getInitialApiBaseUrl(): string {
-  return ENV_API_BASE_URL;
+  return ENV_API_BASE_URL || (process.env.NODE_ENV === "development" ? "/api" : "");
 }

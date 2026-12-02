@@ -1,11 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { formatApiStatus } from "@/lib/format";
 import { useAppContext } from "@/components/providers";
 import { Icon, type IconName } from "@/components/icons";
+import { withBasePath } from "@/lib/paths";
 
 const navigation: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: "Overview", icon: "home" },
@@ -122,12 +124,18 @@ function NavigationLink({ href, label, icon, mobile = false, onClick }: {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { connectionStatus, isOnline } = useAppContext();
+  const [showSplash, setShowSplash] = useState(true);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreButtonRef = useRef<HTMLButtonElement | null>(null);
   const pathname = usePathname().replace(/\/$/, "") || "/";
   const primaryMobile = navigation.slice(0, 4);
   const moreLinks = navigation.slice(4);
   const moreActive = moreLinks.some((item) => item.href === pathname);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShowSplash(false), 2_000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (!moreOpen) return;
@@ -144,10 +152,18 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">Skip to main content</a>
+      {showSplash && (
+        <div className="app-splash" role="status" aria-live="polite">
+          <Image className="splash-brand-icon" src={withBasePath("/brand/icon.webp")} alt="" width={72} height={72} priority />
+          <Image className="splash-mascot" src={withBasePath("/mascots/mascot-1.webp")} alt="" width={112} height={136} priority />
+          <strong>Zomato Order Intelligence</strong>
+          <span>Getting your workspace ready</span>
+        </div>
+      )}
       <aside className="desktop-sidebar">
-        <Link className="brand-lockup" href="/" aria-label="Order Intelligence overview">
-          <span className="brand-icon" aria-hidden="true">Z</span>
-          <span className="brand-copy"><strong>Order</strong><small>INTELLIGENCE</small></span>
+        <Link className="brand-lockup" href="/" aria-label="Zomato Order Intelligence overview">
+          <Image className="brand-icon" src={withBasePath("/brand/icon.webp")} alt="" width={42} height={42} priority />
+          <span className="brand-copy"><strong>Zomato</strong><small>ORDER INTELLIGENCE</small></span>
         </Link>
         <div className="sidebar-label">Workspace</div>
         <nav className="side-navigation" aria-label="Main navigation">
@@ -164,9 +180,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="app-main">
         <header className="topbar">
-          <Link className="mobile-brand" href="/" aria-label="Order Intelligence overview">
-            <span className="mobile-brand-icon" aria-hidden="true">Z</span>
-            <span>Order Intelligence</span>
+          <Link className="mobile-brand" href="/" aria-label="Zomato Order Intelligence overview">
+            <Image className="mobile-brand-icon" src={withBasePath("/brand/icon.webp")} alt="" width={32} height={32} priority />
+            <span className="mobile-brand-copy"><strong>Zomato</strong><small>Order Intelligence</small></span>
           </Link>
           <div className="topbar-spacer" />
           <Link className={"connection-pill connection-" + connectionStatus} href="/settings" aria-label={"Backend status: " + formatApiStatus(connectionStatus)}>

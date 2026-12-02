@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { askSupport } from "@/lib/api-client";
@@ -7,6 +8,8 @@ import type { SupportResponse } from "@/lib/api-types";
 import { useAppContext } from "@/components/providers";
 import { Icon } from "@/components/icons";
 import { MascotLoader } from "@/components/mascot-loader";
+import { waitForMinimumLoadingTime } from "@/lib/format";
+import { withBasePath } from "@/lib/paths";
 
 interface ChatMessage {
   id: number;
@@ -72,18 +75,23 @@ export function SupportChat() {
     setError("");
     requestActive.current = true;
     setPending(true);
+    const startedAt = Date.now();
     const controller = new AbortController();
     requestController.current = controller;
     try {
       const response = await askSupport(text, apiBaseUrl, controller.signal);
+      await waitForMinimumLoadingTime(startedAt);
       if (requestController.current === controller && !controller.signal.aborted) {
         setMessages((current) => [...current, { id: ++messageSequence.current, role: "assistant", text: response.answer, response }]);
       }
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : "The support request failed.";
       if (!controller.signal.aborted && requestController.current === controller) {
-        setError(message);
-        setFailedRequest({ text, messageId: id });
+        await waitForMinimumLoadingTime(startedAt);
+        if (!controller.signal.aborted && requestController.current === controller) {
+          setError(message);
+          setFailedRequest({ text, messageId: id });
+        }
       }
     } finally {
       if (requestController.current === controller) {
@@ -116,15 +124,15 @@ export function SupportChat() {
   return (
     <section className="surface-card chat-card">
       <div className="chat-toolbar">
-        <div className="chat-assistant-mark"><span className="assistant-online" /></div>
-        <div className="chat-toolbar-copy"><strong>Order Support</strong><span>Answers grounded in the support policies</span></div>
+        <div className="chat-assistant-mark"><Image src={withBasePath("/brand/icon.webp")} alt="" width={30} height={30} /><span className="assistant-online" /></div>
+        <div className="chat-toolbar-copy"><strong>Zomato Order Intelligence Support</strong><span>Answers grounded in the support policies</span></div>
         <button className="button button-quiet button-small" type="button" onClick={clearConversation} disabled={!messages.length && !pending}>Clear conversation</button>
       </div>
 
       <div className="chat-window" role="log" aria-live="polite" aria-relevant="additions text" aria-busy={pending} aria-label="Support conversation">
         {!messages.length && !pending && (
           <div className="chat-empty">
-            <div className="support-welcome-sticker" role="img" aria-label="Support agent ready to help"><span aria-hidden="true">🎧</span><Icon name="chat" size={22} /></div>
+            <div className="support-welcome-sticker"><Image src={withBasePath("/mascots/support-1.webp")} alt="Support agent ready to help" width={88} height={116} /><Icon name="chat" size={22} /></div>
             <span className="eyebrow">Welcome to support</span>
             <h2>What can we help with?</h2>
             <p>Ask about delivery, refunds, payment, or the policies available to this assistant.</p>
@@ -135,13 +143,13 @@ export function SupportChat() {
         )}
         {messages.map((message) => (
           <article className={"chat-message chat-message-" + message.role} key={message.id}>
-            <div className="chat-avatar" aria-hidden="true">{message.role === "user" ? <Icon name="user" size={14} /> : "Z"}</div>
+            <div className="chat-avatar" aria-hidden="true">{message.role === "user" ? <Icon name="user" size={14} /> : <Image src={withBasePath("/mascots/support-4.webp")} alt="" width={28} height={28} />}</div>
             <div className="chat-bubble">
-              <span className="chat-sender">{message.role === "user" ? "You" : "Order Support"}</span>
+              <span className="chat-sender">{message.role === "user" ? "You" : "Zomato Order Intelligence"}</span>
               <p>{message.text}</p>
               {message.response && (
                 <div className="response-details">
-                  {message.response.refused && <div className="refusal-note"><Icon name="shield" size={15} /> The assistant declined this question.</div>}
+                  {message.response.refused && <div className="refusal-note"><Image src={withBasePath("/mascots/support-3.webp")} alt="" width={22} height={24} /><span>The assistant declined this question.</span></div>}
                   <button className="details-toggle" type="button" aria-expanded={expanded === message.id} onClick={() => setExpanded((current) => current === message.id ? null : message.id)}>
                     Sources and guardrail details <Icon name={expanded === message.id ? "close" : "chevron"} size={15} />
                   </button>
@@ -160,7 +168,7 @@ export function SupportChat() {
             </div>
           </article>
         ))}
-        {pending && <div className="chat-pending"><MascotLoader collection="support" compact label="Waiting for the real support response" /></div>}
+        {pending && <div className="chat-pending"><MascotLoader collection="support" supportSticker={2} compact label="Waiting for the real support response" /></div>}
         <div ref={lastMessage} />
       </div>
 

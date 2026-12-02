@@ -4,9 +4,10 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
 import { MascotLoader } from "@/components/mascot-loader";
 import { useAppContext } from "@/components/providers";
-import { formatApiStatus, shortVersion } from "@/lib/format";
+import { formatApiStatus, shortVersion, waitForMinimumLoadingTime } from "@/lib/format";
 
 function validHttpUrl(value: string): boolean {
+  if (value === "/api") return true;
   try {
     const url = new URL(value);
     return (url.protocol === "http:" || url.protocol === "https:")
@@ -54,8 +55,10 @@ export function SettingsContent() {
     }
     testingRef.current = true;
     setTesting(true);
+    const startedAt = Date.now();
     try {
       const result = await refreshConnection(normalized);
+      await waitForMinimumLoadingTime(startedAt);
       setTestMessage(result.status === "connected"
         ? "The root, health, and model information routes responded."
         : result.status === "offline"
@@ -72,7 +75,7 @@ export function SettingsContent() {
       <section className="page-intro">
         <span className="eyebrow">System health</span>
         <h1>Settings & connection</h1>
-        <p>Set the browser-side FastAPI address and inspect live model metadata when the backend responds.</p>
+      <p>Use the local development proxy or a reachable FastAPI address to inspect live model metadata.</p>
       </section>
 
       <section id="health" className="settings-grid">
@@ -86,8 +89,8 @@ export function SettingsContent() {
           <form onSubmit={(event) => void saveAndTest(event)}>
             <label className="field">
               <span>API base URL</span>
-              <input type="url" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="http://localhost:8000" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
-              <small>Use the FastAPI host and port without a route suffix.</small>
+              <input type="text" inputMode="url" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="/api or http://localhost:8000" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+              <small>Use /api during local development, or a FastAPI host and port without a route suffix.</small>
               {urlError && <small className="field-error" role="alert">{urlError}</small>}
             </label>
             <div className="form-actions">
@@ -106,10 +109,10 @@ export function SettingsContent() {
         </div>
 
         <aside className="surface-card cors-card">
-          <span className="eyebrow">Network note</span>
-          <h2>Cross-origin access</h2>
-          <p>The checked-out FastAPI app does not set CORS middleware. A frontend served from a different origin, including localhost:3000 calling localhost:8000, can be blocked by the browser.</p>
-          <p>The backend owner must allow the frontend origin for GET, POST, and OPTIONS requests with the Content-Type header, or serve the static frontend and API from one origin. The frontend repository will not change Python files.</p>
+          <span className="eyebrow">Hosting note</span>
+          <h2>Local proxy and hosted API</h2>
+          <p>On localhost, the Next.js development server forwards /api requests to FastAPI, so the browser does not need cross-origin access.</p>
+          <p>GitHub Pages hosts only the static frontend. For live requests on the hosted site, deploy FastAPI separately, enter its public base URL in Settings, and allow the Pages site origin through backend CORS.</p>
           <div className="status-footnote"><Icon name="wifi" size={16} />Connection status comes from actual backend responses.</div>
         </aside>
       </section>

@@ -22,3 +22,10 @@ export function formatApiStatus(status: string): string {
   };
   return labels[status] ?? status;
 }
+
+export function waitForMinimumLoadingTime(startedAt: number, minimumMs = 2_000): Promise<void> {
+  const remaining = Math.max(0, minimumMs - (Date.now() - startedAt));
+  return remaining === 0
+    ? Promise.resolve()
+    : new Promise((resolve) => setTimeout(resolve, remaining));
+}

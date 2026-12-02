@@ -1,6 +1,9 @@
 const CACHE_PREFIX = "zoi-order-intelligence-";
-const CACHE_NAME = CACHE_PREFIX + "shell-v2";
-const APP_ROUTES = ["/", "/eta/", "/cancellation/", "/support/", "/insights/", "/settings/", "/offline/"];
+const CACHE_NAME = CACHE_PREFIX + "shell-v3";
+const BASE_PATH = new URL(self.registration.scope).pathname.replace(/\/$/, "");
+const OFFLINE_URL = BASE_PATH + "/offline/";
+const APP_ROUTES = ["/", "/eta/", "/cancellation/", "/support/", "/insights/", "/settings/", "/offline/"]
+  .map((route) => BASE_PATH + route);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -34,7 +37,7 @@ self.addEventListener("fetch", (event) => {
         return response;
       }).catch(async () => {
         const cached = await caches.match(request, { ignoreSearch: true });
-        return cached || await caches.match("/offline/");
+        return cached || await caches.match(OFFLINE_URL);
       }),
     );
     return;

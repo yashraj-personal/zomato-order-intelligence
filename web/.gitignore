@@ -12,6 +12,10 @@ ios/
 /public/**/*.jpeg
 /public/**/*.gif
 /public/**/*.svg
+!/public/brand/
+!/public/brand/*.webp
+!/public/mascots/
+!/public/mascots/*.webp
 .DS_Store
 *.tsbuildinfo
 npm-debug.log*

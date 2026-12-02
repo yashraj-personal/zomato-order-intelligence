@@ -1,92 +1,53 @@
-# Order Intelligence frontend
+# Zomato Order Intelligence
 
-This folder contains the Next.js App Router frontend. All browser API calls use the FastAPI contracts in the repository's app/main.py and app/schemas.py. There are no mocked predictions or support answers.
+The frontend is a Next.js app that calls the repository's FastAPI backend for live ETA, cancellation-risk, health, model-info, and support responses. Analysis sections that have no API endpoint are clearly labeled as saved project results.
 
-## Run locally
+## Run the frontend and backend locally
 
-The checked environment used Node 24.21.0 and npm 11.19.0. Next.js 16.4.6 requires Node 20.9 or newer; the configured Capacitor 9.0.0 packages require Node 24 or newer.
+Use two PowerShell terminals from the repository root. Python setup is needed once on a fresh checkout; the project requires Python 3.12 and the pinned packages in `requirements.txt`.
 
-From the repository root in PowerShell:
+### Terminal 1: start FastAPI
 
-    Set-Location .\web
-    npm install
-    $env:NEXT_PUBLIC_API_BASE_URL = "http://localhost:8000"
-    npm run dev
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+$env:PYTHONPATH = "."
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
 
-Open http://localhost:3000. You can also save the FastAPI base URL in Settings; the saved browser value takes precedence over the build-time environment value. Do not put private credentials in public NEXT_PUBLIC variables.
+If `.venv` is already set up, skip the first three commands. Keep this terminal open. The backend loads the saved models from `models/`. If the ignored local Chroma support index is missing, prediction routes still work and the support API reports its safe fallback; rebuild the index with `python scripts/partD_build_index.py` when needed.
 
-Start the API in a second PowerShell window from the repository root:
+### Terminal 2: start Next.js
 
-    $env:PYTHONPATH = "."
-    .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```powershell
+Set-Location .\web
+npm ci
+if (!(Test-Path .env.local)) { Copy-Item .env.example .env.local }
+npm run dev
+```
 
-The repository does not include its Python virtual environment. Follow the root README to prepare it if it is not already available.
+Open **http://localhost:3000**. The development server proxies `/api/*` to FastAPI on `127.0.0.1:8000`, so the browser uses one origin and does not need backend CORS changes. The app's settings default to `/api` in development. Do not replace it with a direct backend URL unless that server allows the frontend origin.
 
-## Checks and static export
+## Build and checks
 
-From web:
+Run these from `web/`:
 
-    npm run lint
-    npm run typecheck
-    npm test
-    npm run build
+```powershell
+npm run lint
+npx tsc --noEmit
+npm test
+npm run build
+```
 
-The production build creates web/out, generates install icons from inline SVG source, and statically exports every page. Generated images stay local and are ignored by Git. The submitted frontend uses CSS, text, and Unicode symbols so it adds no image files to the capstone repository. To preview the exported site and its service worker on localhost:
-
-    npm run preview
-
-Open http://127.0.0.1:4173. A secure context is needed for PWA installation and service workers; localhost qualifies, and hosted installations should use HTTPS.
-
-The service worker caches the exported page shell and same-origin static files. API requests use the no-store cache mode and are not saved. Offline pages explain that live predictions and support require a connection.
-
-## API and CORS
-
-The base URL is the origin or path prefix for the API, without a route suffix. The current backend does not enable CORS. During local development, the browser origin is usually http://localhost:3000, while FastAPI is http://localhost:8000. A backend owner must allow the actual frontend origin before browser requests can succeed.
-
-The required FastAPI middleware shape is:
-
-    from fastapi.middleware.cors import CORSMiddleware
-
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=["http://localhost:3000", "https://YOUR-FRONTEND-ORIGIN"],
-        allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Content-Type"],
-        allow_credentials=False,
-    )
-
-Replace the hosted origin with the deployed frontend origin. This frontend does not change Python files. Settings checks GET /, GET /health, and GET /info; ETA, cancellation, and support pages send requests only when the user submits them.
-
-## Installable web app and Capacitor
-
-The static manifest and service worker support installation in compatible browsers. Desktop browsers show an install button only when the browser offers its install prompt. On iPhone and iPad, the app gives Safari's Share → Add to Home Screen steps. Manifest icons are generated from inline SVG source at build time and are not committed.
-
-Capacitor is configured with webDir set to out. Add the Android platform once, after installing Android Studio and an Android SDK:
-
-    npm install @capacitor/android@9.0.0
-    npm run build
-    npx cap add android
-    npx cap sync android
-    npx cap open android
-
-For later updates, run npm run build and npx cap sync android; do not run cap add a second time. If the Capacitor config is ever removed, initialize it from web with:
-
-    npx cap init "Order Intelligence" "com.orderintelligence.app" --web-dir out
-
-To add iOS, use a Mac with Xcode and Xcode command line tools:
-
-    npm install @capacitor/ios@9.0.0
-    npm run build
-    npx cap add ios
-    npx cap sync ios
-    npx cap open ios
-
-No Android APK or iOS app is included. Native platform folders are generated by Capacitor when those commands are run.
+The build statically exports the frontend to `web/out`; generated install icons are derived from the supplied icon and remain ignored by Git. The loading screens use still stickers, and the startup screen stays visible for two seconds.
 
 ## Visual assets
 
-The capstone submission rules require a text-only repository and do not accept images. The UI draws its branding and illustrations with CSS, text, inline interface icons, and Unicode symbols. The generator creates install icons locally when running `npm run dev` or `npm run build`; these files are ignored and must not be committed. The Okra typeface and a separate brand guide were not part of the attachments. The app uses a geometric system-font fallback; it does not identify that substitute as Okra.
+The demo includes the supplied 256×256 brand icon, 1600×600 banner, eight mascot stickers, and four support stickers in `public/brand/` and `public/mascots/`. These image files are included in this visual demo so a fresh clone renders the same design. Remove them before a submission that must follow the capstone brief's text-only asset rule.
 
-## Scope and data notes
+## GitHub Pages and backend hosting
 
-ETA, cancellation risk, API health, model metadata, and support answers come from the live backend response. Customer segmentation, anomaly metrics, recommender comparisons, and drift checks are labeled offline project analysis because those results have no current API route. The frontend does not claim live monitoring or display cached model predictions as fresh results.
+The GitHub Actions workflow is configured to publish the static frontend at **https://yashraj-personal.github.io/zomato-order-intelligence/** when GitHub Pages is set to use GitHub Actions. GitHub Pages serves only the frontend; it does not run this repository's Python API. To use live predictions on the hosted page, deploy FastAPI separately, set the frontend API URL in Settings to that public API address, and configure the backend to allow the Pages origin through CORS. Local runs use the development proxy and do not need that extra CORS setup.
+
+The frontend does not contain API keys or other credentials. Never put private values in `NEXT_PUBLIC_*` settings.
