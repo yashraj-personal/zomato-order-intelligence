@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { formatApiStatus } from "@/lib/format";
 import { useAppContext } from "@/components/providers";
 import { Icon, type IconName } from "@/components/icons";
@@ -17,6 +17,14 @@ const navigation: { href: string; label: string; icon: IconName }[] = [
   { href: "/insights", label: "Customer intelligence", icon: "chart" },
   { href: "/settings", label: "System & settings", icon: "settings" },
 ];
+
+const sectionLoadingLabels: Record<string, string> = {
+  eta: "Opening delivery time",
+  cancellation: "Opening cancellation risk",
+  support: "Opening AI support",
+  insights: "Opening customer intelligence",
+  settings: "Opening system settings",
+};
 
 function ThemeButton() {
   const { theme, setTheme } = useAppContext();
@@ -125,17 +133,61 @@ function NavigationLink({ href, label, icon, mobile = false, onClick }: {
 export function AppShell({ children }: { children: ReactNode }) {
   const { connectionStatus, isOnline } = useAppContext();
   const [showSplash, setShowSplash] = useState(true);
+  const [showRouteLoading, setShowRouteLoading] = useState(false);
+  const [mascotNumber, setMascotNumber] = useState(1);
+  const [routeLoadingLabel, setRouteLoadingLabel] = useState("Opening your workspace");
   const [moreOpen, setMoreOpen] = useState(false);
   const moreButtonRef = useRef<HTMLButtonElement | null>(null);
+  const routeLoadingTimer = useRef<number | null>(null);
   const pathname = usePathname().replace(/\/$/, "") || "/";
   const primaryMobile = navigation.slice(0, 4);
   const moreLinks = navigation.slice(4);
   const moreActive = moreLinks.some((item) => item.href === pathname);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setShowSplash(false), 2_000);
+    const timer = window.setTimeout(() => setShowSplash(false), 5_000);
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    for (let number = 1; number <= 8; number += 1) {
+      const image = new window.Image();
+      image.src = withBasePath(`/mascots/mascot-${number}.webp`);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!showSplash && !showRouteLoading) return;
+    const interval = window.setInterval(() => {
+      setMascotNumber((current) => (current === 8 ? 1 : current + 1));
+    }, 400);
+    return () => window.clearInterval(interval);
+  }, [showSplash, showRouteLoading]);
+
+  useEffect(() => () => {
+    if (routeLoadingTimer.current !== null) window.clearTimeout(routeLoadingTimer.current);
+  }, []);
+
+  const showRouteLoadingForClick = (event: ReactMouseEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const link = target.closest("a[href]");
+    if (!(link instanceof HTMLAnchorElement) || link.target === "_blank" || link.hasAttribute("download")) return;
+
+    const destination = new URL(link.href, window.location.href);
+    if (destination.origin !== window.location.origin || destination.pathname === window.location.pathname) return;
+
+    const section = destination.pathname.split("/").filter(Boolean).at(-1) ?? "";
+    setRouteLoadingLabel(sectionLoadingLabels[section] ?? "Opening your workspace");
+    setMascotNumber(1);
+    setShowRouteLoading(true);
+    if (routeLoadingTimer.current !== null) window.clearTimeout(routeLoadingTimer.current);
+    routeLoadingTimer.current = window.setTimeout(() => {
+      setShowRouteLoading(false);
+      routeLoadingTimer.current = null;
+    }, 2_000);
+  };
 
   useEffect(() => {
     if (!moreOpen) return;
@@ -150,14 +202,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [moreOpen]);
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" onClickCapture={showRouteLoadingForClick}>
       <a className="skip-link" href="#main-content">Skip to main content</a>
-      {showSplash && (
-        <div className="app-splash" role="status" aria-live="polite">
-          <Image className="splash-brand-icon" src={withBasePath("/brand/icon.webp")} alt="" width={72} height={72} priority />
-          <Image className="splash-mascot" src={withBasePath("/mascots/mascot-1.webp")} alt="" width={112} height={136} priority />
+      {(showSplash || showRouteLoading) && (
+        <div className="app-splash" role="status" aria-live="polite" aria-busy="true">
+          <Image key={mascotNumber} className="splash-mascot" src={withBasePath(`/mascots/mascot-${mascotNumber}.webp`)} alt="" width={152} height={168} />
           <strong>Zomato Order Intelligence</strong>
-          <span>Getting your workspace ready</span>
+          <span>{showSplash ? "Getting your workspace ready" : routeLoadingLabel}</span>
         </div>
       )}
       <aside className="desktop-sidebar">

@@ -76,9 +76,8 @@ img { max-width: 100%; }
 .skip-link:focus { transform: translateY(0); }
 
 .app-shell { min-height: 100vh; min-height: 100dvh; }
-.app-splash { position: fixed; inset: 0; z-index: 100; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 24px; background: var(--canvas); text-align: center; }
-.splash-brand-icon { width: 72px; height: 72px; border-radius: 20px; object-fit: cover; }
-.splash-mascot { width: 112px; height: 136px; margin: 3px 0; object-fit: contain; }
+.app-splash { position: fixed; inset: 0; z-index: 110; display: grid; align-content: center; justify-items: center; gap: 8px; padding: 24px; background: var(--canvas); text-align: center; }
+.splash-mascot { width: 152px; height: 168px; margin: 0 0 4px; object-fit: contain; }
 .app-splash strong { color: var(--ink); font-size: 17px; font-weight: 800; letter-spacing: -.35px; }
 .app-splash > span { color: var(--ink-muted); font-size: 11px; }
 .desktop-sidebar {
