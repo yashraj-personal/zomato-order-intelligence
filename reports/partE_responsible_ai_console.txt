@@ -1,0 +1,15 @@
+Fairness: customer/order city mismatches=0; {"demographic_parity_difference": 0.025113855726521354, "equal_opportunity_difference": 0.13210445468509985, "selection_rate_ratio": 0.5964463183255534, "selection_rate_ratio_flagged_below_0_80": true}
+Cancellation fairness by city:
+| City | Orders | Actual positives | Selection rate | TPR | FPR | Precision |
+|---|---:|---:|---:|---:|---:|---:|
+| Bengaluru | 466 | 24 | 0.062232 | 0.291667 | 0.049774 | 0.241379 |
+| Mumbai | 553 | 31 | 0.057866 | 0.322581 | 0.042146 | 0.312500 |
+| Delhi | 458 | 21 | 0.037118 | 0.190476 | 0.029748 | 0.235294 |
+| Hyderabad | 426 | 26 | 0.046948 | 0.269231 | 0.032500 | 0.350000 |
+| Pune | 489 | 25 | 0.061350 | 0.280000 | 0.049569 | 0.233333 |
+Cancellation oversight bands:
+  Low: orders=2264; per_1000=946.488; actual_cancel=92; confusion_cost_inr_per_1000=4615.385; action=No action
+  Medium: orders=125; per_1000=52.258; actual_cancel=34; confusion_cost_inr_per_1000=570.652; action=Proactive confirmation message
+  High: orders=3; per_1000=1.254; actual_cancel=1; confusion_cost_inr_per_1000=12.542; action=Human support call
+Privacy audit: 112 file-field rows across 14 data files; every observed schema matched its classification.
+Responsible-AI results written to reports\partE_responsible_ai_results.json.

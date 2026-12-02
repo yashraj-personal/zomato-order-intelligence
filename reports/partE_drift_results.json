@@ -1,0 +1,182 @@
+{
+  "reference": "data/train.csv",
+  "normal_comparison": "data/test.csv",
+  "shifted_comparison": "copy of data/test.csv, shifted in memory; source file unchanged",
+  "part_a_reference_count_note": {
+    "official_brief_train_weather_missing": 193,
+    "official_brief_test_weather_missing": 46,
+    "repository_train_weather_missing": 200,
+    "repository_test_weather_missing": 39,
+    "official_brief_test_heavy_rain_rows": 184,
+    "repository_test_heavy_rain_rows": 191,
+    "handling": "preserved Part A CSVs are used unchanged; shift counts are based on the actual repository test split"
+  },
+  "controlled_shift": {
+    "seed": 42,
+    "rows": 2392,
+    "original_heavy_rain_rows": 191,
+    "target_heavy_rain_rows": 598,
+    "relabelled_rows": 407,
+    "relabelled_originally_missing_weather": 10,
+    "final_heavy_rain_share": 0.25,
+    "distance_shift_km": 4.0
+  },
+  "normal": [
+    {
+      "feature": "items",
+      "feature_role": "model feature",
+      "reference_n": 9568,
+      "comparison_n": 2392,
+      "bins": 6,
+      "ks_statistic": 0.006584448160535106,
+      "ks_p_value": 0.9999962415736596,
+      "psi": 0.0006376229830849401,
+      "interpretation": "No drift"
+    },
+    {
+      "feature": "order_value_inr",
+      "feature_role": "model feature",
+      "reference_n": 9568,
+      "comparison_n": 2392,
+      "bins": 10,
+      "ks_statistic": 0.01337792642140468,
+      "ks_p_value": 0.8804546316686559,
+      "psi": 0.002264590299934001,
+      "interpretation": "No drift"
+    },
+    {
+      "feature": "distance_km",
+      "feature_role": "model feature",
+      "reference_n": 9185,
+      "comparison_n": 2296,
+      "bins": 10,
+      "ks_statistic": 0.0192293904430606,
+      "ks_p_value": 0.4978328742167241,
+      "psi": 0.004123570620597166,
+      "interpretation": "No drift"
+    },
+    {
+      "feature": "prep_time_min",
+      "feature_role": "monitored input only; excluded by Part B leakage register",
+      "reference_n": 9273,
+      "comparison_n": 2327,
+      "bins": 10,
+      "ks_statistic": 0.013242719956571225,
+      "ks_p_value": 0.8947279749840232,
+      "psi": 0.004488208151421512,
+      "interpretation": "No drift"
+    },
+    {
+      "feature": "rider_load",
+      "feature_role": "monitored input only; excluded by Part B leakage register",
+      "reference_n": 9290,
+      "comparison_n": 2311,
+      "bins": 5,
+      "ks_statistic": 0.008519464404572408,
+      "ks_p_value": 0.9991342665518395,
+      "psi": 0.0011925700614664274,
+      "interpretation": "No drift"
+    },
+    {
+      "feature": "promo_used",
+      "feature_role": "model feature",
+      "reference_n": 9568,
+      "comparison_n": 2392,
+      "bins": 1,
+      "ks_statistic": 0.0017767558528427596,
+      "ks_p_value": 1.0,
+      "psi": 0.0,
+      "interpretation": "No drift"
+    },
+    {
+      "feature": "weather",
+      "feature_role": "model feature",
+      "reference_n": 9568,
+      "comparison_n": 2392,
+      "bins": 4,
+      "ks_statistic": null,
+      "ks_p_value": null,
+      "psi": 0.0016999521586899644,
+      "interpretation": "No drift"
+    }
+  ],
+  "shifted": [
+    {
+      "feature": "items",
+      "feature_role": "model feature",
+      "reference_n": 9568,
+      "comparison_n": 2392,
+      "bins": 6,
+      "ks_statistic": 0.006584448160535106,
+      "ks_p_value": 0.9999962415736596,
+      "psi": 0.0006376229830849401,
+      "interpretation": "No drift"
+    },
+    {
+      "feature": "order_value_inr",
+      "feature_role": "model feature",
+      "reference_n": 9568,
+      "comparison_n": 2392,
+      "bins": 10,
+      "ks_statistic": 0.01337792642140468,
+      "ks_p_value": 0.8804546316686559,
+      "psi": 0.002264590299934001,
+      "interpretation": "No drift"
+    },
+    {
+      "feature": "distance_km",
+      "feature_role": "model feature",
+      "reference_n": 9185,
+      "comparison_n": 2296,
+      "bins": 10,
+      "ks_statistic": 0.747632008709853,
+      "ks_p_value": 1.51e-321,
+      "psi": 5.9838662620411815,
+      "interpretation": "Significant drift"
+    },
+    {
+      "feature": "prep_time_min",
+      "feature_role": "monitored input only; excluded by Part B leakage register",
+      "reference_n": 9273,
+      "comparison_n": 2327,
+      "bins": 10,
+      "ks_statistic": 0.013242719956571225,
+      "ks_p_value": 0.8947279749840232,
+      "psi": 0.004488208151421512,
+      "interpretation": "No drift"
+    },
+    {
+      "feature": "rider_load",
+      "feature_role": "monitored input only; excluded by Part B leakage register",
+      "reference_n": 9290,
+      "comparison_n": 2311,
+      "bins": 5,
+      "ks_statistic": 0.008519464404572408,
+      "ks_p_value": 0.9991342665518395,
+      "psi": 0.0011925700614664274,
+      "interpretation": "No drift"
+    },
+    {
+      "feature": "promo_used",
+      "feature_role": "model feature",
+      "reference_n": 9568,
+      "comparison_n": 2392,
+      "bins": 1,
+      "ks_statistic": 0.0017767558528427596,
+      "ks_p_value": 1.0,
+      "psi": 0.0,
+      "interpretation": "No drift"
+    },
+    {
+      "feature": "weather",
+      "feature_role": "model feature",
+      "reference_n": 9568,
+      "comparison_n": 2392,
+      "bins": 4,
+      "ks_statistic": null,
+      "ks_p_value": null,
+      "psi": 0.23757756265030314,
+      "interpretation": "Significant drift"
+    }
+  ]
+}

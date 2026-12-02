@@ -1,0 +1,30 @@
+=== Passing run: all three gates on the preserved project data ===
+[DATA GATE] PASS
+  [PASS] expected schema and column count: expected 17 documented columns; observed 17; exact_order_match=True
+  [PASS] binary cancelled target: observed target values=['0', '1']
+  [PASS] no constant model predictor: constant=[]; missing=[]
+  [PASS] minority-class share threshold: observed=0.052885; configured_minimum=0.050000
+  [PASS] saved-pipeline imputation removes missing transformed values: ETA transformed shape=(9568, 33); finite=True; cancellation transformed shape=(9568, 33); finite=True
+[MODEL GATE] PASS
+  [PASS] ETA test RMSE is at least 30% below training-mean baseline: baseline_rmse=12.580524; model_rmse=5.776488; improvement=54.08%
+  [PASS] cancellation AP is at least twice positive-class rate: average_precision=0.205242; positive_rate=0.053094; required=0.106187
+  [PASS] cancellation probabilities are finite: finite=True; rows=2392
+  [PASS] all model predictions are finite: ETA finite=True; cancellation finite=True
+[OUTPUT GATE] PASS
+  [PASS] cancellation labels are binary: observed=[0, 1]
+  [PASS] ETA outputs are positive: rows=2392; minimum_eta=24.215978
+  [PASS] no non-finite model outputs: ETA finite=True; probability finite=True
+Release gates: PASS (3/3 gates passed).
+PASS_RUN_EXIT_STATUS=0
+
+=== Deliberately failing run: temporary copy with constant items ===
+[DATA GATE] FAIL
+  [PASS] expected schema and column count: expected 17 documented columns; observed 17; exact_order_match=True
+  [PASS] binary cancelled target: observed target values=['0', '1']
+  [FAIL] no constant model predictor: constant=['items']; missing=[]
+  [PASS] minority-class share threshold: observed=0.052885; configured_minimum=0.050000
+  [PASS] saved-pipeline imputation removes missing transformed values: ETA transformed shape=(9568, 33); finite=True; cancellation transformed shape=(9568, 33); finite=True
+Release gates: FAIL (0/1 gates passed).
+FAIL_RUN_EXIT_STATUS=1
+Gate verification: PASS; normal gates pass and the isolated constant-feature case fails with a named reason.
+Gate run evidence written to reports/partE_gate_runs.json.

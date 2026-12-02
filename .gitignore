@@ -1,8 +1,31 @@
-.venv/
+# Python bytecode and caches
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+.venv*/
+venv/
+env/
+ENV/
+
+# Secrets and local configuration
+.env
+.env.*
+
+# Local outputs and caches
+logs/
+logs/predictions.jsonl
+chroma_store/
+tmp/
+temp/
+*.tmp
+*.temp
+*.log
+
+# Existing web build caches
 web/node_modules/
 web/.next/
-.env
-logs/
-chroma_store/

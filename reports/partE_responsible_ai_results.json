@@ -1,0 +1,1220 @@
+{
+  "dataset": {
+    "train_rows": 9568,
+    "test_rows": 2392,
+    "city_customer_mismatches": 0
+  },
+  "models": {
+    "eta": {
+      "name": "Lasso",
+      "version": "sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f",
+      "training_rows": 9568,
+      "test_rows": 2392,
+      "baseline_rmse_min": 12.58052422569875,
+      "rmse_min": 5.776487860511385,
+      "mae_min": 4.50163199625124,
+      "r2": 0.789082931765781,
+      "improvement_over_baseline": 0.5408388587884504,
+      "features": [
+        "items",
+        "log_order_value",
+        "distance_km",
+        "promo_used",
+        "restaurant_order_frequency",
+        "hour",
+        "is_peak_hour",
+        "hour_sin",
+        "hour_cos",
+        "distance_x_rain",
+        "items_x_distance",
+        "restaurant_rating",
+        "restaurant_avg_prep_min",
+        "city",
+        "weather",
+        "payment_mode",
+        "cuisine",
+        "restaurant_price_tier",
+        "distance_band",
+        "item_count_band"
+      ],
+      "request_fields": [
+        "restaurant_id",
+        "order_ts",
+        "city",
+        "items",
+        "order_value_inr",
+        "distance_km",
+        "weather",
+        "payment_mode",
+        "promo_used"
+      ]
+    },
+    "cancellation": {
+      "name": "LogisticRegression",
+      "version": "sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c",
+      "training_rows": 9568,
+      "test_rows": 2392,
+      "positive_rate": 0.05309364548494983,
+      "average_precision": 0.205241983033016,
+      "threshold": 0.15,
+      "precision": 0.2734375,
+      "recall": 0.2755905511811024,
+      "f1": 0.27450980392156865,
+      "confusion_matrix_tn_fp_fn_tp": [
+        [
+          2172,
+          93
+        ],
+        [
+          92,
+          35
+        ]
+      ],
+      "test_cost_inr_per_1000": 5198.578595317726,
+      "features": [
+        "items",
+        "log_order_value",
+        "distance_km",
+        "promo_used",
+        "restaurant_order_frequency",
+        "hour",
+        "is_peak_hour",
+        "hour_sin",
+        "hour_cos",
+        "distance_x_rain",
+        "items_x_distance",
+        "restaurant_rating",
+        "restaurant_avg_prep_min",
+        "city",
+        "weather",
+        "payment_mode",
+        "cuisine",
+        "restaurant_price_tier",
+        "distance_band",
+        "item_count_band"
+      ],
+      "request_fields": [
+        "restaurant_id",
+        "order_ts",
+        "city",
+        "items",
+        "order_value_inr",
+        "distance_km",
+        "weather",
+        "payment_mode",
+        "promo_used"
+      ]
+    }
+  },
+  "eta_city_segments": [
+    {
+      "city": "Bengaluru",
+      "orders": 466,
+      "rmse_min": 6.004851535464412,
+      "mae_min": 4.616409601445661,
+      "r2": 0.7750540020361942
+    },
+    {
+      "city": "Mumbai",
+      "orders": 553,
+      "rmse_min": 5.845382745711826,
+      "mae_min": 4.588334421098279,
+      "r2": 0.7868191116418095
+    },
+    {
+      "city": "Delhi",
+      "orders": 458,
+      "rmse_min": 5.777286186918652,
+      "mae_min": 4.536891909091328,
+      "r2": 0.7842319776578697
+    },
+    {
+      "city": "Hyderabad",
+      "orders": 426,
+      "rmse_min": 5.4608180301566716,
+      "mae_min": 4.186450382629733,
+      "r2": 0.8001436046301278
+    },
+    {
+      "city": "Pune",
+      "orders": 489,
+      "rmse_min": 5.742827966566773,
+      "mae_min": 4.5357537188708505,
+      "r2": 0.7992640932922647
+    }
+  ],
+  "cancellation_city_segments": [
+    {
+      "city": "Bengaluru",
+      "orders": 466,
+      "positive_cases": 24,
+      "average_precision": 0.21144355815377458,
+      "selection_rate": 0.06223175965665236,
+      "true_positive_rate": 0.2916666666666667,
+      "false_positive_rate": 0.049773755656108594,
+      "precision": 0.2413793103448276
+    },
+    {
+      "city": "Mumbai",
+      "orders": 553,
+      "positive_cases": 31,
+      "average_precision": 0.20802423051581498,
+      "selection_rate": 0.05786618444846293,
+      "true_positive_rate": 0.3225806451612903,
+      "false_positive_rate": 0.0421455938697318,
+      "precision": 0.3125
+    },
+    {
+      "city": "Delhi",
+      "orders": 458,
+      "positive_cases": 21,
+      "average_precision": 0.15915548292087253,
+      "selection_rate": 0.03711790393013101,
+      "true_positive_rate": 0.19047619047619047,
+      "false_positive_rate": 0.029748283752860413,
+      "precision": 0.23529411764705882
+    },
+    {
+      "city": "Hyderabad",
+      "orders": 426,
+      "positive_cases": 26,
+      "average_precision": 0.310004285082583,
+      "selection_rate": 0.046948356807511735,
+      "true_positive_rate": 0.2692307692307692,
+      "false_positive_rate": 0.0325,
+      "precision": 0.35
+    },
+    {
+      "city": "Pune",
+      "orders": 489,
+      "positive_cases": 25,
+      "average_precision": 0.2572216728708573,
+      "selection_rate": 0.06134969325153374,
+      "true_positive_rate": 0.28,
+      "false_positive_rate": 0.04956896551724138,
+      "precision": 0.23333333333333334
+    }
+  ],
+  "fairness": {
+    "demographic_parity_difference": 0.025113855726521354,
+    "equal_opportunity_difference": 0.13210445468509985,
+    "selection_rate_ratio": 0.5964463183255534,
+    "selection_rate_ratio_flagged_below_0_80": true,
+    "by_city": [
+      {
+        "city": "Bengaluru",
+        "orders": 466,
+        "positive_cases": 24,
+        "selection_rate": 0.06223175965665236,
+        "true_positive_rate": 0.2916666666666667,
+        "false_positive_rate": 0.049773755656108594,
+        "precision": 0.2413793103448276,
+        "tp": 7,
+        "fp": 22,
+        "tn": 420,
+        "fn": 17
+      },
+      {
+        "city": "Mumbai",
+        "orders": 553,
+        "positive_cases": 31,
+        "selection_rate": 0.05786618444846293,
+        "true_positive_rate": 0.3225806451612903,
+        "false_positive_rate": 0.0421455938697318,
+        "precision": 0.3125,
+        "tp": 10,
+        "fp": 22,
+        "tn": 500,
+        "fn": 21
+      },
+      {
+        "city": "Delhi",
+        "orders": 458,
+        "positive_cases": 21,
+        "selection_rate": 0.03711790393013101,
+        "true_positive_rate": 0.19047619047619047,
+        "false_positive_rate": 0.029748283752860413,
+        "precision": 0.23529411764705882,
+        "tp": 4,
+        "fp": 13,
+        "tn": 424,
+        "fn": 17
+      },
+      {
+        "city": "Hyderabad",
+        "orders": 426,
+        "positive_cases": 26,
+        "selection_rate": 0.046948356807511735,
+        "true_positive_rate": 0.2692307692307692,
+        "false_positive_rate": 0.0325,
+        "precision": 0.35,
+        "tp": 7,
+        "fp": 13,
+        "tn": 387,
+        "fn": 19
+      },
+      {
+        "city": "Pune",
+        "orders": 489,
+        "positive_cases": 25,
+        "selection_rate": 0.06134969325153374,
+        "true_positive_rate": 0.28,
+        "false_positive_rate": 0.04956896551724138,
+        "precision": 0.23333333333333334,
+        "tp": 7,
+        "fp": 23,
+        "tn": 441,
+        "fn": 18
+      }
+    ]
+  },
+  "oversight": {
+    "low_medium_boundary_saved_cost_threshold": 0.15,
+    "medium_high_boundary_evaluated_default_threshold": 0.5,
+    "band_evidence": "Part B Stage 2 cost table evaluated the saved 0.15 threshold and default 0.50 threshold; bands use those two observed anchors.",
+    "false_negative_cost_inr": 120.0,
+    "false_positive_cost_inr": 15.0,
+    "bands": [
+      {
+        "risk_band": "Low",
+        "lower_probability": 0.0,
+        "upper_probability_exclusive": 0.15,
+        "orders": 2264,
+        "orders_per_1000": 946.4882943143813,
+        "actual_cancellations": 92,
+        "false_negatives_at_saved_threshold": 92,
+        "false_positives_at_saved_threshold": 0,
+        "assigned_confusion_cost_inr_test": 11040.0,
+        "assigned_confusion_cost_inr_per_1000": 4615.384615384615,
+        "action": "No action",
+        "excluded_action_costs": "Message and human-call operating costs are not supplied and are not monetised."
+      },
+      {
+        "risk_band": "Medium",
+        "lower_probability": 0.15,
+        "upper_probability_exclusive": 0.5,
+        "orders": 125,
+        "orders_per_1000": 52.25752508361204,
+        "actual_cancellations": 34,
+        "false_negatives_at_saved_threshold": 0,
+        "false_positives_at_saved_threshold": 91,
+        "assigned_confusion_cost_inr_test": 1365.0,
+        "assigned_confusion_cost_inr_per_1000": 570.6521739130435,
+        "action": "Proactive confirmation message",
+        "excluded_action_costs": "Message and human-call operating costs are not supplied and are not monetised."
+      },
+      {
+        "risk_band": "High",
+        "lower_probability": 0.5,
+        "upper_probability_exclusive": 1.0000000000000002,
+        "orders": 3,
+        "orders_per_1000": 1.254180602006689,
+        "actual_cancellations": 1,
+        "false_negatives_at_saved_threshold": 0,
+        "false_positives_at_saved_threshold": 2,
+        "assigned_confusion_cost_inr_test": 30.0,
+        "assigned_confusion_cost_inr_per_1000": 12.54180602006689,
+        "action": "Human support call",
+        "excluded_action_costs": "Message and human-call operating costs are not supplied and are not monetised."
+      }
+    ]
+  },
+  "privacy_inventory": [
+    {
+      "file": "anomaly_truth.csv",
+      "field": "order_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Links the label to a specific order.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "High when joined to orders"
+    },
+    {
+      "file": "customers.csv",
+      "field": "avg_order_value_inr",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Behavioral profile attribute.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "customers.csv",
+      "field": "city",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Geographic attribute.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "customers.csv",
+      "field": "customer_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Stable customer join key, though pseudonymous.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "High when joined to orders"
+    },
+    {
+      "file": "customers.csv",
+      "field": "late_night_share",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Behavioral profile attribute.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "customers.csv",
+      "field": "monthly_orders",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Behavioral profile attribute.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "customers.csv",
+      "field": "promo_share",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Behavioral profile attribute.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "golden_set.json",
+      "field": "expected_doc_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Policy-document record key.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "None for individuals"
+    },
+    {
+      "file": "golden_set.json",
+      "field": "question",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Free text may reveal identity if based on real queries.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "High if real free text is included"
+    },
+    {
+      "file": "help_center.json",
+      "field": "doc_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Policy-document record key; not a person key.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "None for individuals"
+    },
+    {
+      "file": "help_center.json",
+      "field": "text",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Published policy content.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "None for individuals"
+    },
+    {
+      "file": "interactions.csv",
+      "field": "rating",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Interaction value without a user identity by itself.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "interactions.csv",
+      "field": "restaurant_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Stable restaurant business key.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low for a person; identifies a business"
+    },
+    {
+      "file": "interactions.csv",
+      "field": "user_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Stable pseudonymous user key.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "High when joined to other activity"
+    },
+    {
+      "file": "oos_questions.json",
+      "field": "question",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Free text can be identifying in live data.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "High if real free text is included"
+    },
+    {
+      "file": "oos_questions.json",
+      "field": "scope",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Coarse evaluation label.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "orders.csv",
+      "field": "cancelled",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Binary order outcome.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "orders.csv",
+      "field": "city",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Geographic attribute narrows a population.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "orders.csv",
+      "field": "customer_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Stable customer join key, not a name.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "High when combined with customer profiles"
+    },
+    {
+      "file": "orders.csv",
+      "field": "delivery_time_min",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Outcome duration.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "orders.csv",
+      "field": "distance_km",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Location-derived distance can narrow a transaction.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "orders.csv",
+      "field": "items",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Basket count alone does not identify a customer.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "orders.csv",
+      "field": "order_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Unique transaction key; links to anomaly_truth.csv.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "High when joined to other order files"
+    },
+    {
+      "file": "orders.csv",
+      "field": "order_ts",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Timestamp can narrow an order when combined with other fields.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "orders.csv",
+      "field": "order_value_inr",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Distinctive transaction value can link a known purchase.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "orders.csv",
+      "field": "payment_mode",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Payment type, with no account number or token.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "orders.csv",
+      "field": "prep_time_min",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Operational duration, not a person identifier.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "orders.csv",
+      "field": "promo_used",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Binary promotion indicator.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "orders.csv",
+      "field": "refund_issued",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Binary post-order outcome.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "orders.csv",
+      "field": "restaurant_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Stable restaurant business join key.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low for a person; identifies a business"
+    },
+    {
+      "file": "orders.csv",
+      "field": "rider_load",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Operational count, not a customer identifier.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "orders.csv",
+      "field": "weather",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Coarse contextual category.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "partD_human_review.json",
+      "field": "methodology",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Review procedure description.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "partD_human_review.json",
+      "field": "scores.golden_index",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Index links the score to an evaluation row, not a person.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "None for individuals"
+    },
+    {
+      "file": "partD_human_review.json",
+      "field": "scores.reason",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Generated review note without a personal identifier.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "partD_human_review.json",
+      "field": "scores.score",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Evaluation grade.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "restaurants.csv",
+      "field": "avg_prep_min",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Aggregate operational duration.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "restaurants.csv",
+      "field": "cuisine",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Business category.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "restaurants.csv",
+      "field": "price_tier",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Coarse business category.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "restaurants.csv",
+      "field": "rating",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Aggregate business rating.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "restaurants.csv",
+      "field": "restaurant_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Stable business entity key, not a person's identity.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low for a person; identifies a business"
+    },
+    {
+      "file": "test.csv",
+      "field": "cancelled",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Binary order outcome.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "test.csv",
+      "field": "city",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Geographic attribute narrows a population.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "test.csv",
+      "field": "customer_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Stable customer join key, not a name.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "High when combined with customer profiles"
+    },
+    {
+      "file": "test.csv",
+      "field": "delivery_time_min",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Outcome duration.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "test.csv",
+      "field": "distance_km",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Location-derived distance can narrow a transaction.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "test.csv",
+      "field": "is_value_outlier",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Derived quality flag.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "test.csv",
+      "field": "items",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Basket count alone does not identify a customer.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "test.csv",
+      "field": "order_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Unique transaction key; links to anomaly_truth.csv.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "High when joined to other order files"
+    },
+    {
+      "file": "test.csv",
+      "field": "order_ts",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Timestamp can narrow an order when combined with other fields.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "test.csv",
+      "field": "order_value_inr",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Distinctive transaction value can link a known purchase.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "test.csv",
+      "field": "payment_mode",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Payment type, with no account number or token.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "test.csv",
+      "field": "prep_time_min",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Operational duration, not a person identifier.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "test.csv",
+      "field": "promo_used",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Binary promotion indicator.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "test.csv",
+      "field": "refund_issued",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Binary post-order outcome.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "test.csv",
+      "field": "restaurant_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Stable restaurant business join key.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low for a person; identifies a business"
+    },
+    {
+      "file": "test.csv",
+      "field": "rider_load",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Operational count, not a customer identifier.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "test.csv",
+      "field": "weather",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Coarse contextual category.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "test_imputed.csv",
+      "field": "cancelled",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Binary order outcome.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "test_imputed.csv",
+      "field": "city",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Geographic attribute narrows a population.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "test_imputed.csv",
+      "field": "customer_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Stable customer join key, not a name.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "High when combined with customer profiles"
+    },
+    {
+      "file": "test_imputed.csv",
+      "field": "delivery_time_min",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Outcome duration.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "test_imputed.csv",
+      "field": "distance_km",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Location-derived distance can narrow a transaction.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "test_imputed.csv",
+      "field": "is_value_outlier",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Derived quality flag.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "test_imputed.csv",
+      "field": "items",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Basket count alone does not identify a customer.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "test_imputed.csv",
+      "field": "order_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Unique transaction key; links to anomaly_truth.csv.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "High when joined to other order files"
+    },
+    {
+      "file": "test_imputed.csv",
+      "field": "order_ts",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Timestamp can narrow an order when combined with other fields.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "test_imputed.csv",
+      "field": "order_value_inr",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Distinctive transaction value can link a known purchase.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "test_imputed.csv",
+      "field": "payment_mode",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Payment type, with no account number or token.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "test_imputed.csv",
+      "field": "prep_time_min",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Operational duration, not a person identifier.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "test_imputed.csv",
+      "field": "promo_used",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Binary promotion indicator.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "test_imputed.csv",
+      "field": "refund_issued",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Binary post-order outcome.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "test_imputed.csv",
+      "field": "restaurant_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Stable restaurant business join key.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low for a person; identifies a business"
+    },
+    {
+      "file": "test_imputed.csv",
+      "field": "rider_load",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Operational count, not a customer identifier.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "test_imputed.csv",
+      "field": "weather",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Coarse contextual category.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "tickets.csv",
+      "field": "category",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Coarse ticket topic.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "tickets.csv",
+      "field": "text",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Free text can contain identifying details in real support use.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "High if real free text is logged"
+    },
+    {
+      "file": "tickets.csv",
+      "field": "ticket_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Stable ticket record key.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate when joined to ticket systems"
+    },
+    {
+      "file": "train.csv",
+      "field": "cancelled",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Binary order outcome.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "train.csv",
+      "field": "city",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Geographic attribute narrows a population.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "train.csv",
+      "field": "customer_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Stable customer join key, not a name.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "High when combined with customer profiles"
+    },
+    {
+      "file": "train.csv",
+      "field": "delivery_time_min",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Outcome duration.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "train.csv",
+      "field": "distance_km",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Location-derived distance can narrow a transaction.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "train.csv",
+      "field": "is_value_outlier",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Derived quality flag.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "train.csv",
+      "field": "items",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Basket count alone does not identify a customer.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "train.csv",
+      "field": "order_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Unique transaction key; links to anomaly_truth.csv.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "High when joined to other order files"
+    },
+    {
+      "file": "train.csv",
+      "field": "order_ts",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Timestamp can narrow an order when combined with other fields.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "train.csv",
+      "field": "order_value_inr",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Distinctive transaction value can link a known purchase.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "train.csv",
+      "field": "payment_mode",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Payment type, with no account number or token.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "train.csv",
+      "field": "prep_time_min",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Operational duration, not a person identifier.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "train.csv",
+      "field": "promo_used",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Binary promotion indicator.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "train.csv",
+      "field": "refund_issued",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Binary post-order outcome.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "train.csv",
+      "field": "restaurant_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Stable restaurant business join key.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low for a person; identifies a business"
+    },
+    {
+      "file": "train.csv",
+      "field": "rider_load",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Operational count, not a customer identifier.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "train.csv",
+      "field": "weather",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Coarse contextual category.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "train_imputed.csv",
+      "field": "cancelled",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Binary order outcome.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "train_imputed.csv",
+      "field": "city",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Geographic attribute narrows a population.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "train_imputed.csv",
+      "field": "customer_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Stable customer join key, not a name.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "High when combined with customer profiles"
+    },
+    {
+      "file": "train_imputed.csv",
+      "field": "delivery_time_min",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Outcome duration.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "train_imputed.csv",
+      "field": "distance_km",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Location-derived distance can narrow a transaction.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "train_imputed.csv",
+      "field": "is_value_outlier",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Derived quality flag.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "train_imputed.csv",
+      "field": "items",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Basket count alone does not identify a customer.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "train_imputed.csv",
+      "field": "order_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Unique transaction key; links to anomaly_truth.csv.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "High when joined to other order files"
+    },
+    {
+      "file": "train_imputed.csv",
+      "field": "order_ts",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Timestamp can narrow an order when combined with other fields.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "train_imputed.csv",
+      "field": "order_value_inr",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Distinctive transaction value can link a known purchase.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Moderate in combination"
+    },
+    {
+      "file": "train_imputed.csv",
+      "field": "payment_mode",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Payment type, with no account number or token.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "train_imputed.csv",
+      "field": "prep_time_min",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Operational duration, not a person identifier.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "train_imputed.csv",
+      "field": "promo_used",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Binary promotion indicator.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "train_imputed.csv",
+      "field": "refund_issued",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Binary post-order outcome.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "train_imputed.csv",
+      "field": "restaurant_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Stable restaurant business join key.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low for a person; identifies a business"
+    },
+    {
+      "file": "train_imputed.csv",
+      "field": "rider_load",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Operational count, not a customer identifier.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "train_imputed.csv",
+      "field": "weather",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Coarse contextual category.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "endpoint_checks": "PASS",
+  "offline_api_equality": {
+    "max_eta_abs_difference": 0.0,
+    "max_cancellation_abs_difference": 0.0,
+    "rows_compared": 5,
+    "normal_question": "My food came 40 minutes later than promised, do I get anything?"
+  },
+  "simulation": {
+    "total_predictions": 200,
+    "total_errors": 0,
+    "cancellation_flag_share_last_100": 0.05,
+    "cancellation_window_size": 100,
+    "latency_sample_count": 200,
+    "p50_ms": 15.533000000000001,
+    "p95_ms": 24.259259999999998,
+    "p99_ms": 27.585036999999986
+  },
+  "support_unavailable_fallback": {
+    "health": "ok",
+    "support": "safe refusal",
+    "retrieval_claimed": false
+  },
+  "sample_log_lines": [
+    "{\"timestamp\":\"2026-12-02T12:09:15.936Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.01616365223377324,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":15.8346}",
+    "{\"timestamp\":\"2026-12-02T12:09:15.958Z\",\"model_version\":\"sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f\",\"endpoint\":\"/predict/eta\",\"prediction\":49.151859055414775,\"confidence\":null,\"latency_ms\":18.6682}",
+    "{\"timestamp\":\"2026-12-02T12:09:16.001Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.02023135935509925,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":24.4086}",
+    "{\"timestamp\":\"2026-12-02T12:09:16.021Z\",\"model_version\":\"sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f\",\"endpoint\":\"/predict/eta\",\"prediction\":56.599111927486554,\"confidence\":null,\"latency_ms\":20.6969}",
+    "{\"timestamp\":\"2026-12-02T12:09:16.049Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.05055740535158177,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":20.8981}",
+    "{\"timestamp\":\"2026-12-02T12:09:16.063Z\",\"model_version\":\"sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f\",\"endpoint\":\"/predict/eta\",\"prediction\":49.79328558245537,\"confidence\":null,\"latency_ms\":13.6189}",
+    "{\"timestamp\":\"2026-12-02T12:09:16.080Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.0073630249221515445,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":12.6773}",
+    "{\"timestamp\":\"2026-12-02T12:09:16.102Z\",\"model_version\":\"sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f\",\"endpoint\":\"/predict/eta\",\"prediction\":58.86343192854374,\"confidence\":null,\"latency_ms\":18.4624}",
+    "{\"timestamp\":\"2026-12-02T12:09:16.127Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.02215451092057733,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":20.4856}",
+    "{\"timestamp\":\"2026-12-02T12:09:16.141Z\",\"model_version\":\"sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f\",\"endpoint\":\"/predict/eta\",\"prediction\":71.46323077844997,\"confidence\":null,\"latency_ms\":12.8144}",
+    "{\"timestamp\":\"2026-12-02T12:09:16.158Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.053951506055397926,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":12.6406}",
+    "{\"timestamp\":\"2026-12-02T12:09:16.173Z\",\"model_version\":\"sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f\",\"endpoint\":\"/predict/eta\",\"prediction\":48.85579089385763,\"confidence\":null,\"latency_ms\":12.9265}",
+    "{\"timestamp\":\"2026-12-02T12:09:16.189Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.01766800543527053,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":12.6349}",
+    "{\"timestamp\":\"2026-12-02T12:09:16.210Z\",\"model_version\":\"sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f\",\"endpoint\":\"/predict/eta\",\"prediction\":44.67072758495334,\"confidence\":null,\"latency_ms\":19.769}",
+    "{\"timestamp\":\"2026-12-02T12:09:16.230Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.024015784232983242,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":14.9114}",
+    "{\"timestamp\":\"2026-12-02T12:09:16.249Z\",\"model_version\":\"sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f\",\"endpoint\":\"/predict/eta\",\"prediction\":46.73200082518948,\"confidence\":null,\"latency_ms\":15.229}",
+    "{\"timestamp\":\"2026-12-02T12:09:16.265Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.04613511897996606,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":14.289}",
+    "{\"timestamp\":\"2026-12-02T12:09:16.281Z\",\"model_version\":\"sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f\",\"endpoint\":\"/predict/eta\",\"prediction\":48.05125514542421,\"confidence\":null,\"latency_ms\":12.9476}",
+    "{\"timestamp\":\"2026-12-02T12:09:16.296Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.022078393282039654,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":13.7361}",
+    "{\"timestamp\":\"2026-12-02T12:09:16.317Z\",\"model_version\":\"unavailable\",\"endpoint\":\"/support/ask\",\"prediction\":{\"refused\":true,\"source_count\":0},\"confidence\":null,\"latency_ms\":0.8503}"
+  ]
+}

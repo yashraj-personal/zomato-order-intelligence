@@ -7,7 +7,12 @@ imbalanced-learn==0.14.2
 shap==0.54.1
 joblib==1.6.0
 threadpoolctl==3.6.0
-# CPU-only wheel index for Windows; keep the rest of the packages on PyPI.
+fastapi==0.142.2
+starlette==1.10.0
+uvicorn==0.55.0
+pydantic==2.14.4
+httpx2==2.17.0
+chromadb==1.5.9
+# Install the CPU-only PyTorch wheel on Windows and Linux; no CUDA runtime is needed.
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.15.0+cpu
-chromadb==1.5.9

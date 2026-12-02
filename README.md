@@ -1,6 +1,21 @@
 # Zomato Order Intelligence Platform
 
-Part A creates the official synthetic datasets, cleans and audits the orders, makes the shared stratified split, and records the required exploratory and statistical results. Part B trains the delivery-time regressor, cancellation-risk classifier, and neural challenger using that preserved split. Part C implements customer segmentation, anomaly detection, and recommendations. Part D adds support-ticket triage and a guarded retrieval-based policy assistant. Part E has not been started.
+Part A creates the official synthetic datasets, cleans and audits the orders, makes the shared stratified split, and records the required exploratory and statistical results. Part B trains the delivery-time regressor, cancellation-risk classifier, and neural challenger using that preserved split. Part C implements customer segmentation, anomaly detection, and recommendations. Part D adds support-ticket triage and a guarded retrieval-based policy assistant. Part E adds serving, release gates, monitoring, drift, responsible-AI analysis, documentation, and Docker packaging around Parts A–D.
+
+## Problem and system overview
+
+The project addresses four order-intelligence needs: estimate delivery time, identify cancellation risk, understand customer groups and unusual baskets, and answer support questions from the help-centre policies. It is a reproducible, local-first capstone system; the synthetic data is for coursework and is not production customer data.
+
+```mermaid
+flowchart LR
+  A[Part A: generated data, cleaning, split] --> B[Part B: ETA, cancellation, neural challenger]
+  A --> C[Part C: segments, anomalies, recommendations]
+  D[Part D: ticket triage, retrieval, guardrails] --> E[Part E: FastAPI support endpoint]
+  B --> E
+  E --> M[Release gates, logging, monitoring, drift, fairness]
+```
+
+Part B's selected saved models are a Lasso ETA regressor and Logistic Regression cancellation classifier; the cost-selected cancellation threshold is 0.15. The Part D free path uses deterministic ticket, answer and judge fallbacks, TF-IDF dense retrieval, local persistent ChromaDB and hybrid retrieval. Part E exposes both saved prediction pipelines and the guarded Part D assistant through FastAPI. No paid API or hosted service is required.
 
 ## Part A scope
 
@@ -25,51 +40,39 @@ The existing local `.venv` was preserved in place. Part B dependencies were inst
 
 ```text
 .gitignore
+.dockerignore
+Dockerfile
 README.md
 requirements.txt
 data/
-  generate_data.py
-  restaurants.csv, customers.csv, orders.csv
-  anomaly_truth.csv, interactions.csv, tickets.csv
-  help_center.json, golden_set.json, oos_questions.json, partD_human_review.json
+  generate_data.py and generated CSV/JSON files
   train.csv, test.csv, train_imputed.csv, test_imputed.csv
 src/
-  __init__.py
-  cleaning.py
-  statistics.py
-  partA_reporting.py
-  features.py
-  partb_common.py
-  ticket_classifier.py, embeddings.py, retrieval.py, rag_pipeline.py, partd_eval_support.py, partd_report.py
+  cleaning.py, statistics.py, features.py, partb_common.py and Part C/D modules
 scripts/
-  partA_clean_and_audit.py
-  partB_eta.py
-  partB_cancel.py
-  partB_neural.py
-  partC_customer_intelligence.py
-  partD_ticket_classification.py, partD_build_index.py, partD_evaluation.py
+  partA_clean_and_audit.py, partB_*.py, partC_customer_intelligence.py
+  partD_*.py and partE_verify_gates.py, partE_drift.py
+  partE_responsible_ai.py, partE_generate_docs.py
 app/
-  support_assistant.py
+  main.py, model_registry.py, schemas.py, support_assistant.py
+mlops/
+  pipeline_gates.py, monitoring.py, drift.py, responsible_ai.py
 guardrails/
   input_guard.py, output_guard.py
 prompts/
-  triage_zero_shot.txt, triage_few_shot.txt, rag_answer.txt, judge_rubric.txt
+  Part D prompts
 tests/
-  test_partD.py
+  test_partD.py, api_checks.py
 reports/
-  partA_data_audit.md
-  partB_eta_model.md
-  partB_cancel_risk.md
-  partB_neural_challenger.md
-  partB_acceptance_checklist.md
-  partD_support_assistant.md and Part D evaluation JSON files
+  Part A–D reports, partE_serving_and_responsible_ai.md
+  final_project_reproduction.json, final_project_audit.md
+  Part E JSON result and verification evidence
 experiments/
   experiment_log.csv
+docs/
+  verification_log.md, model_card_eta.md, model_card_cancel_risk.md, decisions.md
 models/
-  eta_pipeline.joblib
-  cancel_pipeline.joblib
-  cancel_threshold.json
-  cancel_mlp.pt
+  eta_pipeline.joblib, cancel_pipeline.joblib, cancel_threshold.json, cancel_mlp.pt
 web/                 separate Next.js project; left untouched
 ```
 
@@ -108,9 +111,20 @@ $env:PYTHONPATH="."
 
 The ETA model selected by the shared validation procedure is Lasso. Its test RMSE is 5.7765 minutes versus the 12.5805-minute mean-baseline RMSE, a measured 54.08% reduction. The cancellation model selected by five-fold PR-AUC is default Logistic Regression; its training OOF cost threshold is 0.15. The neural challenger was evaluated at that same threshold; the measured comparison and serving recommendation are in the Stage 3 report. Reports, experiment log, model hashes, and the itemized acceptance checklist are under `reports/` and `experiments/`.
 
+## Reproduce Part C
+
+Part C reads the Part A customer, cleaned-order and interactions files. Run from the repository root:
+
+```powershell
+$env:PYTHONPATH="."
+.\.venv\Scripts\python.exe scripts\partC_customer_intelligence.py
+```
+
+The verified run selected K=3, scored the 120 injected anomalies, and reduced recommender RMSE from 1.175105 (global baseline) to 1.005450 (item-based). It also ran the Isolation Forest sensitivity sweep and edge-case assertions. Full tables are in `reports/partC_customer_intelligence.md`.
+
 ## Dependencies
 
-These direct dependencies are pinned for the completed Parts A–D run. Part D uses ChromaDB 1.5.9, scikit-learn TF-IDF vectors, and Python standard-library tests; no Transformers model packages or weights were installed.
+These direct dependencies are pinned for the completed Parts A–E run. Part D uses ChromaDB 1.5.9, scikit-learn TF-IDF vectors and deterministic fallbacks; no Transformers model packages or weights were installed. Part E uses local FastAPI/Uvicorn. PyTorch uses the CPU-only wheel. No paid APIs or mandatory API keys are used.
 
 ```text
 numpy==2.5.5
@@ -124,6 +138,11 @@ joblib==1.6.0
 threadpoolctl==3.6.0
 torch==2.15.0+cpu
 chromadb==1.5.9
+fastapi==0.142.2
+starlette==1.10.0
+uvicorn==0.55.0
+pydantic==2.14.4
+httpx2==2.17.0
 ```
 
 ## Reproduce Part D
@@ -143,6 +162,77 @@ $env:PYTHONPATH="."
 
 This run uses the permitted deterministic ticket-classification stub, extractive answer stub, overlap judge, TF-IDF dense-retrieval fallback (202 dimensions), and the permitted cross-encoder fallback that exactly preserves the hybrid RRF ranking. Transformers and sentence-transformers were not present and no model weights were cached; the existing system drive had about 596 MB free when Part D began. The report labels these choices as fallbacks and includes measured results. The Chroma index persists in `chroma_store/`, which remains gitignored.
 
+## Part E — Serving, MLOps, monitoring, and responsible AI
+
+The FastAPI service serves the saved ETA/cancellation models and the actual Part D support assistant. Models and the saved cancellation threshold load once at startup. The free local path uses FastAPI/Uvicorn, the existing deterministic extractive support fallback, TF-IDF and local ChromaDB; no paid APIs or keys are required.
+
+### Part E reproduction
+Run from repository root in PowerShell, after installing requirements and building the Part D index. These commands preserve the existing dataset and do not retrain models.
+```powershell
+$env:PYTHONPATH = "."
+.\.venv\Scripts\python.exe scripts\partE_verify_gates.py 2>&1 | Tee-Object -FilePath reports\partE_gate_verification_output.txt
+.\.venv\Scripts\python.exe scripts\partE_drift.py 2>&1 | Tee-Object -FilePath reports\partE_drift_console.txt
+.\.venv\Scripts\python.exe scripts\partE_responsible_ai.py 2>&1 | Tee-Object -FilePath reports\partE_responsible_ai_console.txt
+.\.venv\Scripts\python.exe tests\api_checks.py 2>&1 | Tee-Object -FilePath reports\partE_api_test_output.txt
+.\.venv\Scripts\python.exe scripts\partE_generate_docs.py
+```
+
+Expected one-line results:
+- Gates: all three pass; temporary constant-items case exits nonzero and names items.
+- Drift: normal maximum PSI is 0.004488; the controlled shift identifies significant distance drift.
+- Responsible AI: computes five-city fairness, oversight policy, model-card metrics and field-level privacy inventory.
+- API: all endpoint/input checks pass; five-row API/offline equality is within 1e-9; 200 requests finish with zero errors.
+- Documentation: regenerates the Part E report, cards, decisions and verification log from measured outputs.
+
+### API
+Order requests require restaurant_id, order_ts, city, items, order_value_inr, distance_km, weather, payment_mode and promo_used. items must be at least 1; weather is clear, rain, or heavy_rain; unexpected fields are rejected. Routes: GET /, /health, /info; POST /predict/eta, /predict/cancel-risk, /support/ask.
+
+Start from repository root:
+```powershell
+$env:PYTHONPATH = "."
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+Invoke-RestMethod http://127.0.0.1:8000/health
+```
+Expected health body: status is ok. Rebuild the ignored local Chroma index with scripts/partD_build_index.py when absent; until then support discloses degraded status and returns the exact Part D refusal.
+
+### Docker
+On a machine with Docker:
+```powershell
+docker build -t zomato-order-intelligence:part-e .
+docker run --rm -p 8000:8000 zomato-order-intelligence:part-e
+Invoke-RestMethod http://127.0.0.1:8000/health
+```
+Docker was unavailable in the verified environment. The Dockerfile is present and the API was run locally with Uvicorn; see docs/verification_log.md.
+
+### Results and constraints
+Full report: reports/partE_serving_and_responsible_ai.md. Verification evidence, 20 sanitized log lines, model hashes and detailed outputs: docs/verification_log.md. Model cards and decision/risk register: docs/.
+The detailed audit matrix is `reports/final_project_audit.md`; the exact 18-step clean-room commands, exit statuses and captured output are in `reports/final_project_reproduction.json`. The temporary project copy reused the existing `.venv` packages; this is not a fresh GitHub clone or an isolated dependency installation.
+
+### Reproduction results
+
+The following are the observed one-line results for the documented commands in order. The detailed stdout/stderr for each step is preserved in the reproduction JSON above.
+
+| Step/command | Observed result |
+|---|---|
+| `data/generate_data.py` | 12,400 raw orders; 12,000 unique IDs; 400 duplicates; cancellation rate 0.0528; 19,694 interactions; 600 tickets; 18 policies; 16 golden questions. |
+| `scripts/partA_clean_and_audit.py` | 11,960 cleaned; 9,568 train / 2,392 test; all Part A assertions passed. |
+| `scripts/partB_eta.py` | Lasso RMSE 5.7765 vs baseline 12.5805; 54.08% improvement; saved model reloaded. |
+| `scripts/partB_cancel.py` | Logistic Regression selected; threshold 0.15; saved model reloaded; assertions passed. |
+| `scripts/partB_neural.py` | Parameter counts matched at 4,481; checkpoint reload maximum difference 0. |
+| `scripts/partC_customer_intelligence.py` | Selected K=3; z-score F1 1.0000; item recommender RMSE 1.005450 vs global baseline 1.175105; edge assertions passed. |
+| `scripts/partD_ticket_classification.py` | Zero-shot and few-shot accuracy 0.8800; invalid-output rate 0.0000; example text-disjoint assertion passed. |
+| First `scripts/partD_build_index.py` | 18 indexed policy chunks; cosine distance; TF-IDF fallback dimension 202; unit-norm validation passed. |
+| Second `scripts/partD_build_index.py` | Rebuild/reload retained collection count 18 (no duplicate chunks). |
+| `scripts/partD_evaluation.py` | 16 golden questions scored by four retrievers; each measured Hit Rate@3 0.8125 and MRR 0.716146. |
+| `python -m unittest tests.test_partD -v` | `OK`; exit status 0. |
+| `scripts/partE_verify_gates.py` | Passing gates exit 0; deliberate constant-`items` case exits 1 and names `items`. |
+| `scripts/partE_drift.py` | Normal maximum PSI 0.004488; controlled distance PSI 5.983866 and weather PSI 0.237578. |
+| `scripts/partE_responsible_ai.py` | DPD 0.025114; equal-opportunity difference 0.132104; selection-rate ratio 0.596446, flagged below 0.80. |
+| `tests/api_checks.py` | PASS; 200 requests / zero errors; five ETA and cancel-probability equality differences were 0.0. |
+| `scripts/partE_generate_docs.py` | Model cards, decisions, report and verification log regenerated. |
+| Live Uvicorn `/health` and `/info` requests | Both returned HTTP 200; health body `{"status":"ok"}`; process stopped. |
+| Final docs regeneration after live-server check | Completed; exit status 0. |
+
 ## Work status
 
-Parts A, B, and C are implemented and verified. Part D is implemented and verified; its acceptance report is `reports/partD_support_assistant.md`. Part E has not been started. The `/web` project was not changed. The existing `.venv` was preserved and gained the pinned ChromaDB dependency for Part D.
+Parts A–E are implemented and verified against saved models and preserved data, with the limitations documented in `reports/final_project_audit.md`: the brief reference counts differ from the unchanged generator output, per-request confidence is null, Docker used the allowed local-Uvicorn fallback, clean-room dependencies were not isolated, and the official history requirement is unmet. The authorized audit commit leaves five commits dated 2026-12-02, still below 12 commits over eight days. The existing `web/` directory and `.venv` were preserved.

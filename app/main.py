@@ -1,0 +1,242 @@
+"""FastAPI serving layer for the saved Part B models and Part D assistant."""
+
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+import json
+import logging
+from pathlib import Path
+import time
+from typing import AsyncIterator
+
+import numpy as np
+import pandas as pd
+from fastapi import FastAPI, HTTPException, Request
+
+from app.model_registry import ModelBundle, load_models
+from app.schemas import (
+    CancellationResponse,
+    ETAResponse,
+    OrderPredictionRequest,
+    SupportQuestionRequest,
+    SupportResponse,
+)
+from guardrails.input_guard import validate_input
+from guardrails.output_guard import REFUSAL, guard_output
+from mlops.monitoring import Monitoring
+from src.rag_pipeline import SupportAssistant
+from src.retrieval import RetrievalStack
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PREDICTION_ENDPOINTS = frozenset({"/predict/eta", "/predict/cancel-risk", "/support/ask"})
+logger = logging.getLogger("zomato_order_intelligence.api")
+
+
+def _load_support_assistant(root: Path) -> SupportAssistant:
+    """Load the real persisted Part D corpus/index and its measured settings."""
+    settings_path = root / "reports" / "partD_evaluation_settings.json"
+    settings = json.loads(settings_path.read_text(encoding="utf-8")) if settings_path.is_file() else {}
+    return SupportAssistant(
+        RetrievalStack(root),
+        threshold=float(settings.get("selected_threshold", 0.35)),
+        best_method=str(settings.get("best_retriever", "hybrid")),
+    )
+
+
+@asynccontextmanager
+async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+    """Load essential models once; allow the documented safe Part D fallback."""
+    application.state.models = load_models(ROOT)
+    application.state.monitor = Monitoring(ROOT / "logs" / "predictions.jsonl")
+    application.state.support_assistant = None
+    application.state.support_load_error = None
+    try:
+        application.state.support_assistant = _load_support_assistant(ROOT)
+    except Exception as exc:
+        # Chroma is gitignored and may be absent in a clean/container checkout.
+        # The API remains honest about this component and returns the exact
+        # Part D refusal instead of pretending a retrieval took place.
+        application.state.support_load_error = type(exc).__name__
+        logger.warning("Part D support assistant unavailable (%s); refusal fallback enabled.", type(exc).__name__)
+    yield
+    application.state.support_assistant = None
+
+
+app = FastAPI(
+    title="Zomato Order Intelligence API",
+    description="Local serving for the capstone's saved Part B pipelines and Part D support assistant.",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+
+@app.middleware("http")
+async def record_inference_requests(request: Request, call_next):
+    """Measure and log one input-free JSONL record for each inference request."""
+    if request.method != "POST" or request.url.path not in PREDICTION_ENDPOINTS:
+        return await call_next(request)
+    started = time.perf_counter_ns()
+    status_code = 500
+    runtime_error = False
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+        return response
+    except Exception:
+        runtime_error = True
+        raise
+    finally:
+        monitor = getattr(request.app.state, "monitor", None)
+        if monitor is not None:
+            event = getattr(request.state, "inference_event", {})
+            elapsed_ms = (time.perf_counter_ns() - started) / 1_000_000.0
+            monitor.record(
+                endpoint=request.url.path,
+                model_version=event.get("model_version"),
+                prediction=event.get("prediction"),
+                confidence=event.get("confidence"),
+                latency_ms=elapsed_ms,
+                status_code=status_code,
+                flagged=event.get("flagged"),
+                runtime_error=runtime_error or bool(event.get("runtime_error", False)),
+            )
+
+
+def _bundle(request: Request) -> ModelBundle:
+    bundle = getattr(request.app.state, "models", None)
+    if bundle is None:
+        raise HTTPException(status_code=503, detail="Prediction models are not ready")
+    return bundle
+
+
+@app.get("/")
+def root() -> dict[str, str]:
+    return {"message": "Welcome to the Zomato Order Intelligence API."}
+
+
+@app.get("/health")
+def health(request: Request) -> dict[str, str]:
+    # Startup fails if either required predictive model cannot be loaded.
+    if getattr(request.app.state, "models", None) is None:
+        raise HTTPException(status_code=503, detail="Required prediction models are unavailable")
+    return {"status": "ok"}
+
+
+@app.get("/info")
+def info(request: Request) -> dict:
+    bundle = _bundle(request)
+    support_available = getattr(request.app.state, "support_assistant", None) is not None
+    components = ["eta_model", "cancellation_risk_model"]
+    if support_available:
+        components.append("part_d_support_assistant")
+    return {
+        "api_name": "Zomato Order Intelligence API",
+        "eta_model": {"name": bundle.eta_name, "version": bundle.eta_version, "features": list(bundle.eta_features)},
+        "cancellation_model": {
+            "name": bundle.cancel_name,
+            "version": bundle.cancel_version,
+            "threshold": bundle.threshold,
+            "features": list(bundle.cancel_features),
+        },
+        "request_fields": list(bundle.request_features),
+        "support_assistant_status": "available" if support_available else "unavailable_safe_refusal",
+        "available_components": components,
+    }
+
+
+@app.post("/predict/eta", response_model=ETAResponse)
+def predict_eta(payload: OrderPredictionRequest, request: Request) -> ETAResponse:
+    bundle = _bundle(request)
+    try:
+        raw = pd.DataFrame([payload.model_dump()])
+        prediction = float(np.asarray(bundle.eta.predict(raw), dtype=float).reshape(-1)[0])
+        if not np.isfinite(prediction) or prediction <= 0:
+            raise ValueError("ETA pipeline produced a non-finite or non-positive value")
+    except Exception:
+        request.state.inference_event = {"model_version": bundle.eta_version, "runtime_error": True}
+        raise HTTPException(status_code=500, detail="ETA prediction failed") from None
+    request.state.inference_event = {
+        "model_version": bundle.eta_version,
+        "prediction": prediction,
+        # The fitted Lasso has no calibrated predictive interval.
+        "confidence": None,
+    }
+    return ETAResponse(eta_minutes=prediction, model_version=bundle.eta_version)
+
+
+@app.post("/predict/cancel-risk", response_model=CancellationResponse)
+def predict_cancel_risk(payload: OrderPredictionRequest, request: Request) -> CancellationResponse:
+    bundle = _bundle(request)
+    try:
+        raw = pd.DataFrame([payload.model_dump()])
+        probabilities = np.asarray(bundle.cancel.predict_proba(raw), dtype=float)
+        probability = float(probabilities[0, 1])
+        if not np.isfinite(probability) or not 0.0 <= probability <= 1.0:
+            raise ValueError("Cancellation pipeline produced an invalid probability")
+        flagged = bool(probability >= bundle.threshold)
+    except Exception:
+        request.state.inference_event = {"model_version": bundle.cancel_version, "runtime_error": True}
+        raise HTTPException(status_code=500, detail="Cancellation prediction failed") from None
+    request.state.inference_event = {
+        "model_version": bundle.cancel_version,
+        "prediction": {"cancellation_probability": probability, "flag": flagged, "threshold": bundle.threshold},
+        # This LogisticRegression probability was not calibrated in Part B.
+        "confidence": None,
+        "flagged": flagged,
+    }
+    return CancellationResponse(
+        cancellation_probability=probability,
+        flag=flagged,
+        threshold=bundle.threshold,
+        model_version=bundle.cancel_version,
+    )
+
+
+@app.post("/support/ask", response_model=SupportResponse)
+def support_ask(payload: SupportQuestionRequest, request: Request) -> SupportResponse:
+    assistant = getattr(request.app.state, "support_assistant", None)
+    support_version = "part-d-deterministic-extractive-stub" if assistant is not None else "unavailable"
+    guard = validate_input(payload.question)
+    try:
+        if assistant is not None:
+            result = assistant.answer(payload.question)
+        else:
+            output = guard_output(REFUSAL, [], [], allowed_source_ids=set())
+            result = {
+                "answer": output["answer"],
+                "refused": True,
+                "sources": [],
+                "guardrail_decisions": {
+                    "input": guard.to_dict(),
+                    "threshold": {"score": None, "minimum": None, "passed": False,
+                                  "reason": "retrieval_unavailable"},
+                    "output_grounded": output["grounded"],
+                },
+            }
+    except Exception:
+        output = guard_output(REFUSAL, [], [], allowed_source_ids=set())
+        result = {
+            "answer": output["answer"],
+            "refused": True,
+            "sources": [],
+            "guardrail_decisions": {
+                "input": guard.to_dict(),
+                "threshold": {"score": None, "minimum": None, "passed": False,
+                              "reason": "retrieval_runtime_error"},
+                "output_grounded": output["grounded"],
+            },
+        }
+        request.state.inference_event = {
+            "model_version": support_version,
+            "prediction": {"refused": True, "source_count": 0},
+            "confidence": None,
+            "runtime_error": True,
+        }
+        return SupportResponse(**result)
+    request.state.inference_event = {
+        "model_version": support_version,
+        "prediction": {"refused": bool(result["refused"]), "source_count": len(result["sources"])},
+        "confidence": None,
+    }
+    return SupportResponse(**result)

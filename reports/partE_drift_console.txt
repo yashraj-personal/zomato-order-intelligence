@@ -1,0 +1,25 @@
+Normal train-versus-test drift (PSI uses reference quantile bins):
+| Feature | Role | Ref n | Comparison n | Bins | KS statistic | KS p-value | PSI | Interpretation |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| items | Model feature | 9568 | 2392 | 6 | 0.006584 | 0.999996 | 0.000638 | No drift |
+| order_value_inr | Model feature | 9568 | 2392 | 10 | 0.013378 | 0.880455 | 0.002265 | No drift |
+| distance_km | Model feature | 9185 | 2296 | 10 | 0.019229 | 0.497833 | 0.004124 | No drift |
+| prep_time_min | Monitored only (leakage-excluded) | 9273 | 2327 | 10 | 0.013243 | 0.894728 | 0.004488 | No drift |
+| rider_load | Monitored only (leakage-excluded) | 9290 | 2311 | 5 | 0.008519 | 0.999134 | 0.001193 | No drift |
+| promo_used | Model feature | 9568 | 2392 | 1 | 0.001777 | 1 | 0.000000 | No drift |
+| weather | Model feature | 9568 | 2392 | 4 | N/A | N/A | 0.001700 | No drift |
+
+Controlled shifted-test drift:
+| Feature | Role | Ref n | Comparison n | Bins | KS statistic | KS p-value | PSI | Interpretation |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| items | Model feature | 9568 | 2392 | 6 | 0.006584 | 0.999996 | 0.000638 | No drift |
+| order_value_inr | Model feature | 9568 | 2392 | 10 | 0.013378 | 0.880455 | 0.002265 | No drift |
+| distance_km | Model feature | 9185 | 2296 | 10 | 0.747632 | 1.51184e-321 | 5.983866 | Significant drift |
+| prep_time_min | Monitored only (leakage-excluded) | 9273 | 2327 | 10 | 0.013243 | 0.894728 | 0.004488 | No drift |
+| rider_load | Monitored only (leakage-excluded) | 9290 | 2311 | 5 | 0.008519 | 0.999134 | 0.001193 | No drift |
+| promo_used | Model feature | 9568 | 2392 | 1 | 0.001777 | 1 | 0.000000 | No drift |
+| weather | Model feature | 9568 | 2392 | 4 | N/A | N/A | 0.237578 | Significant drift |
+
+Controlled shift: {"distance_shift_km": 4.0, "final_heavy_rain_share": 0.25, "original_heavy_rain_rows": 191, "relabelled_originally_missing_weather": 10, "relabelled_rows": 407, "rows": 2392, "seed": 42, "target_heavy_rain_rows": 598}
+Reference-count note: {"handling": "preserved Part A CSVs are used unchanged; shift counts are based on the actual repository test split", "official_brief_test_heavy_rain_rows": 184, "official_brief_test_weather_missing": 46, "official_brief_train_weather_missing": 193, "repository_test_heavy_rain_rows": 191, "repository_test_weather_missing": 39, "repository_train_weather_missing": 200}
+Drift result: normal_max_psi=0.004488; shifted_distance_psi=5.983866 (Significant drift).

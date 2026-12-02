@@ -1,0 +1,1 @@
+docker --version: Docker CLI is not installed or available on PATH.
