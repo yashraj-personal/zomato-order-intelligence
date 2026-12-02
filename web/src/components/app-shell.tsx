@@ -1,0 +1,202 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { formatApiStatus } from "@/lib/format";
+import { useAppContext } from "@/components/providers";
+import { Icon, type IconName } from "@/components/icons";
+
+const navigation: { href: string; label: string; icon: IconName }[] = [
+  { href: "/", label: "Overview", icon: "home" },
+  { href: "/eta", label: "Delivery time", icon: "clock" },
+  { href: "/cancellation", label: "Cancellation risk", icon: "shield" },
+  { href: "/support", label: "AI Support", icon: "chat" },
+  { href: "/insights", label: "Customer intelligence", icon: "chart" },
+  { href: "/settings", label: "System & settings", icon: "settings" },
+];
+
+function ThemeButton() {
+  const { theme, setTheme } = useAppContext();
+  const next = theme === "light" ? "dark" : "light";
+  return (
+    <button className="icon-button" type="button" onClick={() => setTheme(next)} aria-label={"Switch to " + next + " mode"} title={"Switch to " + next + " mode"}>
+      <Icon name={theme === "light" ? "moon" : "sun"} size={18} />
+    </button>
+  );
+}
+
+function InstallAction() {
+  const { canInstall, isIos, isStandalone, installApp } = useAppContext();
+  const [open, setOpen] = useState(false);
+  const dialogRef = useRef<HTMLElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeButtonRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        return;
+      }
+      if (event.key !== "Tab" || !dialogRef.current) return;
+      const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea, [tabindex]:not([tabindex='-1'])"));
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      previousFocus?.focus();
+    };
+  }, [open]);
+
+  if (isStandalone || (!canInstall && !isIos)) return null;
+
+  return (
+    <>
+      {canInstall ? (
+        <button className="button button-soft button-small install-button" type="button" onClick={() => void installApp()}>
+          <Icon name="plus" size={16} /> Install App
+        </button>
+      ) : (
+        <button className="button button-soft button-small install-button" type="button" onClick={() => setOpen(true)}>
+          <Icon name="plus" size={16} /> Add to Home
+        </button>
+      )}
+      {open && (
+        <div className="modal-backdrop" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setOpen(false);
+        }}>
+          <section ref={dialogRef} className="modal-card" role="dialog" aria-modal="true" aria-labelledby="install-title">
+            <button ref={closeButtonRef} className="modal-close icon-button" type="button" onClick={() => setOpen(false)} aria-label="Close install instructions"><Icon name="close" /></button>
+            <span className="eyebrow">A quicker way back</span>
+            <h2 id="install-title">Add to your Home Screen</h2>
+            <p>In Safari, tap the Share button, then choose <strong>Add to Home Screen</strong>. The app will open in its own window.</p>
+            <button className="button button-primary" type="button" onClick={() => setOpen(false)}>Got it</button>
+          </section>
+        </div>
+      )}
+    </>
+  );
+}
+
+function NavigationLink({ href, label, icon, mobile = false, onClick }: {
+  href: string;
+  label: string;
+  icon: IconName;
+  mobile?: boolean;
+  onClick?: () => void;
+}) {
+  const pathname = usePathname();
+  const normalized = pathname.replace(/\/$/, "") || "/";
+  const active = normalized === href;
+  const mobileLabels: Record<string, string> = {
+    "/": "Home",
+    "/eta": "ETA",
+    "/cancellation": "Risk",
+    "/support": "Support",
+  };
+  return (
+    <Link
+      aria-current={active ? "page" : undefined}
+      className={"nav-link" + (active ? " nav-link-active" : "") + (mobile ? " nav-link-mobile" : "")}
+      href={href}
+      onClick={onClick}
+    >
+      <Icon name={icon} size={19} />
+      <span>{mobile ? mobileLabels[href] ?? label : label}</span>
+    </Link>
+  );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const { connectionStatus, isOnline } = useAppContext();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreButtonRef = useRef<HTMLButtonElement | null>(null);
+  const pathname = usePathname().replace(/\/$/, "") || "/";
+  const primaryMobile = navigation.slice(0, 4);
+  const moreLinks = navigation.slice(4);
+  const moreActive = moreLinks.some((item) => item.href === pathname);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMoreOpen(false);
+        moreButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [moreOpen]);
+
+  return (
+    <div className="app-shell">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
+      <aside className="desktop-sidebar">
+        <Link className="brand-lockup" href="/" aria-label="Order Intelligence overview">
+          <span className="brand-icon" aria-hidden="true">Z</span>
+          <span className="brand-copy"><strong>Order</strong><small>INTELLIGENCE</small></span>
+        </Link>
+        <div className="sidebar-label">Workspace</div>
+        <nav className="side-navigation" aria-label="Main navigation">
+          {navigation.map((item) => <NavigationLink key={item.href} {...item} />)}
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="sidebar-status">
+            <span className={"status-dot status-" + connectionStatus} />
+            <span><strong>{formatApiStatus(connectionStatus)}</strong><small>Backend connection</small></span>
+          </div>
+          <p>Model signals, with people in the loop.</p>
+        </div>
+      </aside>
+
+      <div className="app-main">
+        <header className="topbar">
+          <Link className="mobile-brand" href="/" aria-label="Order Intelligence overview">
+            <span className="mobile-brand-icon" aria-hidden="true">Z</span>
+            <span>Order Intelligence</span>
+          </Link>
+          <div className="topbar-spacer" />
+          <Link className={"connection-pill connection-" + connectionStatus} href="/settings" aria-label={"Backend status: " + formatApiStatus(connectionStatus)}>
+            <span className={"status-dot status-" + connectionStatus} />
+            <span>{formatApiStatus(connectionStatus)}</span>
+            <span className="connection-detail">API</span>
+          </Link>
+          <InstallAction />
+          <ThemeButton />
+        </header>
+        {!isOnline && (
+          <div className="offline-banner" role="status">
+            <Icon name="wifi" size={17} />
+            <span>You're offline. Saved pages remain available; live predictions and support need a connection.</span>
+          </div>
+        )}
+        <main id="main-content" className="main-content">{children}</main>
+      </div>
+
+      <nav className="mobile-navigation" aria-label="Mobile navigation">
+        {primaryMobile.map((item) => <NavigationLink key={item.href} {...item} mobile />)}
+        <button ref={moreButtonRef} className={"nav-link nav-link-mobile more-trigger" + (moreOpen || moreActive ? " nav-link-active" : "")} type="button" aria-expanded={moreOpen} aria-controls="mobile-more-menu" onClick={() => setMoreOpen((open) => !open)}>
+          <Icon name="plus" size={19} /><span>More</span>
+        </button>
+        {moreOpen && (
+          <div id="mobile-more-menu" className="mobile-more-menu" aria-label="More navigation">
+            {moreLinks.map((item) => <NavigationLink key={item.href} {...item} onClick={() => setMoreOpen(false)} />)}
+          </div>
+        )}
+      </nav>
+    </div>
+  );
+}

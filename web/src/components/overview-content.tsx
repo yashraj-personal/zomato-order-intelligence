@@ -1,0 +1,95 @@
+"use client";
+
+import Link from "next/link";
+import { Icon, type IconName } from "@/components/icons";
+import { MascotLoader } from "@/components/mascot-loader";
+import { useAppContext } from "@/components/providers";
+import { formatApiStatus } from "@/lib/format";
+
+const features: { title: string; detail: string; href: string; icon: IconName; badge: string; state: "live" | "offline" | "limited" }[] = [
+  { title: "Delivery time intelligence", detail: "Estimate delivery minutes from the saved ETA model.", href: "/eta", icon: "clock", badge: "Model API", state: "live" },
+  { title: "Cancellation risk", detail: "Review the returned probability and the saved decision threshold.", href: "/cancellation", icon: "shield", badge: "Model API", state: "live" },
+  { title: "AI Support Assistant", detail: "Ask about the supported order, refund, payment, and delivery policies.", href: "/support", icon: "chat", badge: "Support API", state: "limited" },
+  { title: "Customer intelligence", detail: "Explore the verified customer segments from Part C.", href: "/insights#segments", icon: "chart", badge: "Offline analysis", state: "offline" },
+  { title: "Anomaly detection", detail: "Compare the tested methods against the labelled project set.", href: "/insights#anomalies", icon: "spark", badge: "Offline analysis", state: "offline" },
+  { title: "Restaurant recommendations", detail: "Review the measured item-based recommendation results.", href: "/insights#recommendations", icon: "arrowUp", badge: "Offline analysis", state: "offline" },
+  { title: "System monitoring", detail: "Check API health and reported model metadata.", href: "/settings#health", icon: "settings", badge: "API status only", state: "limited" },
+];
+
+export function OverviewContent() {
+  const { apiBaseUrl, connectionStatus, info } = useAppContext();
+  const serviceStatus = (key: string) => info?.available_components.includes(key);
+  return (
+    <div className="page-stack">
+      <section className="overview-hero">
+        <div className="hero-copy">
+          <span className="eyebrow"><span className="hero-spark" />ORDER INTELLIGENCE PLATFORM</span>
+          <h1>Every order.<br /><span>Smarter decisions.</span></h1>
+          <p>Predict delivery times, assess cancellation risk, and resolve customer questions with machine-learning systems built around real project data.</p>
+          <div className="hero-actions">
+            <Link className="button button-primary" href="/eta">Predict delivery time <Icon name="arrow" size={17} /></Link>
+            <Link className="button button-outline" href="/cancellation">Check cancellation risk</Link>
+            <Link className="text-link" href="/support">Ask AI Support <Icon name="arrow" size={15} /></Link>
+          </div>
+          <div className="hero-note"><span className={"status-dot status-" + connectionStatus} />{apiBaseUrl ? formatApiStatus(connectionStatus) + " · status is checked against the configured backend" : "Set a backend URL to enable live model requests"}</div>
+        </div>
+        <div className="hero-art-wrap">
+          <div className="hero-banner" role="img" aria-label="Food delivery and order intelligence">
+            <div className="hero-banner-copy"><span>Order intelligence</span><strong>Every order<br />in motion.</strong><small>ETA · Risk · Support</small></div>
+            <div className="hero-banner-food" aria-hidden="true"><span>🍕</span><span>🥡</span><span>🛵</span></div>
+          </div>
+          <div className="hero-art-caption"><span>FastAPI · Saved models</span><span>Human oversight included</span></div>
+        </div>
+      </section>
+
+      <section className="service-strip" aria-label="Current model service status">
+        <ServiceStatus title="ETA model" label={info ? "Ready" : "Awaiting API"} available={Boolean(serviceStatus("eta_model"))} />
+        <ServiceStatus title="Cancellation model" label={info ? "Ready" : "Awaiting API"} available={Boolean(serviceStatus("cancellation_risk_model"))} />
+        <ServiceStatus title="Support retrieval" label={info?.support_assistant_status === "available" ? "Available" : info ? "Safe fallback" : "Awaiting API"} available={info?.support_assistant_status === "available"} />
+        <ServiceStatus title="Backend" label={formatApiStatus(connectionStatus)} available={connectionStatus === "connected"} />
+      </section>
+      {connectionStatus === "connecting" && <MascotLoader compact label="Checking backend health and model information" />}
+
+      <section className="content-section feature-section">
+        <div className="section-heading">
+          <div><span className="eyebrow">Explore the platform</span><h2>Tools for better order decisions</h2></div>
+          <span className="source-note">{info ? "Live status from the current API" : "No live values are shown until the API responds"}</span>
+        </div>
+        <div className="feature-grid">
+          {features.map((feature) => (
+            <Link className="surface-card feature-card" href={feature.href} key={feature.title}>
+              <div className="feature-card-top"><span className="feature-icon"><Icon name={feature.icon} size={20} /></span><span className={"feature-badge feature-" + feature.state}>{feature.badge}</span></div>
+              <h3>{feature.title}</h3><p>{feature.detail}</p>
+              <span className="feature-link">Open section <Icon name="arrow" size={15} /></span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="home-footnote">
+        <div className="footnote-mark"><Icon name="shield" size={18} /></div>
+        <div><strong>Predictions support decisions; people make them.</strong><p>Model outputs are estimates. The API does not provide live anomaly, recommendation, or drift endpoints, so those project findings are clearly labeled offline.</p></div>
+        <Link className="text-link" href="/insights">View project findings <Icon name="arrow" size={15} /></Link>
+      </section>
+    </div>
+  );
+}
+
+function ServiceStatus({ title, label, available }: { title: string; label: string; available: boolean }) {
+  return (
+    <div className="service-item">
+      <span className={"status-dot " + (available ? "status-connected" : "status-offline")} />
+      <span><strong>{title}</strong><small>{label}</small></span>
+    </div>
+  );
+}
+
+export function PageIntro({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
+  return (
+    <section className="page-intro">
+      <span className="eyebrow">{eyebrow}</span>
+      <h1>{title}</h1>
+      <p>{description}</p>
+    </section>
+  );
+}

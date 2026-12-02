@@ -1,0 +1,239 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { Icon } from "@/components/icons";
+import { MascotLoader } from "@/components/mascot-loader";
+import { useAppContext } from "@/components/providers";
+import { predictCancellation, predictETA } from "@/lib/api-client";
+import type { CancellationResponse, ETAResponse } from "@/lib/api-types";
+import { localDateTimeValue, shortVersion } from "@/lib/format";
+import { createDefaultOrderValues, validateOrder, type FormErrors, type OrderFormValues } from "@/lib/validation";
+
+type Mode = "eta" | "cancellation";
+
+function FieldError({ children, id }: { children?: string; id: string }) {
+  return children ? <small id={id} className="field-error" role="alert">{children}</small> : null;
+}
+
+export function PredictionForm({ mode }: { mode: Mode }) {
+  const { apiBaseUrl, isOnline } = useAppContext();
+  const [values, setValues] = useState<OrderFormValues>(createDefaultOrderValues);
+  const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
+  const [requestError, setRequestError] = useState("");
+  const [result, setResult] = useState<ETAResponse | CancellationResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const requestController = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    setValues((current) => ({ ...current, order_ts: localDateTimeValue() }));
+    return () => {
+      requestController.current?.abort();
+      requestController.current = null;
+    };
+  }, []);
+
+  function change<K extends keyof OrderFormValues>(key: K, value: OrderFormValues[K]) {
+    requestController.current?.abort();
+    requestController.current = null;
+    setLoading(false);
+    setValues((current) => ({ ...current, [key]: value }));
+    setFieldErrors((current) => ({ ...current, [key]: undefined }));
+    setRequestError("");
+    setResult(null);
+    setCopied(false);
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (loading || requestController.current) return;
+    const checked = validateOrder(values);
+    setFieldErrors(checked.errors);
+    setRequestError("");
+    setResult(null);
+    setCopied(false);
+    if (!checked.payload) return;
+    if (!apiBaseUrl) {
+      setRequestError("Add the FastAPI base URL in Settings before requesting a live prediction.");
+      return;
+    }
+    if (!isOnline) {
+      setRequestError("Reconnect to the internet before requesting a live prediction.");
+      return;
+    }
+
+    setLoading(true);
+    const controller = new AbortController();
+    requestController.current = controller;
+    try {
+      const response = mode === "eta"
+        ? await predictETA(checked.payload, apiBaseUrl, controller.signal)
+        : await predictCancellation(checked.payload, apiBaseUrl, controller.signal);
+      if (requestController.current === controller && !controller.signal.aborted) setResult(response);
+    } catch (error) {
+      if (requestController.current === controller && !controller.signal.aborted) {
+        setRequestError(error instanceof Error ? error.message : "The prediction request failed.");
+      }
+    } finally {
+      if (requestController.current === controller) {
+        requestController.current = null;
+        setLoading(false);
+      }
+    }
+  }
+
+  function reset() {
+    requestController.current?.abort();
+    requestController.current = null;
+    setLoading(false);
+    setValues({ ...createDefaultOrderValues(), order_ts: localDateTimeValue() });
+    setFieldErrors({});
+    setRequestError("");
+    setResult(null);
+    setCopied(false);
+  }
+
+  async function copyResult() {
+    if (!result) return;
+    const text = mode === "eta"
+      ? "Estimated delivery: " + (result as ETAResponse).eta_minutes.toFixed(1) + " min · model " + result.model_version
+      : "Cancellation probability: " + (((result as CancellationResponse).cancellation_probability) * 100).toFixed(1) + "% · threshold " + ((result as CancellationResponse).threshold * 100).toFixed(1) + "% · flagged " + ((result as CancellationResponse).flag ? "yes" : "no") + " · model " + result.model_version;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1_800);
+    } catch {
+      setRequestError("This browser did not allow copying. Select the result text to copy it.");
+    }
+  }
+
+  const isEta = mode === "eta";
+  const etaResult = result && isEta ? result as ETAResponse : null;
+  const cancellationResult = result && !isEta ? result as CancellationResponse : null;
+  const probability = cancellationResult ? cancellationResult.cancellation_probability * 100 : 0;
+  const threshold = cancellationResult ? cancellationResult.threshold * 100 : 0;
+
+  return (
+    <div className="prediction-layout">
+      <form className="surface-card prediction-form" onSubmit={submit} noValidate>
+        <div className="form-heading">
+          <div><span className="eyebrow">Order details</span><h2>What are we looking at?</h2></div>
+          <span className="schema-tag">FastAPI schema</span>
+        </div>
+        <p className="form-intro">Use an order that reflects the situation you want to review. These inputs go to the saved model as entered.</p>
+
+        <div className="form-grid">
+          <label className="field">
+            <span>Restaurant ID <em>required</em></span>
+            <input id="restaurant-id" type="number" min="1" step="1" inputMode="numeric" required value={values.restaurant_id} onChange={(event) => change("restaurant_id", event.target.value)} aria-invalid={Boolean(fieldErrors.restaurant_id)} aria-describedby={fieldErrors.restaurant_id ? "restaurant-id-error" : undefined} />
+            <small>Positive integer identifier used by the saved model.</small><FieldError id="restaurant-id-error">{fieldErrors.restaurant_id}</FieldError>
+          </label>
+          <label className="field">
+            <span>Order date and time <em>required</em></span>
+            <input id="order-ts" type="datetime-local" required value={values.order_ts} onChange={(event) => change("order_ts", event.target.value)} aria-invalid={Boolean(fieldErrors.order_ts)} aria-describedby={fieldErrors.order_ts ? "order-ts-error" : undefined} />
+            <FieldError id="order-ts-error">{fieldErrors.order_ts}</FieldError>
+          </label>
+          <label className="field">
+            <span>City <em>required</em></span>
+            <select id="order-city" required value={values.city} onChange={(event) => change("city", event.target.value)} aria-invalid={Boolean(fieldErrors.city)} aria-describedby={fieldErrors.city ? "order-city-error" : undefined}>
+              {["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Pune"].map((city) => <option key={city}>{city}</option>)}
+            </select>
+            <FieldError id="order-city-error">{fieldErrors.city}</FieldError>
+          </label>
+          <label className="field">
+            <span>Items <em>required</em></span>
+            <input id="order-items" type="number" min="1" max="100" step="1" inputMode="numeric" required value={values.items} onChange={(event) => change("items", event.target.value)} aria-invalid={Boolean(fieldErrors.items)} aria-describedby={fieldErrors.items ? "order-items-error" : undefined} />
+            <small>Whole number from 1 to 100.</small><FieldError id="order-items-error">{fieldErrors.items}</FieldError>
+          </label>
+          <label className="field">
+            <span>Order value <em>INR · required</em></span>
+            <input id="order-value" type="number" min="0" max="1000000" step="any" inputMode="decimal" required value={values.order_value_inr} onChange={(event) => change("order_value_inr", event.target.value)} aria-invalid={Boolean(fieldErrors.order_value_inr)} aria-describedby={fieldErrors.order_value_inr ? "order-value-error" : undefined} />
+            <small>Greater than ₹0 and no more than ₹1,000,000.</small>
+            <FieldError id="order-value-error">{fieldErrors.order_value_inr}</FieldError>
+          </label>
+          <label className="field">
+            <span>Restaurant distance <em>km · required</em></span>
+            <input id="distance-km" type="number" min="0" max="200" step="any" inputMode="decimal" required value={values.distance_km} onChange={(event) => change("distance_km", event.target.value)} aria-invalid={Boolean(fieldErrors.distance_km)} aria-describedby={fieldErrors.distance_km ? "distance-km-error" : undefined} />
+            <small>Greater than 0 and no more than 200 km.</small>
+            <FieldError id="distance-km-error">{fieldErrors.distance_km}</FieldError>
+          </label>
+          <label className="field">
+            <span>Weather <em>required</em></span>
+            <select id="order-weather" required value={values.weather} onChange={(event) => change("weather", event.target.value)} aria-invalid={Boolean(fieldErrors.weather)} aria-describedby={fieldErrors.weather ? "order-weather-error" : undefined}>
+              <option value="clear">Clear</option><option value="rain">Rain</option><option value="heavy_rain">Heavy rain</option>
+            </select>
+            <FieldError id="order-weather-error">{fieldErrors.weather}</FieldError>
+          </label>
+          <label className="field">
+            <span>Payment mode <em>required</em></span>
+            <select id="payment-mode" required value={values.payment_mode} onChange={(event) => change("payment_mode", event.target.value)} aria-invalid={Boolean(fieldErrors.payment_mode)} aria-describedby={fieldErrors.payment_mode ? "payment-mode-error" : undefined}>
+              <option value="upi">UPI</option><option value="card">Card</option><option value="cod">Cash on delivery</option><option value="wallet">Wallet</option>
+            </select>
+            <FieldError id="payment-mode-error">{fieldErrors.payment_mode}</FieldError>
+          </label>
+          <label className="field">
+            <span>Promotion used <em>required</em></span>
+            <select id="promo-used" required value={values.promo_used} onChange={(event) => change("promo_used", event.target.value)} aria-invalid={Boolean(fieldErrors.promo_used)} aria-describedby={fieldErrors.promo_used ? "promo-used-error" : undefined}>
+              <option value="0">No</option><option value="1">Yes</option>
+            </select>
+            <FieldError id="promo-used-error">{fieldErrors.promo_used}</FieldError>
+          </label>
+        </div>
+
+        {requestError && <div className="inline-error" role="alert"><Icon name="wifi" /><span>{requestError}</span></div>}
+        {!apiBaseUrl && (
+          <div className="setup-hint"><span className="hint-mark">i</span><span>The API URL is not set yet. <Link href="/settings">Configure the backend</Link> to enable live predictions.</span></div>
+        )}
+        <div className="form-actions">
+          <button className="button button-primary submit-button" type="submit" disabled={loading || !apiBaseUrl || !isOnline}>
+            <Icon name={isEta ? "clock" : "shield"} size={17} /> {isEta ? "Calculate delivery time" : "Check cancellation risk"}
+          </button>
+          <button className="button button-quiet" type="button" onClick={reset}>Reset inputs</button>
+        </div>
+        {loading && <MascotLoader compact label={isEta ? "Asking the ETA model" : "Asking the cancellation model"} />}
+      </form>
+
+      <aside className="result-column">
+        {etaResult && (
+          <section className="result-card result-eta" aria-live="polite">
+            <span className="eyebrow">Model result</span>
+            <div className="result-number">{etaResult.eta_minutes.toFixed(1)}<small>min</small></div>
+            <h2>Estimated delivery time</h2>
+            <p>This is the saved model's estimate for the inputs above. It is not a guaranteed arrival time.</p>
+            <ModelStamp version={etaResult.model_version} />
+            <button className="button button-soft copy-result" type="button" onClick={() => void copyResult()}><Icon name={copied ? "check" : "copy"} size={16} />{copied ? "Copied" : "Copy result"}</button>
+          </section>
+        )}
+        {cancellationResult && (
+          <section className={"result-card result-risk" + (cancellationResult.flag ? " result-risk-flagged" : "")} aria-live="polite">
+            <span className="eyebrow">Model result</span>
+            <div className="risk-gauge" style={{ "--probability": probability + "%" } as CSSProperties} role="img" aria-label={"Cancellation probability " + probability.toFixed(1) + " percent"}>
+              <div><strong>{probability.toFixed(1)}%</strong><small>probability</small></div>
+            </div>
+            <h2>{cancellationResult.flag ? "Decision threshold met" : "Below the decision threshold"}</h2>
+            <div className="risk-scale" style={{ "--probability": probability + "%", "--threshold": threshold + "%" } as CSSProperties} aria-hidden="true"><span /><i /></div>
+            <div className="risk-scale-labels"><span>0%</span><span>Saved threshold {threshold.toFixed(1)}%</span><span>100%</span></div>
+            <p>The returned flag is the model's threshold decision. A prediction is not proof that an order will be cancelled; review any action with a person.</p>
+            <div className="risk-flag"><span className={cancellationResult.flag ? "risk-indicator risk-indicator-warning" : "risk-indicator"} />{cancellationResult.flag ? "Flagged by model" : "Not flagged by model"}</div>
+            <ModelStamp version={cancellationResult.model_version} />
+            <button className="button button-soft copy-result" type="button" onClick={() => void copyResult()}><Icon name={copied ? "check" : "copy"} size={16} />{copied ? "Copied" : "Copy result"}</button>
+          </section>
+        )}
+        {!result && !loading && (
+          <section className="result-placeholder">
+            <div className="placeholder-icon"><Icon name={isEta ? "clock" : "shield"} size={23} /></div>
+            <span className="eyebrow">Ready when you are</span>
+            <h2>{isEta ? "Your estimate will appear here." : "Your risk result will appear here."}</h2>
+            <p>Submit the order details to receive a result from the connected FastAPI model. Nothing is predicted until you send a request.</p>
+            <div className="placeholder-note"><Icon name="check" size={15} /> Actual model output only</div>
+          </section>
+        )}
+      </aside>
+    </div>
+  );
+}
+
+function ModelStamp({ version }: { version: string }) {
+  return <div className="model-stamp"><span>Model version</span><code title={version}>{shortVersion(version)}</code></div>;
+}

@@ -1,0 +1,174 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Icon } from "@/components/icons";
+import { MascotLoader } from "@/components/mascot-loader";
+import { useAppContext } from "@/components/providers";
+import { formatApiStatus, shortVersion } from "@/lib/format";
+
+function validHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (url.protocol === "http:" || url.protocol === "https:")
+      && !url.username
+      && !url.password
+      && !url.search
+      && !url.hash;
+  } catch {
+    return false;
+  }
+}
+
+export function SettingsContent() {
+  const {
+    apiBaseUrl,
+    connectionStatus,
+    info,
+    isOnline,
+    rootMessage,
+    refreshConnection,
+    saveApiBaseUrl,
+  } = useAppContext();
+  const [draft, setDraft] = useState(apiBaseUrl);
+  const [testing, setTesting] = useState(false);
+  const [testMessage, setTestMessage] = useState("");
+  const [urlError, setUrlError] = useState("");
+  const testingRef = useRef(false);
+
+  useEffect(() => setDraft(apiBaseUrl), [apiBaseUrl]);
+
+  async function saveAndTest(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (testingRef.current) return;
+    const normalized = draft.trim().replace(/\/+$/, "");
+    if (normalized && !validHttpUrl(normalized)) {
+      setUrlError("Enter a complete http:// or https:// address, such as http://localhost:8000.");
+      return;
+    }
+    setUrlError("");
+    saveApiBaseUrl(normalized);
+    setTestMessage("");
+    if (!normalized) {
+      setTestMessage("The API URL was cleared. Add a URL before requesting live results.");
+      return;
+    }
+    testingRef.current = true;
+    setTesting(true);
+    try {
+      const result = await refreshConnection(normalized);
+      setTestMessage(result.status === "connected"
+        ? "The root, health, and model information routes responded."
+        : result.status === "offline"
+          ? "The API URL was saved, but this device is offline. Reconnect to test the backend."
+        : "The root, health, and model information routes did not all respond successfully. Check the URL, backend, and CORS settings.");
+    } finally {
+      testingRef.current = false;
+      setTesting(false);
+    }
+  }
+
+  return (
+    <div className="page-stack">
+      <section className="page-intro">
+        <span className="eyebrow">System health</span>
+        <h1>Settings & connection</h1>
+        <p>Set the browser-side FastAPI address and inspect live model metadata when the backend responds.</p>
+      </section>
+
+      <section id="health" className="settings-grid">
+        <div className="surface-card api-settings-card">
+          <div className="section-heading">
+            <div><span className="eyebrow">Backend connection</span><h2>FastAPI base URL</h2></div>
+            <span className={"connection-state state-" + connectionStatus}><span className={"status-dot status-" + connectionStatus} />{formatApiStatus(connectionStatus)}</span>
+          </div>
+          <p>This value is saved in this browser only. No credentials are stored here.</p>
+          {!isOnline && <div className="setup-hint" role="status"><span className="hint-mark">i</span><span>The device is offline. You can still save the backend address and test it after reconnecting.</span></div>}
+          <form onSubmit={(event) => void saveAndTest(event)}>
+            <label className="field">
+              <span>API base URL</span>
+              <input type="url" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="http://localhost:8000" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+              <small>Use the FastAPI host and port without a route suffix.</small>
+              {urlError && <small className="field-error" role="alert">{urlError}</small>}
+            </label>
+            <div className="form-actions">
+              <button className="button button-primary" type="submit" disabled={testing}>
+                {testing ? "Checking…" : "Save URL and test"}
+              </button>
+              <button className="button button-quiet" type="button" disabled={testing} onClick={() => { setDraft(""); setUrlError(""); saveApiBaseUrl(""); setTestMessage("The API URL was cleared. Add a URL before requesting live results."); }}>
+                Clear URL
+              </button>
+            </div>
+          </form>
+          {testing && <MascotLoader compact label="Checking the API routes" />}
+          {testMessage && <div className={connectionStatus === "connected" || (connectionStatus === "unconfigured" && !apiBaseUrl) ? "inline-success" : "inline-error"} role="status"><Icon name={connectionStatus === "connected" || (connectionStatus === "unconfigured" && !apiBaseUrl) ? "check" : "wifi"} /><span>{testMessage}</span></div>}
+          {rootMessage && <div className="root-response"><span>GET /</span><p>{rootMessage}</p></div>}
+          {!apiBaseUrl && <div className="setup-hint"><span className="hint-mark">i</span><span>Set an address before using live predictions or support. For local development, use the API address printed by Uvicorn.</span></div>}
+        </div>
+
+        <aside className="surface-card cors-card">
+          <span className="eyebrow">Network note</span>
+          <h2>Cross-origin access</h2>
+          <p>The checked-out FastAPI app does not set CORS middleware. A frontend served from a different origin, including localhost:3000 calling localhost:8000, can be blocked by the browser.</p>
+          <p>The backend owner must allow the frontend origin for GET, POST, and OPTIONS requests with the Content-Type header, or serve the static frontend and API from one origin. The frontend repository will not change Python files.</p>
+          <div className="status-footnote"><Icon name="wifi" size={16} />Connection status comes from actual backend responses.</div>
+        </aside>
+      </section>
+
+      <section className="content-section">
+        <div className="section-heading"><div><span className="eyebrow">Model information</span><h2>Reported by GET /info</h2></div><span className={"status-tag" + (info ? " status-tag-live" : "")}>{info ? "Live response" : "Waiting for connection"}</span></div>
+        {info ? (
+          <div className="model-info-grid">
+            <ModelInfoCard title="Delivery time" name={info.eta_model.name} version={info.eta_model.version} features={info.eta_model.features} />
+            <ModelInfoCard title="Cancellation risk" name={info.cancellation_model.name} version={info.cancellation_model.version} features={info.cancellation_model.features} threshold={info.cancellation_model.threshold} />
+            <article className="surface-card model-info-card support-info">
+              <span className="eyebrow">AI Support</span><h3>Retrieval status</h3>
+              <strong>{info.support_assistant_status === "available" ? "Available" : info.support_assistant_status === "unavailable_safe_refusal" ? "Safe refusal fallback" : "Status not recognized"}</strong>
+              <p>The API reports whether the saved support retrieval index loaded. The frontend displays refusal responses as returned.</p>
+              <small>Components: {info.available_components.join(", ") || "None reported"}</small>
+            </article>
+          </div>
+        ) : (
+          <div className="surface-card empty-model-info"><Icon name="chart" size={20} /><p>Model names, versions, features, and the saved cancellation threshold appear here after GET /info succeeds. Nothing is hardcoded as a live model value.</p></div>
+        )}
+      </section>
+
+      <section className="surface-card route-card">
+        <div className="section-heading"><div><span className="eyebrow">Routes checked by this app</span><h2>Current API surface</h2></div></div>
+        <div className="route-list">
+          <Route path="/" method="GET" label="Welcome" />
+          <Route path="/health" method="GET" label="Health" />
+          <Route path="/info" method="GET" label="Model information" />
+          <Route path="/predict/eta" method="POST" label="ETA prediction" />
+          <Route path="/predict/cancel-risk" method="POST" label="Cancellation prediction" />
+          <Route path="/support/ask" method="POST" label="Support answer" />
+        </div>
+        <div className="status-footnote"><Icon name="wifi" size={16} />The current backend does not expose anomaly, restaurant recommendation, or live drift endpoints.</div>
+      </section>
+    </div>
+  );
+}
+
+function ModelInfoCard({ title, name, version, features, threshold }: {
+  title: string;
+  name: string;
+  version: string;
+  features: string[];
+  threshold?: number;
+}) {
+  return (
+    <article className="surface-card model-info-card">
+      <span className="eyebrow">{title}</span>
+      <h3>{name}</h3>
+      {typeof threshold === "number" && <div className="threshold-value"><span>Saved decision threshold</span><strong>{(threshold * 100).toFixed(1)}%</strong></div>}
+      <div className="model-version-line"><span>Model version</span><code title={version}>{shortVersion(version)}</code></div>
+      <details className="feature-details">
+        <summary>{features.length} reported model features</summary>
+        <ul>{features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
+      </details>
+    </article>
+  );
+}
+
+function Route({ method, path, label }: { method: "GET" | "POST"; path: string; label: string }) {
+  return <div className="route-row"><span className={"method method-" + method.toLowerCase()}>{method}</span><code>{path}</code><span>{label}</span></div>;
+}

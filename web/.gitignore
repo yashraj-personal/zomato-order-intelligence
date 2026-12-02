@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+dist/
+android/
+ios/
+.env*
+!.env.example
+/public/**/*.png
+/public/**/*.webp
+/public/**/*.jpg
+/public/**/*.jpeg
+/public/**/*.gif
+/public/**/*.svg
+.DS_Store
+*.tsbuildinfo
+npm-debug.log*
