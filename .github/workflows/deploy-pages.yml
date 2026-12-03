@@ -37,7 +37,7 @@ jobs:
         working-directory: web
         env:
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
-          NEXT_PUBLIC_API_BASE_URL: ""
+          NEXT_PUBLIC_API_BASE_URL: ${{ vars.FASTAPI_BASE_URL }}
       - name: Mark static export for Pages
         run: touch web/out/.nojekyll
       - name: Upload Pages artifact

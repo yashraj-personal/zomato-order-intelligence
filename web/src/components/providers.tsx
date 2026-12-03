@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { API_URL_STORAGE_KEY, getInitialApiBaseUrl, normalizeApiBaseUrl } from "@/lib/api-config";
+import { API_URL_STORAGE_KEY, ENV_API_BASE_URL, getInitialApiBaseUrl, normalizeApiBaseUrl } from "@/lib/api-config";
 import { getHealth, getInfo, getRoot } from "@/lib/api-client";
 import type { ApiInfo } from "@/lib/api-types";
 import { withBasePath } from "@/lib/paths";
@@ -126,7 +126,17 @@ export function AppProviders({ children }: { children: ReactNode }) {
     document.documentElement.dataset.theme = savedTheme;
     document.documentElement.style.colorScheme = savedTheme;
 
-    const initialUrl = savedUrl === null ? getInitialApiBaseUrl() : normalizeApiBaseUrl(savedUrl);
+    const savedApiUrl = savedUrl === null ? getInitialApiBaseUrl() : normalizeApiBaseUrl(savedUrl);
+    const initialUrl = process.env.NODE_ENV === "production" && savedApiUrl === "/api" && ENV_API_BASE_URL
+      ? ENV_API_BASE_URL
+      : savedApiUrl;
+    if (initialUrl !== savedApiUrl) {
+      try {
+        localStorage.setItem(API_URL_STORAGE_KEY, initialUrl);
+      } catch {
+        // The published API address still applies for this page session.
+      }
+    }
     apiUrlRef.current = initialUrl;
     setApiBaseUrl(initialUrl);
     setIsOnline(navigator.onLine);

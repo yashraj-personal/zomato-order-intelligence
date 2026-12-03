@@ -7,9 +7,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # Install pinned CPU dependencies first so source changes keep this layer cached.
-COPY requirements.txt ./requirements.txt
+COPY requirements-api.txt ./requirements-api.txt
 RUN python -m pip install --no-cache-dir --upgrade pip && \
-    python -m pip install --no-cache-dir -r requirements.txt
+    python -m pip install --no-cache-dir -r requirements-api.txt
 
 # Runtime code, real saved models, required source data and Part D settings.
 COPY app/ ./app/
@@ -20,6 +20,11 @@ COPY models/ ./models/
 COPY prompts/ ./prompts/
 COPY reports/ ./reports/
 COPY src/ ./src/
+COPY scripts/ ./scripts/
+
+# Rebuild the small policy retrieval index from the committed corpus so the
+# hosted support endpoint works even though local Chroma files are gitignored.
+RUN python scripts/partD_build_index.py
 
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

@@ -5,6 +5,7 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 import json
 import logging
+import os
 from pathlib import Path
 import time
 from typing import AsyncIterator
@@ -12,6 +13,7 @@ from typing import AsyncIterator
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.model_registry import ModelBundle, load_models
 from app.schemas import (
@@ -68,6 +70,21 @@ app = FastAPI(
     description="Local serving for the capstone's saved Part B pipelines and Part D support assistant.",
     version="1.0.0",
     lifespan=lifespan,
+)
+
+allowed_origins = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv(
+        "ZOI_CORS_ORIGINS",
+        "https://yashraj-personal.github.io,http://localhost:3000,http://127.0.0.1:3000",
+    ).split(",")
+    if origin.strip()
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type"],
 )
 
 
