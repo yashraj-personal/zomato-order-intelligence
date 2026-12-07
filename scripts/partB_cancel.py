@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import warnings
 
 import imblearn
@@ -42,6 +43,7 @@ from src.partb_common import (
     make_preprocessor,
     read_part_a,
     sha256_file,
+    lf_text_bytes,
     transform_features,
 )
 
@@ -248,7 +250,30 @@ def main() -> None:
     pruned_train_pr = float(average_precision_score(y, pruned.predict_proba(train)[:, 1]))
     pruned_test_pr = float(average_precision_score(y_test, pruned.predict_proba(test)[:, 1]))
     pruned_names = pruned.named_steps["preprocess"].get_feature_names_out()
-    rules = export_text(pruned.named_steps["model"], feature_names=list(pruned_names), max_depth=4)
+    pruned_tree = pruned.named_steps["model"]
+    rules = export_text(pruned_tree, feature_names=list(pruned_names), max_depth=4)
+    leaf_probabilities = []
+
+    def collect_leaf_probabilities(node: int) -> None:
+        if pruned_tree.tree_.children_left[node] == pruned_tree.tree_.children_right[node]:
+            counts = np.asarray(pruned_tree.tree_.value[node]).reshape(-1)
+            probabilities = counts / counts.sum()
+            leaf_probabilities.append((float(probabilities[0]), float(probabilities[1])))
+            return
+        collect_leaf_probabilities(int(pruned_tree.tree_.children_left[node]))
+        collect_leaf_probabilities(int(pruned_tree.tree_.children_right[node]))
+
+    collect_leaf_probabilities(0)
+    leaf_index = 0
+    rule_lines = []
+    for rule_line in rules.splitlines():
+        if "|--- class:" in rule_line:
+            probability_zero, probability_one = leaf_probabilities[leaf_index]
+            rule_line += f" (class probabilities: 0={probability_zero:.4f}, 1={probability_one:.4f})"
+            leaf_index += 1
+        rule_lines.append(rule_line)
+    assert leaf_index == len(leaf_probabilities)
+    rules = "\n".join(rule_lines)
 
     # Training-only out-of-fold cost threshold sweep, then a single full-train fit.
     oof_probability = cross_val_predict(
@@ -346,8 +371,9 @@ def main() -> None:
     joblib.dump(final_pipeline, MODEL_PATH, compress=3)
     model_bytes = MODEL_PATH.stat().st_size
     model_hash = sha256_file(MODEL_PATH)
-    threshold_bytes = THRESHOLD_PATH.stat().st_size
-    threshold_hash = sha256_file(THRESHOLD_PATH)
+    threshold_content = lf_text_bytes(THRESHOLD_PATH)
+    threshold_bytes = len(threshold_content)
+    threshold_hash = hashlib.sha256(threshold_content).hexdigest()
     assert model_bytes < 25 * 1024 * 1024
     reloaded = joblib.load(MODEL_PATH)
     assert reloaded.steps[0][0] == "feature_builder"

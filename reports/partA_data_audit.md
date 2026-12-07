@@ -258,4 +258,4 @@ For Test 1, a Type I error is declaring a clear-versus-rain difference when none
 
 ## Reproduction and scope
 
-Run from the repository root in PowerShell: `$env:PYTHONPATH="."; .\.venv\Scripts\python.exe scripts\partA_clean_and_audit.py`. Every reported number is calculated by the executable pipeline. This report covers Part A only; Parts B–E have not been started.
+Run from the repository root in PowerShell: `$env:PYTHONPATH="."; .\.venv\Scripts\python.exe scripts\partA_clean_and_audit.py`. Every reported number is calculated by the executable pipeline. This report records the Part A run; later authorized work covers Parts B–E.

@@ -36,6 +36,7 @@ from src.partb_common import (
     read_part_a,
     rmse,
     sha256_file,
+    sha256_lf_text_file,
     transform_features,
 )
 
@@ -160,7 +161,7 @@ def main() -> None:
     y = train[TARGET].astype(float)
     y_test = test[TARGET].astype(float)
     counts = frequency_counts(train)
-    data_hash = sha256_file(data_dir / "train.csv")
+    data_hash = sha256_lf_text_file(data_dir / "train.csv")
     print(f"Part A inputs: train={len(train)} test={len(test)} data_version={data_hash}", flush=True)
 
     # This exact split is shared by validation reporting, Random Forest

@@ -1,5 +1,11 @@
 # Zomato Order Intelligence Platform
 
+## Running locally vs the live site
+
+Everything graded in this repository (Parts A to E) runs fully locally with the commands below and does not need any link. The hosted AI chatbot is an optional extra. If you run the project locally, the cloud AI models (Gemini and Cloudflare Workers AI) will not work because their private API keys are not included in this repository, and the local Qwen model needs a separate download of about 1 GB, so a plain local run answers with the built-in fallback assistant or, once the models are downloaded, with local Qwen. To test the complete working frontend with the live AI models, visit: LIVE_SITE_URL_PLACEHOLDER.
+
+For the full offline local assistant, run `PYTHONPATH=. python scripts/setup_local_models.py` once while online (about 1 GB for the three model folders). Set `ZOI_OFFLINE=1` afterward; the FastAPI app, graded scripts, and web static export use only local files and deterministic fallbacks. The optional cross-encoder is `cross-encoder/ms-marco-MiniLM-L-6-v2`.
+
 Part A creates the official synthetic datasets, cleans and audits the orders, makes the shared stratified split, and records the required exploratory and statistical results. Part B trains the delivery-time regressor, cancellation-risk classifier, and neural challenger using that preserved split. Part C implements customer segmentation, anomaly detection, and recommendations. Part D adds support-ticket triage and a guarded retrieval-based policy assistant. Part E adds serving, release gates, monitoring, drift, responsible-AI analysis, documentation, and Docker packaging around Parts A–D.
 
 ## Problem and system overview
@@ -109,7 +115,7 @@ $env:PYTHONPATH="."
 .\.venv\Scripts\python.exe scripts\partB_neural.py
 ```
 
-The ETA model selected by the shared validation procedure is Lasso. Its test RMSE is 5.7765 minutes versus the 12.5805-minute mean-baseline RMSE, a measured 54.08% reduction. The cancellation model selected by five-fold PR-AUC is default Logistic Regression; its training OOF cost threshold is 0.15. The neural challenger was evaluated at that same threshold; the measured comparison and serving recommendation are in the Stage 3 report. Reports, experiment log, model hashes, and the itemized acceptance checklist are under `reports/` and `experiments/`.
+The ETA model selected by the shared validation procedure is Lasso. Its test RMSE is 5.7765 minutes versus the 12.5805-minute mean-baseline RMSE, a measured 54.08% reduction. The cancellation model selected by five-fold PR-AUC is default Logistic Regression; its training OOF cost threshold is 0.15. The neural challenger uses its own validation-selected cost threshold; the held-out comparison and serving recommendation are in the Stage 3 report. Verify canonical LF hashes with `PYTHONPATH=. python scripts/verify_artifact_hashes.py`. Reports, experiment log, model hashes, and the itemized acceptance checklist are under `reports/` and `experiments/`.
 
 ## Reproduce Part C
 
@@ -204,6 +210,8 @@ Invoke-RestMethod http://127.0.0.1:8000/health
 ```
 Docker was unavailable in the verified environment. The Dockerfile is present and the API was run locally with Uvicorn; see docs/verification_log.md.
 
+For offline local models in Docker, mount the downloaded folders with `-v ./models_local:/app/models_local` and set `ZOI_OFFLINE=1` (for example, add `-e ZOI_OFFLINE=1` to `docker run`).
+
 ### Results and constraints
 Full report: reports/partE_serving_and_responsible_ai.md. Verification evidence, 20 sanitized log lines, model hashes and detailed outputs: docs/verification_log.md. Model cards and decision/risk register: docs/.
 The detailed audit matrix is `reports/final_project_audit.md`; the exact 18-step clean-room commands, exit statuses and captured output are in `reports/final_project_reproduction.json`. The temporary project copy reused the existing `.venv` packages; this is not a fresh GitHub clone or an isolated dependency installation.
@@ -235,4 +243,12 @@ The following are the observed one-line results for the documented commands in o
 
 ## Work status
 
-Parts A–E are implemented and verified against saved models and preserved data, with the limitations documented in `reports/final_project_audit.md`: the brief reference counts differ from the unchanged generator output, per-request confidence is null, Docker used the allowed local-Uvicorn fallback, clean-room dependencies were not isolated, and the official history requirement is unmet. The authorized audit commit leaves five commits dated 2026-12-02, still below 12 commits over eight days. The existing `web/` directory and `.venv` were preserved.
+Parts A–E remain available with their saved data and models. API responses now include confidence values, and optional local/cloud support providers and a Vercel server frontend are included. Deterministic fallbacks remain available when model files, keys, or network access are absent. Current validation results and limitations are recorded in `docs/verification_log.md` and the Part D reports.
+
+## Vercel setup and provider choices
+
+Import this repository into Vercel with **Root Directory = `web`**, then set `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_API_TOKEN` in the server environment. Optional model names are `GEMINI_MODEL` and `CLOUDFLARE_AI_MODEL`; the local API address setting is `NEXT_PUBLIC_LOCAL_API_URL`. Keep all credentials server-side, never in `NEXT_PUBLIC_*` variables. No environment value is needed during the build; redeploy after setting the variables.
+
+To use the providers with FastAPI, set `LOCAL_QWEN_ENABLED=1` after installing `requirements-local-models.txt` and downloading `models_local/`; choose `local_qwen`, `gemini`, `cloudflare`, `stub`, or `auto` in `POST /support/ask`. `auto` tries Gemini, Cloudflare Workers AI, local Qwen, then the built-in extractive answer. Cloud providers need network access and credentials set only in the server environment; missing credentials keep the extractive fallback available.
+
+To regenerate the Vercel model artifacts and the 200-row Python parity fixture after saved models change, run `PYTHONPATH=. python web/tools/export_models.py` from the repository root. It reads the saved pipelines and test rows without changing `models/` or `data/`; commit the generated JSON only after the parity tests pass.

@@ -37,20 +37,20 @@ Early stopping triggered at epoch 16 after 8 stale epochs; best validation PR-AU
 
 ## Checkpoint verification
 
-The best state dictionary was saved to `models/cancel_mlp.pt`, loaded into a freshly constructed model, and evaluated in `eval()` mode. The maximum absolute difference between the original best-model and reloaded validation logits is 0; the required <=1e-6 assertion passed. The checkpoint is 24,565 bytes (0.023 MiB), SHA-256 `3095426d85eae6b717d5684257ff91ece62d0689294d5daa86ff1ca9092c551d`, below 25 MB.
+The best state dictionary was saved to `work/cancel_mlp_stage3.pt` (scratch checkpoint; tracked model artifacts were preserved), loaded into a freshly constructed model, and evaluated in `eval()` mode. The maximum absolute difference between the original best-model and reloaded validation logits is 0; the required <=1e-6 assertion passed. The checkpoint is 24,719 bytes (0.024 MiB), SHA-256 `2170ca616e16199250a36bc2c10fa19ccf0de607c6a339a0ba34041379ffe48b`, below 25 MB.
 
-## Held-out comparison at the fixed Stage 2 threshold
+## Held-out comparison at model-specific thresholds
 
-The Stage 2 cost threshold is 0.15, selected from Stage 2 training-only out-of-fold predictions and loaded unchanged from `models/cancel_threshold.json`. Both models were evaluated on the same Part A test orders. Threshold was not tuned on test data.
+The Stage 2 threshold is 0.15, selected from its training-only out-of-fold predictions. The neural threshold is 0.75, selected from the neural model's validation predictions by minimizing the same false-negative/false-positive cost; ties choose the lower threshold. Both models were evaluated on the same Part A test orders. Neither threshold was tuned on test data.
 
 | model | pr_auc | recall | precision | accuracy | cost_inr_per_1000 | confusion_matrix |
 | --- | --- | --- | --- | --- | --- | --- |
 | Selected Stage 2 classifier | 0.20524 | 0.27559 | 0.27344 | 0.92266 | 5198.57860 | [[2172, 93], [92, 35]] |
-| PyTorch neural challenger | 0.17757 | 0.98425 | 0.05779 | 0.14716 | 12880.43478 | [[227, 2038], [2, 125]] |
+| PyTorch neural challenger | 0.17757 | 0.22835 | 0.21168 | 0.91388 | 5593.64548 | [[2157, 108], [98, 29]] |
 
 ### Serving recommendation (under 150 words)
 
-Serve the Stage 2 classifier: test PR-AUC is 0.2052 versus 0.1776 for the neural model and fixed-threshold cost is INR 5198.58 versus INR 12880.43 per 1,000. Stage 2 accuracy is 0.9227 versus 0.1472; the logistic model is easier to explain to operations, while the neural network adds complexity without a better joint ranking-and-cost result. Keep human review for flagged orders.
+Serve the Stage 2 classifier: test PR-AUC is 0.2052 versus 0.1776 for the neural model and model-specific cost is INR 5198.58 versus INR 5593.65 per 1,000. Stage 2 accuracy is 0.9227 versus 0.9139; the logistic model is easier to explain to operations, while the neural network adds complexity without a better joint ranking-and-cost result. Keep human review for flagged orders.
 
 Word count: 60.
 

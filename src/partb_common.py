@@ -139,6 +139,16 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def lf_text_bytes(path: Path) -> bytes:
+    """Return text bytes with CRLF normalized, matching the repository LF attributes."""
+    return path.read_bytes().replace(b"\r\n", b"\n")
+
+
+def sha256_lf_text_file(path: Path) -> str:
+    """Hash a text file in its canonical LF form on every operating system."""
+    return hashlib.sha256(lf_text_bytes(path)).hexdigest()
+
+
 def feature_name_map(names: list[str]) -> dict[str, str]:
     return {
         name: name.replace("numeric__", "").replace("categorical__", "")

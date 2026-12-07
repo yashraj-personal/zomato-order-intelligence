@@ -70,45 +70,45 @@ The pruned tree uses `max_depth=4`, `min_samples_leaf=40`. Its text rules (maxim
     |   |--- categorical__payment_mode_cod <= 0.50
     |   |   |--- categorical__weather_heavy_rain <= 0.50
     |   |   |   |--- numeric__log_order_value <= 0.94
-    |   |   |   |   |--- class: 0
+    |   |   |   |   |--- class: 0 (class probabilities: 0=0.9799, 1=0.0201)
     |   |   |   |--- numeric__log_order_value >  0.94
-    |   |   |   |   |--- class: 0
+    |   |   |   |   |--- class: 0 (class probabilities: 0=0.9496, 1=0.0504)
     |   |   |--- categorical__weather_heavy_rain >  0.50
     |   |   |   |--- numeric__log_order_value <= 0.26
-    |   |   |   |   |--- class: 0
+    |   |   |   |   |--- class: 0 (class probabilities: 0=0.9622, 1=0.0378)
     |   |   |   |--- numeric__log_order_value >  0.26
-    |   |   |   |   |--- class: 0
+    |   |   |   |   |--- class: 0 (class probabilities: 0=0.8757, 1=0.1243)
     |   |--- categorical__payment_mode_cod >  0.50
     |   |   |--- numeric__log_order_value <= 0.20
     |   |   |   |--- numeric__distance_km <= 1.29
-    |   |   |   |   |--- class: 0
+    |   |   |   |   |--- class: 0 (class probabilities: 0=0.9554, 1=0.0446)
     |   |   |   |--- numeric__distance_km >  1.29
-    |   |   |   |   |--- class: 0
+    |   |   |   |   |--- class: 0 (class probabilities: 0=0.8462, 1=0.1538)
     |   |   |--- numeric__log_order_value >  0.20
     |   |   |   |--- categorical__restaurant_price_tier_3 <= 0.50
-    |   |   |   |   |--- class: 0
+    |   |   |   |   |--- class: 0 (class probabilities: 0=0.8922, 1=0.1078)
     |   |   |   |--- categorical__restaurant_price_tier_3 >  0.50
-    |   |   |   |   |--- class: 0
+    |   |   |   |   |--- class: 0 (class probabilities: 0=0.7808, 1=0.2192)
     |--- numeric__items_x_distance >  0.30
     |   |--- categorical__weather_heavy_rain <= 0.50
     |   |   |--- categorical__payment_mode_cod <= 0.50
     |   |   |   |--- numeric__distance_km <= 1.26
-    |   |   |   |   |--- class: 0
+    |   |   |   |   |--- class: 0 (class probabilities: 0=0.9462, 1=0.0538)
     |   |   |   |--- numeric__distance_km >  1.26
-    |   |   |   |   |--- class: 0
+    |   |   |   |   |--- class: 0 (class probabilities: 0=0.8764, 1=0.1236)
     |   |   |--- categorical__payment_mode_cod >  0.50
     |   |   |   |--- categorical__restaurant_price_tier_3 <= 0.50
-    |   |   |   |   |--- class: 0
+    |   |   |   |   |--- class: 0 (class probabilities: 0=0.8727, 1=0.1273)
     |   |   |   |--- categorical__restaurant_price_tier_3 >  0.50
-    |   |   |   |   |--- class: 0
+    |   |   |   |   |--- class: 0 (class probabilities: 0=0.7292, 1=0.2708)
     |   |--- categorical__weather_heavy_rain >  0.50
     |   |   |--- numeric__distance_km <= 1.57
     |   |   |   |--- numeric__log_order_value <= 0.70
-    |   |   |   |   |--- class: 0
+    |   |   |   |   |--- class: 0 (class probabilities: 0=0.9342, 1=0.0658)
     |   |   |   |--- numeric__log_order_value >  0.70
-    |   |   |   |   |--- class: 0
+    |   |   |   |   |--- class: 0 (class probabilities: 0=0.7143, 1=0.2857)
     |   |   |--- numeric__distance_km >  1.57
-    |   |   |   |--- class: 0
+    |   |   |   |--- class: 0 (class probabilities: 0=0.5652, 1=0.4348)
 
 The train-to-test PR-AUC gap changes from 0.92859 (unrestricted) to 0.03991 (pruned), a reduction of 0.88868. This narrower gap indicates less memorization of training rows, though the tree's held-out PR-AUC also changes from 0.07141 to 0.12250; these descriptive tree metrics did not affect model selection.
 
@@ -155,6 +155,6 @@ For the lowest predicted risk order 108381, the XGBoost score is most influenced
 
 ### Saved model and threshold
 
-`models/cancel_pipeline.joblib` contains `build_features` as its first `FunctionTransformer` with the training restaurant-frequency map embedded, the fitted preprocessing, and the selected classifier. Size: 3,704 bytes (0.004 MiB); SHA-256 `4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c`. It is below 25 MB, reloads, and returns finite probabilities for five test rows: `[0.02607, 0.04423, 0.020638, 0.019239, 0.05591]`. The threshold JSON is 396 bytes; SHA-256 `3124a99af99b2381c9c8f63d85f2e0e864bbb306a09336d28123444ee5afe12f`. **Never load a model file from an untrusted source.**
+`models/cancel_pipeline.joblib` contains `build_features` as its first `FunctionTransformer` with the training restaurant-frequency map embedded, the fitted preprocessing, and the selected classifier. Size: 3,704 bytes (0.004 MiB); SHA-256 `4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c`. It is below 25 MB, reloads, and returns finite probabilities for five test rows: `[0.02607, 0.04423, 0.020638, 0.019239, 0.05591]`. The threshold JSON is 382 bytes; SHA-256 `dd42a004edd22567dcf12e383212aed574ccb591b2f61754c966ebe9745aa5f4`. **Never load a model file from an untrusted source.**
 
 Reproduce after Stage 1 from the repository root with `PYTHONPATH=.` and `python scripts/partB_cancel.py`.
