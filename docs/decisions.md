@@ -6,7 +6,7 @@
 - **Consequence:** no retraining or API-only transform; five held-out rows matched offline predictions within 1e-9.
 
 ## D-E-02 — Keep the saved cancellation threshold
-- **Context:** Part B saved a cost-selected threshold of 0.15 and evaluated the default 0.50 threshold.
+- **Context:** Part B selected threshold 0.15 from training-only out-of-fold predictions.
 - **Decision:** load the saved threshold and use probability >= threshold for serving and fairness evaluation.
 - **Consequence:** serving follows the measured business policy; policy changes require explicit review.
 
@@ -18,7 +18,7 @@
 ## D-E-04 — Minimize inference logs
 - **Context:** requests may contain transaction details or free-text support questions.
 - **Decision:** log timestamp, model version, endpoint, allowlisted prediction summary, nullable confidence and latency only.
-- **Consequence:** no request body, IDs, personal data, or keys are stored. Confidence remains null when the saved model has no calibrated value.
+- **Consequence:** no request body, IDs, personal data, or keys are stored. ETA logs leave per-request confidence null; cancellation decision confidence uses the OOF-trained isotonic calibration.
 
 ## D-E-05 — Review drift and fairness before changes
 - **Context:** data are synthetic and the city selection-rate ratio is below 0.80.
@@ -30,9 +30,9 @@
 | Risk | Evidence / likelihood | Impact | Mitigation / owner |
 |---|---|---|---|
 | Synthetic data may not represent operations | Certain for external deployment | High | Validate on representative permissioned data; model owner |
-| Cancellation scores are uncalibrated | No calibration in Part B | High if treated as certainty | Use as risk scores; assess calibration before automation |
-| City fairness metrics are unstable | 21–31 positives per city; ratio 0.5964 | High | Larger sample and human review; responsible-AI owner |
-| Feature/category drift | Controlled shift: distance PSI 5.9839, weather 0.2376 | Medium/high | Investigate data and outcomes; model owner |
+| Cancellation calibration may not transfer | Isotonic map trained on 9,568 synthetic OOF predictions | High if treated as certainty | Re-evaluate with representative future labels; model owner |
+| City fairness metrics are unstable | Sparse city outcomes; selection-rate ratio 0.5964 | High | Larger sample and human review; responsible-AI owner |
+| Feature/category drift | Controlled shift: distance PSI 5.9839, weather PSI 0.2376 | Medium/high | Investigate data and outcomes; model owner |
 | Chroma index missing | Local index is gitignored | Medium | Run Part D index builder; safe refusal fallback |
 | Local JSONL can accumulate | Append-only log | Moderate | Define access, rotation and retention before production |
-| Version-history criterion unmet | Five commits on one date after the authorized audit delivery; still below 12 commits across 8 days | Submission risk | Add meaningful commits for genuine work during the official date window; never fabricate history |
+| Version-history criterion not met | 18 commits across 4 calendar dates | Submission risk | Add genuine reviewable work over time; never fabricate dates |

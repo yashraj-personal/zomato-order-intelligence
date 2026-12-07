@@ -1,16 +1,14 @@
 {
-  "command": ".venv\\Scripts\\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000",
-  "health_status_code": 200,
-  "health_response": {
+  "status": "PASS",
+  "url": "http://127.0.0.1:59870",
+  "health": {
     "status": "ok"
   },
-  "info_status_code": 200,
-  "eta_model_name": "Lasso",
-  "eta_model_version": "sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f",
-  "cancellation_model_name": "LogisticRegression",
-  "cancellation_model_version": "sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c",
-  "saved_cancellation_threshold": 0.15,
+  "info_status": "PASS",
+  "eta_model": "Lasso",
+  "cancellation_model": "LogisticRegression",
+  "cancellation_threshold": 0.15,
   "support_assistant_status": "available",
-  "process_id": 31532,
-  "process_stopped": true
+  "server_stopped_after_check": true,
+  "shutdown_method": "short-lived smoke process terminated after successful HTTP checks"
 }

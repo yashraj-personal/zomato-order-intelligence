@@ -11,7 +11,7 @@ from statistics import mean
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.embeddings import MiniLMEmbeddingProvider, TfidfEmbeddingProvider, load_official_documents
+from src.embeddings import MiniLMEmbeddingProvider, load_official_documents
 from src.llm.local_qwen import generate as qwen_generate, model_is_present
 from src.partd_eval_support import JUDGE_DIMS, METHODS, THRESHOLDS, deterministic_judge, rank_for
 from src.rag_pipeline import SupportAssistant
@@ -114,10 +114,10 @@ def build_report(ticket: dict, triage: dict, ranks: list[dict], metrics: dict, b
     same = all([row[m] for row in ranks] == [row[METHODS[0]] for row in ranks] for m in METHODS[1:])
     if same:
         lines += ["", ("All four rank columns are identical with the configured local model files. This run compares each candidate score list; identical ranks mean the cross-encoder did not change the ordering on this 16-question set." if complete_real_models else "All four fallback rank columns are identical because the configured MiniLM and cross-encoder files are unavailable; the labeled fallback path preserves the hybrid RRF ordering. This is not a real-model comparison.")]
-    lines += ["", "## Relevance threshold sweep", "", "Rule: maximize the combined correct rate `(golden answered + OOS refused) / 24`; ties choose the lower threshold.", "",
-              "| Threshold | Golden answered | OOS refused | Combined correct |", "|---:|---:|---:|---:|"]
+    lines += ["", "## Relevance threshold sweep", "", "Rule: maximize `(correct expected-source answers + OOS refusals) / 24`; wrong-source answers do not count; ties choose the lower threshold.", "",
+              "| Threshold | Correct-source answers | Wrong-source answers | Golden refusals | OOS refused | Combined correct |", "|---:|---:|---:|---:|---:|---:|"]
     for row in threshold_rows:
-        lines.append(f"| {row['threshold']:.2f} | {row['golden_answered']}/16 | {row['oos_refused']}/8 | {row['combined_rate']:.4f} |")
+        lines.append(f"| {row['threshold']:.2f} | {row['golden_answered']}/16 | {row['golden_wrong_source']}/16 | {row['golden_refused']}/16 | {row['oos_refused']}/8 | {row['combined_rate']:.4f} |")
     lines += ["", f"Selected threshold: **{threshold:.2f}**. With TF-IDF and threshold 0.30, {answered_tfidf_030}/16 golden questions meet the dense-similarity gate.", "",
               "## Golden answers and question-specific failure analysis", "", "| # | Question | Expected | Retrieved source | Refused | Provider |", "|---:|---|---|---|---:|---|"]
     for row in golden_runs:
@@ -180,20 +180,27 @@ def main() -> None:
     metrics = {method: retrieval_metrics(ranks, method) for method in METHODS}
     preference = {"hybrid": 4, "dense": 3, "bm25": 2, "cross_encoder": 1}
     best_method = max(METHODS, key=lambda method: (metrics[method]["hit_rate_at_3"], metrics[method]["mrr"], preference[method]))
-    dense_golden = [stack.top_dense_similarity(row["question"]) for row in golden]
-    dense_oos = [stack.top_dense_similarity(row["question"]) for row in oos]
     threshold_rows = []
     for threshold in THRESHOLDS:
-        answered = sum(score >= threshold for score in dense_golden)
-        refused = sum(score < threshold for score in dense_oos)
-        threshold_rows.append({"threshold": threshold, "golden_answered": answered, "oos_refused": refused,
-                               "combined_rate": (answered + refused) / 24})
+        sweep = SupportAssistant(stack, threshold=threshold, best_method=best_method)
+        golden_results = [sweep.answer(row["question"]) for row in golden]
+        oos_results = [sweep.answer(row["question"]) for row in oos]
+        answered = sum(not result["refused"] and item["expected_doc_id"] in result["sources"]
+                       for item, result in zip(golden, golden_results))
+        wrong = sum(not result["refused"] and item["expected_doc_id"] not in result["sources"]
+                    for item, result in zip(golden, golden_results))
+        refused = sum(bool(result["refused"]) for result in oos_results)
+        threshold_rows.append({"threshold": threshold, "golden_answered": answered,
+                               "golden_wrong_source": wrong, "golden_refused": 16 - answered - wrong,
+                               "oos_refused": refused, "combined_rate": (answered + refused) / 24})
     best_rate = max(row["combined_rate"] for row in threshold_rows)
     selected_threshold = min(row["threshold"] for row in threshold_rows if row["combined_rate"] == best_rate)
 
-    tfidf = TfidfEmbeddingProvider([row["indexed_text"] for row in documents])
-    tfidf_golden = tfidf.encode([row["question"] for row in golden]) @ tfidf.document_vectors.T
-    answered_tfidf_030 = int(np.sum(tfidf_golden.max(axis=1) >= 0.30))
+    assistant_at_030 = SupportAssistant(stack, threshold=0.30, best_method=best_method)
+    answered_tfidf_030 = sum(
+        not (result := assistant_at_030.answer(item["question"]))["refused"]
+        and item["expected_doc_id"] in result["sources"] for item in golden
+    )
     assistant = SupportAssistant(stack, threshold=selected_threshold, best_method=best_method)
     doc_by_id = {row["doc_id"]: row for row in documents}
     golden_runs = []
@@ -202,6 +209,9 @@ def main() -> None:
     failures = {name: [] for name in ("input_guard", "similarity_threshold", "retrieval_expected_doc_missing_top3", "generation_provider_fallback", "output_grounding", "answer_not_expected_source")}
     for index, item in enumerate(golden, 1):
         result = assistant.answer(item["question"], provider="local_qwen" if qwen_available else "stub")
+        result["correct_expected_source"] = bool(
+            not result["refused"] and item["expected_doc_id"] in result["sources"]
+        )
         candidates = stack.search(best_method, item["question"], top_k=3)
         expected_text = doc_by_id[item["expected_doc_id"]]["text"]
         retrieved_texts = [doc_by_id[doc_id]["text"] for doc_id in result["sources"] if doc_id in doc_by_id]

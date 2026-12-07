@@ -1,0 +1,179 @@
+{
+  "baseline_revision": "58d175f39e8a01c9dc5cee9717958afc0f8bb42a",
+  "baseline_orders_sha256": "069af2df0b5f934809f6b5e9eb67d23909afd65c7663bf2ad7cb018bb01c125d",
+  "regenerated_orders_sha256": "5cd956c875272b4ef8eb0b81f99d47de9dbc5a73c2eeb6bcec09cfc4a4eb276e",
+  "order_rows": 12400,
+  "changed_cell_count": 22,
+  "changed_columns": [
+    "order_value_inr"
+  ],
+  "changed_cell_counts_by_column": {
+    "order_value_inr": 22
+  },
+  "generated_source_file_sha256": {
+    "orders.csv": "5cd956c875272b4ef8eb0b81f99d47de9dbc5a73c2eeb6bcec09cfc4a4eb276e",
+    "restaurants.csv": "0432b576c294cd89caa7018bc4f3784f820fd14f60fe67dc12f1a5459f7b36bd",
+    "customers.csv": "0ad46ab8b1cbec815445540cad537edf873f3505e3a3808765f895a40fe04a14",
+    "anomaly_truth.csv": "a1ca7bfd08783e0d6d5315439ccbc3fe6e05a3fd90a3d6c5674603de608aec7f",
+    "interactions.csv": "3e45181bdf6658ce1875aeca1510a40f089d3e685a3cda672254139be42c1631",
+    "tickets.csv": "11f7b91679eee4b7e5743a83d68dad34a5d821a89e4f4fd7742bbb11409ebac4",
+    "help_center.json": "4d0e205f128f4d9b093e6bdc525f15af2670efb34abd5d6c48c0e9a05bbe43fb",
+    "golden_set.json": "92e7da1f136772319c118ff91bebb118510bbb2d8a5df3e15c2ae5881c04bc46"
+  },
+  "differences": [
+    {
+      "row_position": 180,
+      "order_id": "107108",
+      "column": "order_value_inr",
+      "committed_value": "181.0",
+      "regenerated_value": "207.0"
+    },
+    {
+      "row_position": 823,
+      "order_id": "107232",
+      "column": "order_value_inr",
+      "committed_value": "422.0",
+      "regenerated_value": "468.0"
+    },
+    {
+      "row_position": 958,
+      "order_id": "101178",
+      "column": "order_value_inr",
+      "committed_value": "388.0",
+      "regenerated_value": "414.0"
+    },
+    {
+      "row_position": 1137,
+      "order_id": "103221",
+      "column": "order_value_inr",
+      "committed_value": "299.0",
+      "regenerated_value": "300.0"
+    },
+    {
+      "row_position": 1142,
+      "order_id": "104757",
+      "column": "order_value_inr",
+      "committed_value": "174.0",
+      "regenerated_value": "180.0"
+    },
+    {
+      "row_position": 2278,
+      "order_id": "107002",
+      "column": "order_value_inr",
+      "committed_value": "117.0",
+      "regenerated_value": "138.0"
+    },
+    {
+      "row_position": 2549,
+      "order_id": "110826",
+      "column": "order_value_inr",
+      "committed_value": "137.0",
+      "regenerated_value": "180.0"
+    },
+    {
+      "row_position": 3667,
+      "order_id": "105548",
+      "column": "order_value_inr",
+      "committed_value": "305.0",
+      "regenerated_value": "360.0"
+    },
+    {
+      "row_position": 4794,
+      "order_id": "111417",
+      "column": "order_value_inr",
+      "committed_value": "462.0",
+      "regenerated_value": "468.0"
+    },
+    {
+      "row_position": 6299,
+      "order_id": "104021",
+      "column": "order_value_inr",
+      "committed_value": "127.0",
+      "regenerated_value": "138.0"
+    },
+    {
+      "row_position": 6397,
+      "order_id": "105848",
+      "column": "order_value_inr",
+      "committed_value": "INR 108",
+      "regenerated_value": "INR 180"
+    },
+    {
+      "row_position": 6621,
+      "order_id": "105632",
+      "column": "order_value_inr",
+      "committed_value": "330.0",
+      "regenerated_value": "345.0"
+    },
+    {
+      "row_position": 7758,
+      "order_id": "108750",
+      "column": "order_value_inr",
+      "committed_value": "349.0",
+      "regenerated_value": "360.0"
+    },
+    {
+      "row_position": 8862,
+      "order_id": "101294",
+      "column": "order_value_inr",
+      "committed_value": "83.0",
+      "regenerated_value": "276.0"
+    },
+    {
+      "row_position": 9155,
+      "order_id": "101294",
+      "column": "order_value_inr",
+      "committed_value": "83.0",
+      "regenerated_value": "276.0"
+    },
+    {
+      "row_position": 9692,
+      "order_id": "110331",
+      "column": "order_value_inr",
+      "committed_value": "INR 191",
+      "regenerated_value": "INR 276"
+    },
+    {
+      "row_position": 9924,
+      "order_id": "100574",
+      "column": "order_value_inr",
+      "committed_value": "216.0",
+      "regenerated_value": "300.0"
+    },
+    {
+      "row_position": 9999,
+      "order_id": "103556",
+      "column": "order_value_inr",
+      "committed_value": "69.0",
+      "regenerated_value": "138.0"
+    },
+    {
+      "row_position": 10768,
+      "order_id": "104344",
+      "column": "order_value_inr",
+      "committed_value": "242.0",
+      "regenerated_value": "276.0"
+    },
+    {
+      "row_position": 11833,
+      "order_id": "106460",
+      "column": "order_value_inr",
+      "committed_value": "347.0",
+      "regenerated_value": "390.0"
+    },
+    {
+      "row_position": 12265,
+      "order_id": "105036",
+      "column": "order_value_inr",
+      "committed_value": "INR 306",
+      "regenerated_value": "INR 312"
+    },
+    {
+      "row_position": 12345,
+      "order_id": "109982",
+      "column": "order_value_inr",
+      "committed_value": "208.0",
+      "regenerated_value": "300.0"
+    }
+  ]
+}

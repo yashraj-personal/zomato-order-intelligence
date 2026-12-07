@@ -60,7 +60,7 @@ The analysis combines the existing cleaned Part A training and test splits: 11,9
 | prep_time_min | 18.20000 |
 | rider_load | 2.00000 |
 
-Z-score flags use absolute population Z-score > 3 (mean=1019.15585, population SD=2721.39205); zero standard deviation safely produces no flags. IQR flags use the linear 25th and 75th percentiles (Q1=405.00000, Q3=1064.00000, IQR=659.00000) and strict values outside [-583.50000, 2052.50000]. Isolation Forest fits only items, order_value_inr, distance_km, prep_time_min, rider_load, with contamination=0.01 and seed 42; its -1 output is mapped to anomaly.
+Z-score flags use absolute population Z-score > 3 (mean=1019.22776, population SD=2721.37132); zero standard deviation safely produces no flags. IQR flags use the linear 25th and 75th percentiles (Q1=405.00000, Q3=1064.00000, IQR=659.00000) and strict values outside [-583.50000, 2052.50000]. Isolation Forest fits only items, order_value_inr, distance_km, prep_time_min, rider_load, with contamination=0.01 and seed 42; its -1 output is mapped to anomaly.
 
 The 120 unique IDs in anomaly_truth.csv are used only after fitting to score the detectors. Metrics are:
 
@@ -126,11 +126,11 @@ After test evaluation, the recommender was refitted on all ratings for final lis
 | PCA reports every explained-variance ratio, cumulative variance, 95% count and cluster-centroid coordinates. | src/segmentation.py | Four ratios sum to 1.000000000000; 3 components reach 95%; 3 centroid coordinates reported. | PASS |
 | PCA limitation is stated in exactly two sentences. | reports/partC_customer_intelligence.md | Two-sentence limitation paragraph included. | PASS |
 | Training and test cleaned orders are combined; exactly five numeric features are imputed with their combined-data medians. | src/anomaly_detection.py | 11,960 rows x 6 columns (order_id + five features); median table reported. | PASS |
-| Z-score uses \|z\| > 3; IQR uses Q1/Q3 and 1.5 x IQR fences. | src/anomaly_detection.py | Z-score mean=1019.15585, population SD=2721.39205; Q1=405.00000, Q3=1064.00000. | PASS |
+| Z-score uses \|z\| > 3; IQR uses Q1/Q3 and 1.5 x IQR fences. | src/anomaly_detection.py | Z-score mean=1019.22776, population SD=2721.37132; Q1=405.00000, Q3=1064.00000. | PASS |
 | Isolation Forest uses exactly the five required inputs, contamination 0.01 and seed 42; labels -1 as anomaly. | src/anomaly_detection.py | Estimator configuration and output conversion are explicit; contamination sensitivity reruns use the same seed. | PASS |
 | All three methods are scored against anomaly_truth.csv with flagged count, TP, precision, recall and F1. | src/anomaly_detection.py | 120 ground-truth IDs; three comparison rows. | PASS |
 | Isolation Forest sensitivity includes 0.005, 0.01 and 0.02. | src/anomaly_detection.py | All three contamination levels and required metrics are reported. | PASS |
-| Deployment recommendation is at most 120 words and uses actual metrics plus Part A skewness evidence. | reports/partC_customer_intelligence.md | 87 words; training order-value skewness=10.317842. | PASS |
+| Deployment recommendation is at most 120 words and uses actual metrics plus Part A skewness evidence. | reports/partC_customer_intelligence.md | 87 words; training order-value skewness=10.318016. | PASS |
 | Sparsity is computed from the full user-restaurant dimensions and observed rating count. | src/recommender.py | 19,694 ratings / 239,680 cells; sparsity=91.7832%. | PASS |
 | The prescribed 80/20 random split uses seed 42; means and similarities fit training ratings only. | src/recommender.py | 15,755 training and 3,939 test ratings; seed=42. | PASS |
 | Mean-centering, item cosine, positive neighbours, maximum 10 neighbours, tie rule and absolute-similarity denominator are implemented. | src/recommender.py | Prediction implementation follows the specified formula; unrated matrix entries are zero and observed ratings are tracked separately. | PASS |

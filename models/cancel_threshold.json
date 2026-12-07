@@ -2,7 +2,7 @@
   "threshold": 0.15,
   "selected_model": "Logistic Regression (default)",
   "selection_method": "minimum expected business cost on 5-fold out-of-fold training probabilities",
-  "training_oof_cost_inr_per_1000": 5466.659698996656,
+  "training_oof_cost_inr_per_1000": 5490.175585284282,
   "false_negative_cost_inr": 120.0,
   "false_positive_cost_inr": 15.0,
   "threshold_grid": [
@@ -10,5 +10,6 @@
     0.95,
     0.01
   ],
-  "random_state": 42
+  "random_state": 42,
+  "train_data_sha256": "33f94c4b9bd22bd726788a57f283ff6baec9cce451cf9388671a9c4448b234a9"
 }

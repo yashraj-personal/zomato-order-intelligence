@@ -17,7 +17,7 @@ from sklearn.model_selection import train_test_split
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from src.partb_common import ROOT, read_part_a, sha256_file, transform_features
+from src.partb_common import ROOT, read_part_a, sha256_file, sha256_lf_text_file, transform_features
 
 
 SEED = 42
@@ -26,8 +26,8 @@ MAX_EPOCHS = 60
 PATIENCE = 8
 MODEL_PIPELINE_PATH = ROOT / "models" / "cancel_pipeline.joblib"
 THRESHOLD_PATH = ROOT / "models" / "cancel_threshold.json"
-CHECKPOINT_PATH = Path(os.getenv("ZOI_NEURAL_CHECKPOINT_PATH", str(ROOT / "models" / "cancel_mlp.pt")))
-REPORT_PATH = Path(os.getenv("ZOI_NEURAL_REPORT_PATH", str(ROOT / "reports" / "partB_neural_challenger.md")))
+CHECKPOINT_PATH = ROOT / "models" / "cancel_mlp.pt"
+REPORT_PATH = ROOT / "reports" / "partB_neural_challenger.md"
 
 
 class CancelMLP(nn.Module):
@@ -96,6 +96,7 @@ def main() -> None:
     assert device.type == "cpu"
 
     train, test = read_part_a()
+    data_hash = sha256_lf_text_file(ROOT / "data" / "train.csv")
     y = train["cancelled"].to_numpy(dtype=np.float32)
     y_test = test["cancelled"].to_numpy(dtype=np.int64)
     stage2_pipeline = joblib.load(MODEL_PIPELINE_PATH)
@@ -203,49 +204,38 @@ def main() -> None:
         fresh_logits = fresh_model(val_features).cpu().numpy()
     max_logit_difference = float(np.max(np.abs(best_logits - fresh_logits)))
     assert max_logit_difference <= 1e-6
-    validation_prob = torch.sigmoid(torch.from_numpy(best_logits)).numpy()
-
     with THRESHOLD_PATH.open("r", encoding="utf-8") as stream:
         threshold_info = json.load(stream)
     threshold = float(threshold_info["threshold"])
     assert 0.05 <= threshold <= 0.95
-    neural_threshold_rows = [
-        {"threshold": float(candidate), **cost_at_threshold(y_val, validation_prob, float(candidate))}
-        for candidate in np.round(np.arange(0.05, 0.951, 0.01), 2)
-    ]
-    neural_threshold_row = min(
-        neural_threshold_rows,
-        key=lambda row: (row["cost_inr_per_1000"], row["threshold"]),
-    )
-    neural_threshold = float(neural_threshold_row["threshold"])
-    assert neural_threshold_row["cost_inr_per_1000"] == min(row["cost_inr_per_1000"] for row in neural_threshold_rows)
     with torch.no_grad():
         neural_test_logits = model(torch.from_numpy(x_test).to(device)).cpu().numpy()
         neural_test_probability = torch.sigmoid(torch.from_numpy(neural_test_logits)).numpy()
-    neural_metrics = cost_at_threshold(y_test, neural_test_probability, neural_threshold)
+    # Stage 3 is compared under the Stage 2 cost-selected threshold, unchanged.
+    neural_metrics = cost_at_threshold(y_test, neural_test_probability, threshold)
 
     stage2_probability = np.asarray(stage2_pipeline.predict_proba(test)[:, 1], dtype=float)
     stage2_metrics = cost_at_threshold(y_test, stage2_probability, threshold)
     comparison = pd.DataFrame([
         {"model": "Selected Stage 2 classifier", "threshold": threshold, **stage2_metrics},
-        {"model": "PyTorch neural challenger", "threshold": neural_threshold, **neural_metrics},
+        {"model": "PyTorch neural challenger", "threshold": threshold, **neural_metrics},
     ])[["model", "pr_auc", "recall", "precision", "accuracy", "cost_inr_per_1000", "confusion_matrix"]]
 
     if (neural_metrics["pr_auc"] > stage2_metrics["pr_auc"] and
             neural_metrics["cost_inr_per_1000"] <= stage2_metrics["cost_inr_per_1000"]):
         recommendation = (
             f"Serve the neural challenger: its test PR-AUC is {neural_metrics['pr_auc']:.4f} versus "
-            f"{stage2_metrics['pr_auc']:.4f} for Stage 2 and its model-specific cost is INR "
+            f"{stage2_metrics['pr_auc']:.4f} for Stage 2 at the same {threshold:.2f} threshold, and its cost is INR "
             f"{neural_metrics['cost_inr_per_1000']:.2f} versus INR {stage2_metrics['cost_inr_per_1000']:.2f} per 1,000. "
             "It improves ranking and operating cost on this held-out comparison, while giving up the logistic model's direct coefficient interpretation; retain human oversight."
         )
     else:
         recommendation = (
-            f"Serve the Stage 2 classifier: test PR-AUC is {stage2_metrics['pr_auc']:.4f} versus "
-            f"{neural_metrics['pr_auc']:.4f} for the neural model and model-specific cost is INR "
+            f"Serve the Stage 2 classifier. At the same {threshold:.2f} threshold, test PR-AUC is "
+            f"{stage2_metrics['pr_auc']:.4f} for Stage 2 and {neural_metrics['pr_auc']:.4f} for the neural model; cost is INR "
             f"{stage2_metrics['cost_inr_per_1000']:.2f} versus INR {neural_metrics['cost_inr_per_1000']:.2f} per 1,000. "
             f"Stage 2 accuracy is {stage2_metrics['accuracy']:.4f} versus {neural_metrics['accuracy']:.4f}; "
-            "the logistic model is easier to explain to operations, while the neural network adds complexity without a better joint ranking-and-cost result. Keep human review for flagged orders."
+            "the logistic model is easier to explain to operations, while the neural network adds complexity without a better joint ranking-and-cost result under the shared rule. Keep human review for flagged orders."
         )
     recommendation_words = len(recommendation.split())
     assert recommendation_words <= 150
@@ -264,7 +254,7 @@ def main() -> None:
 
 ## Shared data and preprocessing
 
-This challenger reads the original Part A `train.csv` and `test.csv` files without regenerating them. It loads the fitted Stage 2 pipeline and uses that exact saved feature engineering and preprocessing for the same observations. The internal validation holdout is 20% of Part A training rows, stratified by `cancelled`, with `random_state=42`: fit rows {len(y_fit):,}, validation rows {len(y_val):,}. The test set is not used for early stopping, scheduling, or checkpoint selection. The CPU device is `{device}`; NumPy seed, PyTorch seed, and DataLoader seed are all 42.
+This challenger uses the same Part A `train.csv` and `test.csv` as Stage 2. Its normalized train-data SHA-256 is `{data_hash}`. It loads the fitted Stage 2 pipeline and uses that exact saved feature engineering and preprocessing for the same observations. The internal validation holdout is 20% of Part A training rows, stratified by `cancelled`, with `random_state=42`: fit rows {len(y_fit):,}, validation rows {len(y_val):,}. The test set is not used for early stopping, scheduling, or checkpoint selection. The CPU device is `{device}`; NumPy seed, PyTorch seed, and DataLoader seed are all 42.
 
 ## Architecture and parameter count
 
@@ -282,11 +272,11 @@ Loss is `BCEWithLogitsLoss` with training-fold positive-class weight `negative /
 
 ## Checkpoint verification
 
-The best state dictionary was saved to `{CHECKPOINT_PATH.name}`, loaded into a freshly constructed model, and evaluated in `eval()` mode. The maximum absolute difference between the original best-model and reloaded validation logits is {max_logit_difference:.12g}; the required <=1e-6 assertion passed. The checkpoint is {model_bytes:,} bytes ({model_bytes/1024/1024:.3f} MiB), SHA-256 `{model_hash}`, below 25 MB.
+The best state dictionary was saved to `models/cancel_mlp.pt`, loaded into a freshly constructed model, and evaluated in `eval()` mode. The maximum absolute difference between the original best-model and reloaded validation logits is {max_logit_difference:.12g}; the required <=1e-6 assertion passed. The checkpoint is {model_bytes:,} bytes ({model_bytes/1024/1024:.3f} MiB), SHA-256 `{model_hash}`, below 25 MB.
 
-## Held-out comparison at model-specific thresholds
+## Held-out comparison at the shared Stage 2 threshold
 
-The Stage 2 threshold is {threshold:.2f}, selected from its training-only out-of-fold predictions. The neural threshold is {neural_threshold:.2f}, selected from the neural model's validation predictions by minimizing the same false-negative/false-positive cost; ties choose the lower threshold. Both models were evaluated on the same Part A test orders. Neither threshold was tuned on test data.
+The Stage 2 threshold is {threshold:.2f}, selected from its training-only out-of-fold predictions, and is applied unchanged to both models. Both models were evaluated on the same Part A test orders. The neural model's validation split is used only for early stopping; no neural-specific threshold is selected.
 
 {md_table(comparison, '.5f')}
 

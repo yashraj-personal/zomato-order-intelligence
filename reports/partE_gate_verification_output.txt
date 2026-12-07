@@ -7,7 +7,7 @@
   [PASS] saved-pipeline imputation removes missing transformed values: ETA transformed shape=(9568, 33); finite=True; cancellation transformed shape=(9568, 33); finite=True
 [MODEL GATE] PASS
   [PASS] ETA test RMSE is at least 30% below training-mean baseline: baseline_rmse=12.580524; model_rmse=5.776488; improvement=54.08%
-  [PASS] cancellation AP is at least twice positive-class rate: average_precision=0.205242; positive_rate=0.053094; required=0.106187
+  [PASS] cancellation AP is at least twice positive-class rate: average_precision=0.205183; positive_rate=0.053094; required=0.106187
   [PASS] cancellation probabilities are finite: finite=True; rows=2392
   [PASS] all model predictions are finite: ETA finite=True; cancellation finite=True
 [OUTPUT GATE] PASS

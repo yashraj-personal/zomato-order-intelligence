@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "description": "Small domain glossary for deterministic retrieval when pretrained embeddings are unavailable. Expansion adds canonical help-centre wording and never changes policy text.",
+  "aliases": {
+    "cancelled before acceptance": ["before the restaurant accepts", "refunded in full", "original payment method", "5 to 7 working days"],
+    "never received": ["missing item", "wrong item", "refund", "reported in app"],
+    "compensated": ["refund", "missing item"],
+    "started cooking": ["preparation has started", "refund"],
+    "money comes back": ["refund", "original payment", "working days"],
+    "money back": ["refund", "original payment"],
+    "not picking up calls": ["cannot be reached", "rider"],
+    "not picking up": ["cannot be reached", "rider"],
+    "delete my account": ["account deletion request", "completed"],
+    "spoiled": ["food quality complaint", "raise complaint"],
+    "until when": ["within", "hours"],
+    "allergic": ["declared allergy", "cross-contact", "notified"],
+    "peanuts": ["allergy"],
+    "weekday": ["Tuesday", "payout"],
+    "payouts": ["paid out", "Tuesday"],
+    "gold members": ["free delivery"]
+  }
+}

@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import os
+import hashlib
+import io
+import json
 from pathlib import Path
+import subprocess
 
 import numpy as np
 import pandas as pd
@@ -17,6 +21,71 @@ from src.partA_reporting import (
 ROOT = Path(__file__).resolve().parents[1]
 START = pd.Timestamp("2026-01-01 00:00")
 END = pd.Timestamp("2026-04-30 23:59")
+
+
+def reconcile_generated_orders() -> dict | None:
+    """Compare current generated rows to the Git baseline and save cell-level evidence."""
+    ref = os.getenv("ZOI_RECONCILIATION_BASE_REF", "HEAD")
+    try:
+        revision = subprocess.run(["git", "rev-parse", ref], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+        baseline_bytes = subprocess.run(["git", "show", f"{ref}:data/orders.csv"], cwd=ROOT, capture_output=True, check=True).stdout
+    except Exception:
+        return None
+    current_path = ROOT / "data" / "orders.csv"
+    generated_names = (
+        "orders.csv", "restaurants.csv", "customers.csv", "anomaly_truth.csv",
+        "interactions.csv", "tickets.csv", "help_center.json", "golden_set.json",
+    )
+    # `orders.csv` deliberately contains duplicate order rows. Keep row order and
+    # duplicate IDs intact; indexing by order_id makes pandas `.at` return a
+    # Series for duplicates and breaks a faithful cell-by-cell comparison.
+    baseline = pd.read_csv(io.BytesIO(baseline_bytes), dtype=str, keep_default_na=False)
+    current = pd.read_csv(current_path, dtype=str, keep_default_na=False)
+    if len(baseline) != len(current) or list(baseline.columns) != list(current.columns):
+        raise AssertionError("Committed and regenerated order rows/schema differ; inspect data before proceeding")
+    if not baseline["order_id"].equals(current["order_id"]):
+        raise AssertionError("Committed and regenerated order IDs or row order differ; inspect data before proceeding")
+    differences = []
+    by_column = {}
+    for column in baseline.columns:
+        changed = baseline[column].ne(current[column])
+        by_column[column] = int(changed.sum())
+        for row_position in np.flatnonzero(changed.to_numpy()):
+            differences.append({"row_position": int(row_position),
+                                "order_id": baseline.iloc[row_position]["order_id"],
+                                "column": column,
+                                "committed_value": baseline.iloc[row_position][column],
+                                "regenerated_value": current.iloc[row_position][column]})
+    payload = {
+        "baseline_revision": revision,
+        "baseline_orders_sha256": hashlib.sha256(baseline_bytes).hexdigest(),
+        "regenerated_orders_sha256": hashlib.sha256(current_path.read_bytes()).hexdigest(),
+        "order_rows": len(current),
+        "changed_cell_count": len(differences),
+        "changed_columns": [column for column, count in by_column.items() if count],
+        "changed_cell_counts_by_column": {column: count for column, count in by_column.items() if count},
+        "generated_source_file_sha256": {
+            name: hashlib.sha256((ROOT / "data" / name).read_bytes()).hexdigest()
+            for name in generated_names
+        },
+        "differences": differences,
+    }
+    report_dir = ROOT / "reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    (report_dir / "partA_generator_reconciliation.json").write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    table = ["| Order ID | Column | Committed value | Regenerated value |", "|---:|---|---:|---:|"]
+    table.extend(f"| {row['order_id']} | {row['column']} | {row['committed_value']} | {row['regenerated_value']} |" for row in differences)
+    markdown = ["# Generator-to-dataset reconciliation", "",
+        f"Compared the deterministic output with Git revision `{revision}`. Row-order ID/schema equality: **passed**. Changed cells: **{len(differences)}** in **{', '.join(payload['changed_columns']) or 'none'}**.",
+        "", f"Committed SHA-256: `{payload['baseline_orders_sha256']}`; regenerated SHA-256: `{payload['regenerated_orders_sha256']}`.",
+        "", "The generator's pricing and cancellation semantics were preserved. Differences are observed generator-versus-committed-data values, not expected values written into code.", ""]
+    if differences:
+        markdown.extend(["## Changed cells", "", *table, ""])
+    else:
+        markdown.extend(["## Changed cells", "", "No cell differences were observed.", ""])
+    (report_dir / "partA_generator_reconciliation.md").write_text("\n".join(markdown), encoding="utf-8", newline="\n")
+    return payload
 
 
 def stratified_split(
@@ -177,6 +246,7 @@ def main() -> None:
         {"stage": "After training-fitted imputation — training", "rows": len(train_imputed), "missing_cells": missing_cells(train_imputed)},
         {"stage": "After training-fitted imputation — test", "rows": len(test_imputed), "missing_cells": missing_cells(test_imputed)},
     ])
+    reconciliation = reconcile_generated_orders()
     report = build_report(
         raw=raw, cleaned=cleaned, cleaning_log=cleaning_log, dataset_rows=dataset_rows,
         train=train, test=test, train_imputed=train_imputed, test_imputed=test_imputed,
@@ -184,6 +254,7 @@ def main() -> None:
         pandas_weather=pandas_weather, pandas_city=pandas_city, numpy_difference=maximum_difference,
         numpy_city=numpy_city, numpy_weather=numpy_weather, imputation_values=imputation,
         outlier_fences=fences, tests=tests, quality_rows=quality, split_rows=split_rows,
+        generator_reconciliation=reconciliation,
     )
     reports_dir = ROOT / "reports"
     reports_dir.mkdir(parents=True, exist_ok=True)

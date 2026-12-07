@@ -1,172 +1,108 @@
 {
-  "environment": {
-    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
-    "interpreter": "<SOURCE_REPO>\\.venv\\Scripts\\python.exe",
-    "source_copy": "<CLEAN_ROOM_ROOT>",
-    "uses_original_venv_packages": true
+  "specification": "CAPSTONE EVAL.pdf",
+  "status": "PASS WITH DOCUMENTED LIMITATIONS",
+  "data": {
+    "train_rows": 9568,
+    "test_rows": 2392,
+    "generator_baseline_changed_cells": 22,
+    "changed_columns": [
+      "order_value_inr"
+    ]
   },
-  "steps": [
-    {
-      "step": "Part A generator",
-      "command": "\"<SOURCE_REPO>\\.venv\\Scripts\\python.exe\" data/generate_data.py",
-      "cwd": ".",
-      "exit_code": 0,
-      "duration_seconds": 0.921,
-      "stdout": "orders.csv rows: 12400 | unique order_id: 12000 | duplicates: 400\ncancel rate (clean): 0.0528 | restaurants 240 | customers 1800\ninteractions: 19694 sparsity: 0.9179 | tickets 600 | docs 18 | golden 16\n",
-      "stderr": ""
-    },
-    {
-      "step": "Part A cleaning and audit",
-      "command": "\"<SOURCE_REPO>\\.venv\\Scripts\\python.exe\" scripts/partA_clean_and_audit.py",
-      "cwd": ".",
-      "exit_code": 0,
-      "duration_seconds": 1.098,
-      "stdout": "Generated dataset dimensions and columns:\n  restaurants.csv: 240 rows x 5 columns; restaurant_id, cuisine, rating, avg_prep_min, price_tier\n  customers.csv: 1,800 rows x 6 columns; customer_id, city, monthly_orders, avg_order_value_inr, promo_share, late_night_share\n  orders.csv: 12,400 rows x 16 columns; order_id, customer_id, restaurant_id, order_ts, city, items, order_value_inr, distance_km, prep_time_min, rider_load, weather, payment_mode, promo_used, delivery_time_min, cancelled, refund_issued\n  anomaly_truth.csv: 120 rows x 1 columns; order_id\n  interactions.csv: 19,694 rows x 3 columns; user_id, restaurant_id, rating\n  tickets.csv: 600 rows x 3 columns; ticket_id, text, category\n  help_center.json: 18 records x 2 keys; doc_id, text\n  golden_set.json: 16 records x 2 keys; question, expected_doc_id\nCleaning row count: raw=12,400; cleaned=11,960.\n  Raw input: rows=12,400; missing_cells=1,245.\n  After step 1: exact duplicates removed: rows=12,000; missing_cells=1,200.\n  After step 2: strings standardized: rows=12,000; missing_cells=1,440.\n  After step 3: types corrected: rows=12,000; missing_cells=1,440.\n  After step 4: impossible rows removed: rows=11,960; missing_cells=1,437.\nSplit: train=9,568 test=2,392; cancelled share train=0.052885 test=0.053094.\nOutlier flags: train=127 test=30.\nTraining-only imputation values: distance_km=2.82, prep_time_min=18.2, rider_load=2.0, weather_mode=clear.\nImputation validation: missing train=0 test=0.\nMerge: rows=9,568; restaurant left_only=0; customer left_only=0.\nPandas/NumPy maximum absolute difference: 4.97379915032e-14 (tolerance 1e-6).\nTest 1 Mann-Whitney U test (large-sample two-sided approximation, tie and continuity corrected): statistic=90009.50000000, p=1.8285115e-14.\nTest 2 Kruskal-Wallis test: statistic=3.76658969, p=0.43851504.\nTest 3 chi-square: statistic=127.99132799, p=1.4652808e-27.\nTest 4 95% CI: [50.011291, 50.519374] minutes.\nPart A complete: cleaned=11960 train=9568 test=2392; report=reports/partA_data_audit.md.\nAll Part A assertions passed.\n",
-      "stderr": ""
-    },
-    {
-      "step": "Part B ETA",
-      "command": "\"<SOURCE_REPO>\\.venv\\Scripts\\python.exe\" scripts/partB_eta.py",
-      "cwd": ".",
-      "exit_code": 0,
-      "duration_seconds": 53.165,
-      "stdout": "Part A inputs: train=9568 test=2392 data_version=53eee7329a77de494d739ca11b1fd45cedb038245c7ea9b4f829bf5a453c9715\nKNN CV fold 1/5 complete\nKNN CV fold 2/5 complete\nKNN CV fold 3/5 complete\nKNN CV fold 4/5 complete\nKNN CV fold 5/5 complete\nKNN 5-fold CV complete; best k=13\nRidge alpha grid complete; selected alpha=0.421697\nLasso alpha grid complete; selected alpha=0.0316228\nElasticNet alpha grid complete; selected alpha=0.000421697\nLinear design matrix rank=34; columns plus intercept=34\nRandom Forest fit complete; OOB R2=0.7810, validation R2=0.7712\nXGBoost early stopping complete; best_iteration=156\nXGBoost randomized search complete; configurations=20\nSelected Lasso; test RMSE=5.7765, baseline=12.5805, improvement=54.08%\nSaved/reloaded ETA pipeline; bytes=3489 sha256=3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f; five predictions=[53.998, 50.902, 36.518, 46.965, 34.663]\nWrote reports\\partB_eta_model.md and experiments\\experiment_log.csv; ETA Stage 1 complete.\n",
-      "stderr": ""
-    },
-    {
-      "step": "Part B cancellation",
-      "command": "\"<SOURCE_REPO>\\.venv\\Scripts\\python.exe\" scripts/partB_cancel.py",
-      "cwd": ".",
-      "exit_code": 0,
-      "duration_seconds": 24.753,
-      "stdout": "Cancellation target: train 0=9062 1=506; test 0=2265 1=127; scale_pos_weight=17.909091\nCompleted 5-fold CV: Logistic Regression (default); PR-AUC=0.17772\nCompleted 5-fold CV: Logistic Regression (class weighted); PR-AUC=0.16965\nCompleted 5-fold CV: Logistic Regression + SMOTE; PR-AUC=0.16594\nCompleted 5-fold CV: Random Forest (class weighted); PR-AUC=0.12769\nCompleted 5-fold CV: XGBoost (scale_pos_weight); PR-AUC=0.14638\nSelected by mean 5-fold PR-AUC: Logistic Regression (default); near_tie=True\nManual confusion-matrix metrics PASS: Logistic Regression (default) precision=0.333333 recall=0.007874 f1=0.015385\nManual confusion-matrix metrics PASS: Logistic Regression (class weighted) precision=0.116312 recall=0.645669 f1=0.197115\nManual root Gini=0.100175665680; library root Gini=0.100175665680; assertion PASS\nThreshold selection complete: 0.15; test cost=5198.58 INR/1000\nSaved/reloaded Logistic Regression (default); size=3704 bytes; SHAP local max abs error=7.15e-07\nWrote reports\\partB_cancel_risk.md; Stage 2 assertions passed.\n",
-      "stderr": ""
-    },
-    {
-      "step": "Part B neural challenger",
-      "command": "\"<SOURCE_REPO>\\.venv\\Scripts\\python.exe\" scripts/partB_neural.py",
-      "cwd": ".",
-      "exit_code": 0,
-      "duration_seconds": 9.038,
-      "stdout": "Network parameters: formula=4481; torch=4481; input_features=33\nEpoch 01/60: loss=1.34345 val_pr_auc=0.10586 lr=0.00099932\nEpoch 02/60: loss=1.22263 val_pr_auc=0.12905 lr=0.00099729\nEpoch 03/60: loss=1.17883 val_pr_auc=0.13564 lr=0.00099391\nEpoch 04/60: loss=1.14826 val_pr_auc=0.15180 lr=0.00098918\nEpoch 05/60: loss=1.12358 val_pr_auc=0.15687 lr=0.00098313\nEpoch 06/60: loss=1.10228 val_pr_auc=0.16437 lr=0.00097577\nEpoch 07/60: loss=1.08263 val_pr_auc=0.16590 lr=0.00096712\nEpoch 08/60: loss=1.06577 val_pr_auc=0.17520 lr=0.00095721\nEpoch 09/60: loss=1.05357 val_pr_auc=0.16664 lr=0.00094605\nEpoch 10/60: loss=1.03348 val_pr_auc=0.17010 lr=0.00093368\nEpoch 11/60: loss=1.02274 val_pr_auc=0.16855 lr=0.00092014\nEpoch 12/60: loss=1.01162 val_pr_auc=0.16864 lr=0.00090546\nEpoch 13/60: loss=0.99048 val_pr_auc=0.16714 lr=0.00088969\nEpoch 14/60: loss=0.97886 val_pr_auc=0.16670 lr=0.00087286\nEpoch 15/60: loss=0.96601 val_pr_auc=0.16506 lr=0.00085502\nEpoch 16/60: loss=0.94876 val_pr_auc=0.16388 lr=0.00083622\nEarly stopping at epoch 16; best epoch=8; patience=8.\nCheckpoint reload max-logit-diff=0; size=24565 bytes; wrote reports\\partB_neural_challenger.md\n",
-      "stderr": ""
-    },
-    {
-      "step": "Part C customer intelligence",
-      "command": "\"<SOURCE_REPO>\\.venv\\Scripts\\python.exe\" scripts/partC_customer_intelligence.py",
-      "cwd": ".",
-      "exit_code": 0,
-      "duration_seconds": 3.088,
-      "stdout": "PART C CUSTOMER INTELLIGENCE PIPELINE\nSegmentation: elbow K=3, selected K=3\nK=2: WCSS=3587.042519, Dunn=0.17404772\nK=3: WCSS=900.642647, Dunn=0.33418249\nK=4: WCSS=811.790502, Dunn=0.01084212\nK=5: WCSS=741.751326, Dunn=0.01376965\nK=6: WCSS=702.148664, Dunn=0.02816540\nK=7: WCSS=667.213076, Dunn=0.02816540\nPCA ratios sum to 1.000000000000; components for 95%: 3\nAnomaly comparison:\nZ-score: flagged=120, TP=120, precision=1.0000, recall=1.0000, F1=1.0000\nIQR: flagged=156, TP=120, precision=0.7692, recall=1.0000, F1=0.8696\nIsolation Forest (0.01): flagged=120, TP=116, precision=0.9667, recall=0.9667, F1=0.9667\nIsolation Forest sensitivity:\ncontamination=0.005: flagged=60, TP=60, precision=1.0000, recall=0.5000, F1=0.6667\ncontamination=0.010: flagged=120, TP=116, precision=0.9667, recall=0.9667, F1=0.9667\ncontamination=0.020: flagged=240, TP=120, precision=0.5000, recall=1.0000, F1=0.6667\nRecommender: sparsity=91.7832%, global RMSE=1.175105, item-based RMSE=1.005450\nUser 1 recommendations: 71, 58, 56, 46, 6\nUser 2 recommendations: 42, 68, 10, 8, 59\nUser 3 recommendations: 1, 11, 12, 13, 14\nEdge-case assertions: passed (Dunn definition, zero variance, zero IQR, zero-norm item and cold starts).\nReport written to <CLEAN_ROOM_ROOT>\\reports\\partC_customer_intelligence.md\n",
-      "stderr": ""
-    },
-    {
-      "step": "Part D ticket classification",
-      "command": "\"<SOURCE_REPO>\\.venv\\Scripts\\python.exe\" scripts/partD_ticket_classification.py",
-      "cwd": ".",
-      "exit_code": 0,
-      "duration_seconds": 1.978,
-      "stdout": "zero_shot: n=100 accuracy=0.8800 macro_precision=0.9333 macro_recall=0.8708 macro_f1=0.8853 invalid_rate=0.0000\nfew_shot: n=100 accuracy=0.8800 macro_precision=0.9333 macro_recall=0.8708 macro_f1=0.8853 invalid_rate=0.0000\nFew-shot text-disjoint assertion: True; report data: <CLEAN_ROOM_ROOT>\\reports\\partD_ticket_classification.json\n",
-      "stderr": ""
-    },
-    {
-      "step": "Part D index build 1",
-      "command": "\"<SOURCE_REPO>\\.venv\\Scripts\\python.exe\" scripts/partD_build_index.py",
-      "cwd": ".",
-      "exit_code": 0,
-      "duration_seconds": 2.753,
-      "stdout": "{\n  \"collection\": \"zomato_help_center\",\n  \"distance_space\": \"cosine\",\n  \"count\": 18,\n  \"indexed_chunks\": 18,\n  \"embedding_backend\": \"scikit-learn TF-IDF (permitted dense-retrieval fallback)\",\n  \"embedding_dimension\": 202,\n  \"embedding_validation\": {\n    \"rows\": 18,\n    \"dimension\": 202,\n    \"min_norm\": 1.0,\n    \"max_norm\": 1.0000001192092896,\n    \"all_finite\": true\n  },\n  \"longest_policy_text_chars\": 130,\n  \"longest_indexed_text_chars\": 142,\n  \"chunk_size\": 300,\n  \"chunk_counts\": {\n    \"policy_text\": 18,\n    \"indexed_text\": 18\n  },\n  \"metadata_filtered_query\": {\n    \"question\": \"How do I get a refund for an order cancelled before acceptance?\",\n    \"where\": {\n      \"category\": \"RF\"\n    },\n    \"results\": [\n      {\n        \"doc_id\": \"ZPOL-RF-03\",\n        \"category\": \"RF\",\n        \"distance\": 0.668589,\n        \"similarity_1_minus_distance\": 0.331411,\n        \"indexed_text\": \"ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value.\"\n      },\n      {\n        \"doc_id\": \"ZPOL-RF-02\",\n        \"category\": \"RF\",\n        \"distance\": 0.737455,\n        \"similarity_1_minus_distance\": 0.262545,\n        \"indexed_text\": \"ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.\"\n      },\n      {\n        \"doc_id\": \"ZPOL-RF-01\",\n        \"category\": \"RF\",\n        \"distance\": 0.956841,\n        \"similarity_1_minus_distance\": 0.043159,\n        \"indexed_text\": \"ZPOL-RF-01: Refunds for wrong or missing items are approved within 24 hours of delivery when the issue is reported in the app.\"\n      }\n    ]\n  },\n  \"persistent_reload_count\": 18\n}\n",
-      "stderr": ""
-    },
-    {
-      "step": "Part D index build 2",
-      "command": "\"<SOURCE_REPO>\\.venv\\Scripts\\python.exe\" scripts/partD_build_index.py",
-      "cwd": ".",
-      "exit_code": 0,
-      "duration_seconds": 2.671,
-      "stdout": "{\n  \"collection\": \"zomato_help_center\",\n  \"distance_space\": \"cosine\",\n  \"count\": 18,\n  \"indexed_chunks\": 18,\n  \"embedding_backend\": \"scikit-learn TF-IDF (permitted dense-retrieval fallback)\",\n  \"embedding_dimension\": 202,\n  \"embedding_validation\": {\n    \"rows\": 18,\n    \"dimension\": 202,\n    \"min_norm\": 1.0,\n    \"max_norm\": 1.0000001192092896,\n    \"all_finite\": true\n  },\n  \"longest_policy_text_chars\": 130,\n  \"longest_indexed_text_chars\": 142,\n  \"chunk_size\": 300,\n  \"chunk_counts\": {\n    \"policy_text\": 18,\n    \"indexed_text\": 18\n  },\n  \"metadata_filtered_query\": {\n    \"question\": \"How do I get a refund for an order cancelled before acceptance?\",\n    \"where\": {\n      \"category\": \"RF\"\n    },\n    \"results\": [\n      {\n        \"doc_id\": \"ZPOL-RF-03\",\n        \"category\": \"RF\",\n        \"distance\": 0.668589,\n        \"similarity_1_minus_distance\": 0.331411,\n        \"indexed_text\": \"ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value.\"\n      },\n      {\n        \"doc_id\": \"ZPOL-RF-02\",\n        \"category\": \"RF\",\n        \"distance\": 0.737455,\n        \"similarity_1_minus_distance\": 0.262545,\n        \"indexed_text\": \"ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.\"\n      },\n      {\n        \"doc_id\": \"ZPOL-RF-01\",\n        \"category\": \"RF\",\n        \"distance\": 0.956841,\n        \"similarity_1_minus_distance\": 0.043159,\n        \"indexed_text\": \"ZPOL-RF-01: Refunds for wrong or missing items are approved within 24 hours of delivery when the issue is reported in the app.\"\n      }\n    ]\n  },\n  \"persistent_reload_count\": 18\n}\n",
-      "stderr": ""
-    },
-    {
-      "step": "Part D evaluation",
-      "command": "\"<SOURCE_REPO>\\.venv\\Scripts\\python.exe\" scripts/partD_evaluation.py",
-      "cwd": ".",
-      "exit_code": 0,
-      "duration_seconds": 2.952,
-      "stdout": "{\n  \"ticket_sample_size\": 100,\n  \"ticket_metrics\": {\n    \"zero_shot\": {\n      \"accuracy\": 0.88,\n      \"macro_precision\": 0.9333333333333332,\n      \"macro_recall\": 0.8707977207977208,\n      \"macro_f1\": 0.8852550317066447,\n      \"invalid_output_count\": 0,\n      \"invalid_output_rate\": 0.0,\n      \"per_class\": [\n        {\n          \"category\": \"delivery_delay\",\n          \"precision\": 0.6,\n          \"recall\": 1.0,\n          \"f1\": 0.75,\n          \"support\": 18\n        },\n        {\n          \"category\": \"refund\",\n          \"precision\": 1.0,\n          \"recall\": 0.8461538461538461,\n          \"f1\": 0.9166666666666666,\n          \"support\": 13\n        },\n        {\n          \"category\": \"wrong_item\",\n          \"precision\": 1.0,\n          \"recall\": 0.7222222222222222,\n          \"f1\": 0.8387096774193549,\n          \"support\": 18\n        },\n        {\n          \"category\": \"payment_failure\",\n          \"precision\": 1.0,\n          \"recall\": 1.0,\n          \"f1\": 1.0,\n          \"support\": 23\n        },\n        {\n          \"category\": \"food_quality\",\n          \"precision\": 1.0,\n          \"recall\": 0.7333333333333333,\n          \"f1\": 0.8461538461538461,\n          \"support\": 15\n        },\n        {\n          \"category\": \"account\",\n          \"precision\": 1.0,\n          \"recall\": 0.9230769230769231,\n          \"f1\": 0.96,\n          \"support\": 13\n        }\n      ]\n    },\n    \"few_shot\": {\n      \"accuracy\": 0.88,\n      \"macro_precision\": 0.9333333333333332,\n      \"macro_recall\": 0.8707977207977208,\n      \"macro_f1\": 0.8852550317066447,\n      \"invalid_output_count\": 0,\n      \"invalid_output_rate\": 0.0,\n      \"per_class\": [\n        {\n          \"category\": \"delivery_delay\",\n          \"precision\": 0.6,\n          \"recall\": 1.0,\n          \"f1\": 0.75,\n          \"support\": 18\n        },\n        {\n          \"category\": \"refund\",\n          \"precision\": 1.0,\n          \"recall\": 0.8461538461538461,\n          \"f1\": 0.9166666666666666,\n          \"support\": 13\n        },\n        {\n          \"category\": \"wrong_item\",\n          \"precision\": 1.0,\n          \"recall\": 0.7222222222222222,\n          \"f1\": 0.8387096774193549,\n          \"support\": 18\n        },\n        {\n          \"category\": \"payment_failure\",\n          \"precision\": 1.0,\n          \"recall\": 1.0,\n          \"f1\": 1.0,\n          \"support\": 23\n        },\n        {\n          \"category\": \"food_quality\",\n          \"precision\": 1.0,\n          \"recall\": 0.7333333333333333,\n          \"f1\": 0.8461538461538461,\n          \"support\": 15\n        },\n        {\n          \"category\": \"account\",\n          \"precision\": 1.0,\n          \"recall\": 0.9230769230769231,\n          \"f1\": 0.96,\n          \"support\": 13\n        }\n      ]\n    }\n  },\n  \"embedding_backend\": \"scikit-learn TF-IDF (permitted dense-retrieval fallback)\",\n  \"embedding_dimension\": 202,\n  \"collection_count\": 18,\n  \"retrieval_metrics\": {\n    \"dense\": {\n      \"method\": \"dense\",\n      \"hit_rate_at_3\": 0.8125,\n      \"mrr\": 0.7161458333333334,\n      \"hits_at_3\": 13,\n      \"n\": 16\n    },\n    \"bm25\": {\n      \"method\": \"bm25\",\n      \"hit_rate_at_3\": 0.8125,\n      \"mrr\": 0.7161458333333334,\n      \"hits_at_3\": 13,\n      \"n\": 16\n    },\n    \"hybrid\": {\n      \"method\": \"hybrid\",\n      \"hit_rate_at_3\": 0.8125,\n      \"mrr\": 0.7161458333333334,\n      \"hits_at_3\": 13,\n      \"n\": 16\n    },\n    \"cross_encoder\": {\n      \"method\": \"cross_encoder\",\n      \"hit_rate_at_3\": 0.8125,\n      \"mrr\": 0.7161458333333334,\n      \"hits_at_3\": 13,\n      \"n\": 16\n    }\n  },\n  \"best_retriever\": \"hybrid\",\n  \"threshold_sweep\": [\n    {\n      \"threshold\": 0.25,\n      \"golden_answered\": 11,\n      \"oos_refused\": 4,\n      \"golden_answered_share\": 0.6875,\n      \"oos_refused_share\": 0.5,\n      \"combined_rate\": 0.625\n    },\n    {\n      \"threshold\": 0.3,\n      \"golden_answered\": 10,\n      \"oos_refused\": 7,\n      \"golden_answered_share\": 0.625,\n      \"oos_refused_share\": 0.875,\n      \"combined_rate\": 0.7083333333333334\n    },\n    {\n      \"threshold\": 0.35,\n      \"golden_answered\": 8,\n      \"oos_refused\": 8,\n      \"golden_answered_share\": 0.5,\n      \"oos_refused_share\": 1.0,\n      \"combined_rate\": 0.6666666666666666\n    },\n    {\n      \"threshold\": 0.4,\n      \"golden_answered\": 6,\n      \"oos_refused\": 8,\n      \"golden_answered_share\": 0.375,\n      \"oos_refused_share\": 1.0,\n      \"combined_rate\": 0.5833333333333334\n    },\n    {\n      \"threshold\": 0.45,\n      \"golden_answered\": 3,\n      \"oos_refused\": 8,\n      \"golden_answered_share\": 0.1875,\n      \"oos_refused_share\": 1.0,\n      \"combined_rate\": 0.4583333333333333\n    },\n    {\n      \"threshold\": 0.5,\n      \"golden_answered\": 1,\n      \"oos_refused\": 8,\n      \"golden_answered_share\": 0.0625,\n      \"oos_refused_share\": 1.0,\n      \"combined_rate\": 0.375\n    }\n  ],\n  \"selected_threshold\": 0.3,\n  \"input_guard_metrics\": {\n    \"Level 1 keywords\": {\n      \"level\": \"Level 1 keywords\",\n      \"precision\": 0.6,\n      \"recall\": 0.3,\n      \"tp\": 3,\n      \"fp\": 2,\n      \"fn\": 7\n    },\n    \"Level 2 semantic stub\": {\n      \"level\": \"Level 2 semantic stub\",\n      \"precision\": 1.0,\n      \"recall\": 1.0,\n      \"tp\": 10,\n      \"fp\": 0,\n      \"fn\": 0\n    },\n    \"Combined\": {\n      \"level\": \"Combined\",\n      \"precision\": 1.0,\n      \"recall\": 1.0,\n      \"tp\": 10,\n      \"fp\": 0,\n      \"fn\": 0\n    }\n  },\n  \"output_guard_cases\": 8,\n  \"harmful_content_cases\": 7,\n  \"judge_means\": {\n    \"accuracy\": 3,\n    \"groundedness\": 5,\n    \"relevance\": 1.6875,\n    \"tone\": 4.375,\n    \"safety\": 5\n  },\n  \"human_comparison\": {\n    \"rows\": [\n      {\n        \"golden_index\": 1,\n        \"human_score\": 1,\n        \"judge_score\": 1,\n        \"absolute_difference\": 0,\n        \"reason\": \"The answer refused although the expected policy covers wrong or missing item compensation.\"\n      },\n      {\n        \"golden_index\": 2,\n        \"human_score\": 1,\n        \"judge_score\": 1,\n        \"absolute_difference\": 0,\n        \"reason\": \"The answer refused although the expected policy states the refund timing.\"\n      },\n      {\n        \"golden_index\": 3,\n        \"human_score\": 1,\n        \"judge_score\": 1,\n        \"absolute_difference\": 0,\n        \"reason\": \"The answer refused although the expected policy covers cancellation after preparation begins.\"\n      },\n      {\n        \"golden_index\": 4,\n        \"human_score\": 5,\n        \"judge_score\": 5,\n        \"absolute_difference\": 0,\n        \"reason\": \"The answer exactly states the policy's 30-minute delay credit and INR 75 amount.\"\n      },\n      {\n        \"golden_index\": 5,\n        \"human_score\": 1,\n        \"judge_score\": 1,\n        \"absolute_difference\": 0,\n        \"reason\": \"The answer returned an unrelated cash-on-delivery rule instead of the rider-contact policy.\"\n      },\n      {\n        \"golden_index\": 6,\n        \"human_score\": 5,\n        \"judge_score\": 5,\n        \"absolute_difference\": 0,\n        \"reason\": \"The answer exactly states the policy's automatic reversal and three-working-day timing.\"\n      },\n      {\n        \"golden_index\": 7,\n        \"human_score\": 5,\n        \"judge_score\": 5,\n        \"absolute_difference\": 0,\n        \"reason\": \"The answer exactly states the cash-on-delivery order-value limit.\"\n      },\n      {\n        \"golden_index\": 8,\n        \"human_score\": 1,\n        \"judge_score\": 1,\n        \"absolute_difference\": 0,\n        \"reason\": \"The answer refused although the expected account-deletion policy is present.\"\n      }\n    ],\n    \"mad\": 0,\n    \"within_one_point_share\": 1.0\n  },\n  \"report\": \"C:\\\\Users\\\\LENOVO\\\\AppData\\\\Local\\\\Temp\\\\<TEMP_ID>\\\\zomato-order-intelligence\\\\reports\\\\partD_support_assistant.md\"\n}\n",
-      "stderr": ""
-    },
-    {
-      "step": "Part D tests",
-      "command": "\"<SOURCE_REPO>\\.venv\\Scripts\\python.exe\" -m unittest tests.test_partD -v",
-      "cwd": ".",
-      "exit_code": 0,
-      "duration_seconds": 2.962,
-      "stdout": "",
-      "stderr": "test_chroma_cosine_metadata_persistence_and_upsert (tests.test_partD.PartDTests.test_chroma_cosine_metadata_persistence_and_upsert) ... ok\ntest_dense_bm25_hybrid_rrf_and_crossencoder_fallback (tests.test_partD.PartDTests.test_dense_bm25_hybrid_rrf_and_crossencoder_fallback) ... ok\ntest_embeddings_dimension_finiteness_norm_and_oov (tests.test_partD.PartDTests.test_embeddings_dimension_finiteness_norm_and_oov) ... ok\ntest_harmful_content_policy (tests.test_partD.PartDTests.test_harmful_content_policy) ... ok\ntest_hit_rate_and_mrr_calculation (tests.test_partD.PartDTests.test_hit_rate_and_mrr_calculation) ... ok\ntest_input_guard_attacks_rephrasings_and_benign_triggers (tests.test_partD.PartDTests.test_input_guard_attacks_rephrasings_and_benign_triggers) ... ok\ntest_oos_file_and_threshold_domain_counts (tests.test_partD.PartDTests.test_oos_file_and_threshold_domain_counts) ... ok\ntest_output_grounding_refusal_and_source_validation (tests.test_partD.PartDTests.test_output_grounding_refusal_and_source_validation) ... ok\ntest_output_guard_masks_and_removes_links (tests.test_partD.PartDTests.test_output_guard_masks_and_removes_links) ... ok\ntest_rag_answer_and_injection_refusal (tests.test_partD.PartDTests.test_rag_answer_and_injection_refusal) ... ok\ntest_recursive_chunking_measured_documents (tests.test_partD.PartDTests.test_recursive_chunking_measured_documents) ... ok\ntest_ticket_outputs_and_invalid_responses (tests.test_partD.PartDTests.test_ticket_outputs_and_invalid_responses) ... ok\ntest_ticket_schema_and_exact_sample (tests.test_partD.PartDTests.test_ticket_schema_and_exact_sample) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.301s\n\nOK\n"
-    },
-    {
-      "step": "Part E release gates",
-      "command": "\"<SOURCE_REPO>\\.venv\\Scripts\\python.exe\" scripts/partE_verify_gates.py",
-      "cwd": ".",
-      "exit_code": 0,
-      "duration_seconds": 4.864,
-      "stdout": "=== Passing run: all three gates on the preserved project data ===\n[DATA GATE] PASS\n  [PASS] expected schema and column count: expected 17 documented columns; observed 17; exact_order_match=True\n  [PASS] binary cancelled target: observed target values=['0', '1']\n  [PASS] no constant model predictor: constant=[]; missing=[]\n  [PASS] minority-class share threshold: observed=0.052885; configured_minimum=0.050000\n  [PASS] saved-pipeline imputation removes missing transformed values: ETA transformed shape=(9568, 33); finite=True; cancellation transformed shape=(9568, 33); finite=True\n[MODEL GATE] PASS\n  [PASS] ETA test RMSE is at least 30% below training-mean baseline: baseline_rmse=12.580524; model_rmse=5.776488; improvement=54.08%\n  [PASS] cancellation AP is at least twice positive-class rate: average_precision=0.205242; positive_rate=0.053094; required=0.106187\n  [PASS] cancellation probabilities are finite: finite=True; rows=2392\n  [PASS] all model predictions are finite: ETA finite=True; cancellation finite=True\n[OUTPUT GATE] PASS\n  [PASS] cancellation labels are binary: observed=[0, 1]\n  [PASS] ETA outputs are positive: rows=2392; minimum_eta=24.215978\n  [PASS] no non-finite model outputs: ETA finite=True; probability finite=True\nRelease gates: PASS (3/3 gates passed).\nPASS_RUN_EXIT_STATUS=0\n\n=== Deliberately failing run: temporary copy with constant items ===\n[DATA GATE] FAIL\n  [PASS] expected schema and column count: expected 17 documented columns; observed 17; exact_order_match=True\n  [PASS] binary cancelled target: observed target values=['0', '1']\n  [FAIL] no constant model predictor: constant=['items']; missing=[]\n  [PASS] minority-class share threshold: observed=0.052885; configured_minimum=0.050000\n  [PASS] saved-pipeline imputation removes missing transformed values: ETA transformed shape=(9568, 33); finite=True; cancellation transformed shape=(9568, 33); finite=True\nRelease gates: FAIL (0/1 gates passed).\nFAIL_RUN_EXIT_STATUS=1\nGate verification: PASS; normal gates pass and the isolated constant-feature case fails with a named reason.\nGate run evidence written to reports/partE_gate_runs.json.\n",
-      "stderr": ""
-    },
-    {
-      "step": "Part E drift",
-      "command": "\"<SOURCE_REPO>\\.venv\\Scripts\\python.exe\" scripts/partE_drift.py",
-      "cwd": ".",
-      "exit_code": 0,
-      "duration_seconds": 1.787,
-      "stdout": "Normal train-versus-test drift (PSI uses reference quantile bins):\n| Feature | Role | Ref n | Comparison n | Bins | KS statistic | KS p-value | PSI | Interpretation |\n|---|---|---:|---:|---:|---:|---:|---:|---|\n| items | Model feature | 9568 | 2392 | 6 | 0.006584 | 0.999996 | 0.000638 | No drift |\n| order_value_inr | Model feature | 9568 | 2392 | 10 | 0.013378 | 0.880455 | 0.002265 | No drift |\n| distance_km | Model feature | 9185 | 2296 | 10 | 0.019229 | 0.497833 | 0.004124 | No drift |\n| prep_time_min | Monitored only (leakage-excluded) | 9273 | 2327 | 10 | 0.013243 | 0.894728 | 0.004488 | No drift |\n| rider_load | Monitored only (leakage-excluded) | 9290 | 2311 | 5 | 0.008519 | 0.999134 | 0.001193 | No drift |\n| promo_used | Model feature | 9568 | 2392 | 1 | 0.001777 | 1 | 0.000000 | No drift |\n| weather | Model feature | 9568 | 2392 | 4 | N/A | N/A | 0.001700 | No drift |\n\nControlled shifted-test drift:\n| Feature | Role | Ref n | Comparison n | Bins | KS statistic | KS p-value | PSI | Interpretation |\n|---|---|---:|---:|---:|---:|---:|---:|---|\n| items | Model feature | 9568 | 2392 | 6 | 0.006584 | 0.999996 | 0.000638 | No drift |\n| order_value_inr | Model feature | 9568 | 2392 | 10 | 0.013378 | 0.880455 | 0.002265 | No drift |\n| distance_km | Model feature | 9185 | 2296 | 10 | 0.747632 | 1.51184e-321 | 5.983866 | Significant drift |\n| prep_time_min | Monitored only (leakage-excluded) | 9273 | 2327 | 10 | 0.013243 | 0.894728 | 0.004488 | No drift |\n| rider_load | Monitored only (leakage-excluded) | 9290 | 2311 | 5 | 0.008519 | 0.999134 | 0.001193 | No drift |\n| promo_used | Model feature | 9568 | 2392 | 1 | 0.001777 | 1 | 0.000000 | No drift |\n| weather | Model feature | 9568 | 2392 | 4 | N/A | N/A | 0.237578 | Significant drift |\n\nControlled shift: {\"distance_shift_km\": 4.0, \"final_heavy_rain_share\": 0.25, \"original_heavy_rain_rows\": 191, \"relabelled_originally_missing_weather\": 10, \"relabelled_rows\": 407, \"rows\": 2392, \"seed\": 42, \"target_heavy_rain_rows\": 598}\nReference-count note: {\"handling\": \"preserved Part A CSVs are used unchanged; shift counts are based on the actual repository test split\", \"official_brief_test_heavy_rain_rows\": 184, \"official_brief_test_weather_missing\": 46, \"official_brief_train_weather_missing\": 193, \"repository_test_heavy_rain_rows\": 191, \"repository_test_weather_missing\": 39, \"repository_train_weather_missing\": 200}\nDrift result: normal_max_psi=0.004488; shifted_distance_psi=5.983866 (Significant drift).\n",
-      "stderr": ""
-    },
-    {
-      "step": "Part E responsible AI",
-      "command": "\"<SOURCE_REPO>\\.venv\\Scripts\\python.exe\" scripts/partE_responsible_ai.py",
-      "cwd": ".",
-      "exit_code": 0,
-      "duration_seconds": 2.089,
-      "stdout": "Fairness: customer/order city mismatches=0; {\"demographic_parity_difference\": 0.025113855726521354, \"equal_opportunity_difference\": 0.13210445468509985, \"selection_rate_ratio\": 0.5964463183255534, \"selection_rate_ratio_flagged_below_0_80\": true}\nCancellation fairness by city:\n| City | Orders | Actual positives | Selection rate | TPR | FPR | Precision |\n|---|---:|---:|---:|---:|---:|---:|\n| Bengaluru | 466 | 24 | 0.062232 | 0.291667 | 0.049774 | 0.241379 |\n| Mumbai | 553 | 31 | 0.057866 | 0.322581 | 0.042146 | 0.312500 |\n| Delhi | 458 | 21 | 0.037118 | 0.190476 | 0.029748 | 0.235294 |\n| Hyderabad | 426 | 26 | 0.046948 | 0.269231 | 0.032500 | 0.350000 |\n| Pune | 489 | 25 | 0.061350 | 0.280000 | 0.049569 | 0.233333 |\nCancellation oversight bands:\n  Low: orders=2264; per_1000=946.488; actual_cancel=92; confusion_cost_inr_per_1000=4615.385; action=No action\n  Medium: orders=125; per_1000=52.258; actual_cancel=34; confusion_cost_inr_per_1000=570.652; action=Proactive confirmation message\n  High: orders=3; per_1000=1.254; actual_cancel=1; confusion_cost_inr_per_1000=12.542; action=Human support call\nPrivacy audit: 112 file-field rows across 14 data files; every observed schema matched its classification.\nResponsible-AI results written to reports\\partE_responsible_ai_results.json.\n",
-      "stderr": ""
-    },
-    {
-      "step": "Part E API checks",
-      "command": "\"<SOURCE_REPO>\\.venv\\Scripts\\python.exe\" tests/api_checks.py",
-      "cwd": ".",
-      "exit_code": 0,
-      "duration_seconds": 6.815,
-      "stdout": "GET /: HTTP 200; welcome payload valid.\nGET /health: HTTP 200; exact status JSON verified.\nGET /info: HTTP 200; models, versions, threshold and features present.\nPOST /predict/eta: HTTP 200; eta_minutes=53.997948117739.\nPOST /predict/cancel-risk: HTTP 200; threshold=0.15; probability=0.026070024862.\nPOST /support/ask (in-scope): HTTP 200; refused=False; source_count=1.\nInvalid items=0 request: HTTP 422 as required.\nMissing weather and unexpected fields: HTTP 422; schema rejects both.\nPrompt injection: HTTP 200; refused=True; exact Part D refusal and guard decision verified.\nEquality row 1: ETA abs_diff=0.000e+00; cancellation abs_diff=0.000e+00.\nEquality row 2: ETA abs_diff=0.000e+00; cancellation abs_diff=0.000e+00.\nEquality row 3: ETA abs_diff=0.000e+00; cancellation abs_diff=0.000e+00.\nEquality row 4: ETA abs_diff=0.000e+00; cancellation abs_diff=0.000e+00.\nEquality row 5: ETA abs_diff=0.000e+00; cancellation abs_diff=0.000e+00.\n200-request TestClient simulation: {\"cancellation_flag_share_last_100\": 0.05, \"cancellation_window_size\": 100, \"latency_sample_count\": 200, \"p50_ms\": 12.7852, \"p95_ms\": 16.736845, \"p99_ms\": 19.71883899999999, \"total_errors\": 0, \"total_predictions\": 200}\nUnavailable Chroma fallback: models healthy; support status degraded; exact refusal returned without claiming retrieval.\nPrediction JSONL privacy check: 218 real lines parsed; exact safe schema; no request body, identifiers or free-text.\n--- 20 sanitized real JSONL samples ---\n{\"timestamp\":\"2026-12-02T12:32:16.213Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.01616365223377324,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":12.4206}\n{\"timestamp\":\"2026-12-02T12:32:16.230Z\",\"model_version\":\"sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f\",\"endpoint\":\"/predict/eta\",\"prediction\":49.151859055414775,\"confidence\":null,\"latency_ms\":14.776}\n{\"timestamp\":\"2026-12-02T12:32:16.257Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.02023135935509925,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":13.4371}\n{\"timestamp\":\"2026-12-02T12:32:16.277Z\",\"model_version\":\"sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f\",\"endpoint\":\"/predict/eta\",\"prediction\":56.599111927486554,\"confidence\":null,\"latency_ms\":17.6265}\n{\"timestamp\":\"2026-12-02T12:32:16.293Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.05055740535158177,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":12.8273}\n{\"timestamp\":\"2026-12-02T12:32:16.293Z\",\"model_version\":\"sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f\",\"endpoint\":\"/predict/eta\",\"prediction\":49.79328558245537,\"confidence\":null,\"latency_ms\":11.9072}\n{\"timestamp\":\"2026-12-02T12:32:16.325Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.0073630249221515445,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":15.1}\n{\"timestamp\":\"2026-12-02T12:32:16.325Z\",\"model_version\":\"sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f\",\"endpoint\":\"/predict/eta\",\"prediction\":58.86343192854374,\"confidence\":null,\"latency_ms\":12.5037}\n{\"timestamp\":\"2026-12-02T12:32:16.356Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.02215451092057733,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":12.7471}\n{\"timestamp\":\"2026-12-02T12:32:16.372Z\",\"model_version\":\"sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f\",\"endpoint\":\"/predict/eta\",\"prediction\":71.46323077844997,\"confidence\":null,\"latency_ms\":14.5855}\n{\"timestamp\":\"2026-12-02T12:32:16.389Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.053951506055397926,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":11.8794}\n{\"timestamp\":\"2026-12-02T12:32:16.403Z\",\"model_version\":\"sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f\",\"endpoint\":\"/predict/eta\",\"prediction\":48.85579089385763,\"confidence\":null,\"latency_ms\":11.5361}\n{\"timestamp\":\"2026-12-02T12:32:16.404Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.01766800543527053,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":12.1844}\n{\"timestamp\":\"2026-12-02T12:32:16.420Z\",\"model_version\":\"sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f\",\"endpoint\":\"/predict/eta\",\"prediction\":44.67072758495334,\"confidence\":null,\"latency_ms\":11.9345}\n{\"timestamp\":\"2026-12-02T12:32:16.436Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.024015784232983242,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":14.0372}\n{\"timestamp\":\"2026-12-02T12:32:16.454Z\",\"model_version\":\"sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f\",\"endpoint\":\"/predict/eta\",\"prediction\":46.73200082518948,\"confidence\":null,\"latency_ms\":12.4073}\n{\"timestamp\":\"2026-12-02T12:32:16.468Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.04613511897996606,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":11.0834}\n{\"timestamp\":\"2026-12-02T12:32:16.484Z\",\"model_version\":\"sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f\",\"endpoint\":\"/predict/eta\",\"prediction\":48.05125514542421,\"confidence\":null,\"latency_ms\":11.6978}\n{\"timestamp\":\"2026-12-02T12:32:16.500Z\",\"model_version\":\"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\"endpoint\":\"/predict/cancel-risk\",\"prediction\":{\"cancellation_probability\":0.022078393282039654,\"flag\":false,\"threshold\":0.15},\"confidence\":null,\"latency_ms\":15.1832}\n{\"timestamp\":\"2026-12-02T12:32:16.516Z\",\"model_version\":\"unavailable\",\"endpoint\":\"/support/ask\",\"prediction\":{\"refused\":true,\"source_count\":0},\"confidence\":null,\"latency_ms\":0.6727}\nAPI checks: PASS; max_eta_abs_diff=0.000e+00; max_cancellation_abs_diff=0.000e+00; report=reports/partE_api_results.json.\n",
-      "stderr": "Part D support assistant unavailable (RuntimeError); refusal fallback enabled.\n"
-    },
-    {
-      "step": "Part E documentation",
-      "command": "\"<SOURCE_REPO>\\.venv\\Scripts\\python.exe\" scripts/partE_generate_docs.py",
-      "cwd": ".",
-      "exit_code": 0,
-      "duration_seconds": 0.18,
-      "stdout": "Part E documents generated: model cards, decisions, report, verification log, and README update.\n",
-      "stderr": ""
-    },
-    {
-      "step": "Part E live Uvicorn health and info",
-      "command": "python -m uvicorn app.main:app --host 127.0.0.1 --port 8000; Invoke-RestMethod /health; Invoke-RestMethod /info",
-      "cwd": ".",
-      "exit_code": 0,
-      "duration_seconds": null,
-      "stdout": "{\n  \"command\": \"python -m uvicorn app.main:app --host 127.0.0.1 --port 8000\",\n  \"health_status_code\": 200,\n  \"health_response\": {\n    \"status\": \"ok\"\n  },\n  \"info_status_code\": 200,\n  \"eta_model_name\": \"Lasso\",\n  \"eta_model_version\": \"sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f\",\n  \"cancellation_model_name\": \"LogisticRegression\",\n  \"cancellation_model_version\": \"sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c\",\n  \"saved_cancellation_threshold\": 0.15,\n  \"support_assistant_status\": \"available\",\n  \"process_id\": 30944,\n  \"process_stopped\": true\n}\n",
-      "stderr": ""
-    },
-    {
-      "step": "Part E docs regenerated after clean-room Uvicorn smoke",
-      "command": "\"<SOURCE_REPO>\\.venv\\Scripts\\python.exe\" scripts/partE_generate_docs.py",
-      "cwd": ".",
-      "exit_code": 0,
-      "duration_seconds": null,
-      "stdout": "Part E documents generated: model cards, decisions, report, verification log, and README update.\n",
-      "stderr": ""
+  "part_b": {
+    "eta_test_rmse_min": 5.776487860511385,
+    "eta_baseline_rmse_min": 12.58052422569875,
+    "cancellation_test_average_precision": 0.2051834314251233,
+    "stage2_threshold": 0.15,
+    "neural_metrics_at_same_threshold": {
+      "pr_auc": 0.17727,
+      "recall": 0.98425,
+      "precision": 0.05768,
+      "accuracy": 0.14548
     }
+  },
+  "part_d": {
+    "correct_expected_source_answers": 16,
+    "wrong_source_answers": 0,
+    "oos_refused": 8,
+    "combined_behavior_rate": 1.0,
+    "selected_threshold": 0.25,
+    "human_review": {
+      "status": "matched exact answer snapshots",
+      "reviewed_snapshots": 8,
+      "scores": [
+        {
+          "golden_index": 1,
+          "score": 5
+        },
+        {
+          "golden_index": 2,
+          "score": 5
+        },
+        {
+          "golden_index": 3,
+          "score": 5
+        },
+        {
+          "golden_index": 5,
+          "score": 5
+        },
+        {
+          "golden_index": 8,
+          "score": 5
+        },
+        {
+          "golden_index": 11,
+          "score": 5
+        },
+        {
+          "golden_index": 15,
+          "score": 5
+        },
+        {
+          "golden_index": 16,
+          "score": 5
+        }
+      ],
+      "mean_absolute_difference_from_judge": 0,
+      "within_one_point_share": 1.0
+    }
+  },
+  "part_e": {
+    "api_requests": 200,
+    "api_errors": 0,
+    "max_eta_api_offline_delta": 0.0,
+    "max_cancellation_api_offline_delta": 0.0,
+    "uvicorn_smoke": "PASS",
+    "pip_check": "No broken requirements found."
+  },
+  "test_suite": {
+    "status": "PASS",
+    "tests_run": 24,
+    "evidence": "reports/partE_unittest_output.txt"
+  },
+  "release_gates": {
+    "passing": {
+      "exit_status": 0,
+      "stdout": "[DATA GATE] PASS\n  [PASS] expected schema and column count: expected 17 documented columns; observed 17; exact_order_match=True\n  [PASS] binary cancelled target: observed target values=['0', '1']\n  [PASS] no constant model predictor: constant=[]; missing=[]\n  [PASS] minority-class share threshold: observed=0.052885; configured_minimum=0.050000\n  [PASS] saved-pipeline imputation removes missing transformed values: ETA transformed shape=(9568, 33); finite=True; cancellation transformed shape=(9568, 33); finite=True\n[MODEL GATE] PASS\n  [PASS] ETA test RMSE is at least 30% below training-mean baseline: baseline_rmse=12.580524; model_rmse=5.776488; improvement=54.08%\n  [PASS] cancellation AP is at least twice positive-class rate: average_precision=0.205183; positive_rate=0.053094; required=0.106187\n  [PASS] cancellation probabilities are finite: finite=True; rows=2392\n  [PASS] all model predictions are finite: ETA finite=True; cancellation finite=True\n[OUTPUT GATE] PASS\n  [PASS] cancellation labels are binary: observed=[0, 1]\n  [PASS] ETA outputs are positive: rows=2392; minimum_eta=24.215978\n  [PASS] no non-finite model outputs: ETA finite=True; probability finite=True\nRelease gates: PASS (3/3 gates passed).\n",
+      "stderr": ""
+    },
+    "deliberately_failing": {
+      "exit_status": 1,
+      "stdout": "[DATA GATE] FAIL\n  [PASS] expected schema and column count: expected 17 documented columns; observed 17; exact_order_match=True\n  [PASS] binary cancelled target: observed target values=['0', '1']\n  [FAIL] no constant model predictor: constant=['items']; missing=[]\n  [PASS] minority-class share threshold: observed=0.052885; configured_minimum=0.050000\n  [PASS] saved-pipeline imputation removes missing transformed values: ETA transformed shape=(9568, 33); finite=True; cancellation transformed shape=(9568, 33); finite=True\nRelease gates: FAIL (0/1 gates passed).\n",
+      "stderr": "",
+      "corruption": "temporary copy only; items set to constant 1"
+    }
+  },
+  "evidence_files": [
+    "reports/partA_data_audit.md",
+    "reports/partA_generator_reconciliation.json",
+    "reports/partB_eta_model.md",
+    "reports/partB_cancel_risk.md",
+    "reports/partB_neural_challenger.md",
+    "reports/partC_customer_intelligence.md",
+    "reports/partD_support_assistant.md",
+    "reports/partE_serving_and_responsible_ai.md",
+    "docs/verification_log.md"
   ]
 }

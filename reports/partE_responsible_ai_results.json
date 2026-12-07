@@ -7,7 +7,7 @@
   "models": {
     "eta": {
       "name": "Lasso",
-      "version": "sha256:3c6fedb726ed3863ac7190fdee001513fbed65366c14786bbaff936f4c8a242f",
+      "version": "sha256:7b227330e65d3a314f967e14d8c2e728c152b6bf57f73b2b7581485b3caf2445",
       "training_rows": 9568,
       "test_rows": 2392,
       "baseline_rmse_min": 12.58052422569875,
@@ -51,11 +51,11 @@
     },
     "cancellation": {
       "name": "LogisticRegression",
-      "version": "sha256:4e0442883071ff130f2b9ef79585e6659ba2e6465e68acb2fa7f99ae814a384c",
+      "version": "sha256:d9dd88bbcee96df9cbc2f587322b65a15328bc15fdaf7c0fb726f81f2fac3eda",
       "training_rows": 9568,
       "test_rows": 2392,
       "positive_rate": 0.05309364548494983,
-      "average_precision": 0.205241983033016,
+      "average_precision": 0.2051834314251233,
       "threshold": 0.15,
       "precision": 0.2734375,
       "recall": 0.2755905511811024,
@@ -148,7 +148,7 @@
       "city": "Bengaluru",
       "orders": 466,
       "positive_cases": 24,
-      "average_precision": 0.21144355815377458,
+      "average_precision": 0.2114871307495947,
       "selection_rate": 0.06223175965665236,
       "true_positive_rate": 0.2916666666666667,
       "false_positive_rate": 0.049773755656108594,
@@ -158,7 +158,7 @@
       "city": "Mumbai",
       "orders": 553,
       "positive_cases": 31,
-      "average_precision": 0.20802423051581498,
+      "average_precision": 0.20799432237652848,
       "selection_rate": 0.05786618444846293,
       "true_positive_rate": 0.3225806451612903,
       "false_positive_rate": 0.0421455938697318,
@@ -168,7 +168,7 @@
       "city": "Delhi",
       "orders": 458,
       "positive_cases": 21,
-      "average_precision": 0.15915548292087253,
+      "average_precision": 0.15918160567924014,
       "selection_rate": 0.03711790393013101,
       "true_positive_rate": 0.19047619047619047,
       "false_positive_rate": 0.029748283752860413,
@@ -178,7 +178,7 @@
       "city": "Hyderabad",
       "orders": 426,
       "positive_cases": 26,
-      "average_precision": 0.310004285082583,
+      "average_precision": 0.3104326848727936,
       "selection_rate": 0.046948356807511735,
       "true_positive_rate": 0.2692307692307692,
       "false_positive_rate": 0.0325,
@@ -188,7 +188,7 @@
       "city": "Pune",
       "orders": 489,
       "positive_cases": 25,
-      "average_precision": 0.2572216728708573,
+      "average_precision": 0.25723089184412185,
       "selection_rate": 0.06134969325153374,
       "true_positive_rate": 0.28,
       "false_positive_rate": 0.04956896551724138,
@@ -605,6 +605,102 @@
       "field": "scores.score",
       "classification": "Non-identifying",
       "privacy_decision_and_reason": "Evaluation grade.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "partD_human_review_template.json",
+      "field": "methodology",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Human review procedure and scoring method.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "partD_human_review_template.json",
+      "field": "rubric.1",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Definition of the lowest human review score.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "partD_human_review_template.json",
+      "field": "rubric.3",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Definition of the midpoint human review score.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "partD_human_review_template.json",
+      "field": "rubric.5",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Definition of the highest human review score.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "partD_human_review_template.json",
+      "field": "scores.assistant_answer",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Fixed evaluation answer, not a live customer response.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "partD_human_review_template.json",
+      "field": "scores.assistant_sources",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Policy-document keys supporting the evaluation answer.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "None for individuals"
+    },
+    {
+      "file": "partD_human_review_template.json",
+      "field": "scores.expected_doc_id",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Policy-document key, not a person key.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "None for individuals"
+    },
+    {
+      "file": "partD_human_review_template.json",
+      "field": "scores.expected_policy_text",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "Fixed policy text used as a human grading reference.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "None for individuals"
+    },
+    {
+      "file": "partD_human_review_template.json",
+      "field": "scores.golden_index",
+      "classification": "Direct identifier",
+      "privacy_decision_and_reason": "Index links the review to an evaluation row, not a person.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "None for individuals"
+    },
+    {
+      "file": "partD_human_review_template.json",
+      "field": "scores.question",
+      "classification": "Quasi-identifier",
+      "privacy_decision_and_reason": "Fixed evaluation prompt, not a live customer query.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "partD_human_review_template.json",
+      "field": "scores.reason",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "User review note tied to the exact answer snapshot.",
+      "api_logging": "Do not log; prediction logs omit all source fields.",
+      "reidentification_risk": "Low alone"
+    },
+    {
+      "file": "partD_human_review_template.json",
+      "field": "scores.score",
+      "classification": "Non-identifying",
+      "privacy_decision_and_reason": "User-assigned evaluation grade tied to the exact answer snapshot.",
       "api_logging": "Do not log; prediction logs omit all source fields.",
       "reidentification_risk": "Low alone"
     },

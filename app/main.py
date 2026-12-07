@@ -75,7 +75,6 @@ app = FastAPI(
 )
 
 DEFAULT_ALLOWED_ORIGINS = [
-    "https://yashraj-personal.github.io",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
 ]
@@ -160,11 +159,17 @@ def info(request: Request) -> dict:
     return {
         "api_name": "Zomato Order Intelligence API",
         "eta_model": {"name": bundle.eta_name, "version": bundle.eta_version, "features": list(bundle.eta_features)},
+        "eta_uncertainty": {
+            "method": "five-fold out-of-fold empirical absolute-error interval",
+            "target_coverage": bundle.eta_interval_coverage,
+            "half_width_minutes": bundle.eta_interval_half_width,
+        },
         "cancellation_model": {
             "name": bundle.cancel_name,
             "version": bundle.cancel_version,
             "threshold": bundle.threshold,
             "features": list(bundle.cancel_features),
+            "calibration": bundle.cancel_calibration_metrics,
         },
         "request_fields": list(bundle.request_features),
         "support_assistant_status": "available" if support_available else "unavailable_safe_refusal",
@@ -186,10 +191,16 @@ def predict_eta(payload: OrderPredictionRequest, request: Request) -> ETARespons
     request.state.inference_event = {
         "model_version": bundle.eta_version,
         "prediction": prediction,
-        # Simple uncertainty proxy: confidence declines linearly with ETA to zero at 120 minutes.
-        "confidence": max(0.0, 1.0 - min(prediction / 120.0, 1.0)),
+        # Nominal interval coverage is global, not an instance-level confidence.
+        "confidence": None,
     }
-    return ETAResponse(eta_minutes=prediction, model_version=bundle.eta_version)
+    return ETAResponse(
+        eta_minutes=prediction,
+        interval_lower_minutes=max(0.0, prediction - bundle.eta_interval_half_width),
+        interval_upper_minutes=prediction + bundle.eta_interval_half_width,
+        interval_coverage=bundle.eta_interval_coverage,
+        model_version=bundle.eta_version,
+    )
 
 
 @app.post("/predict/cancel-risk", response_model=CancellationResponse)
@@ -202,18 +213,25 @@ def predict_cancel_risk(payload: OrderPredictionRequest, request: Request) -> Ca
         if not np.isfinite(probability) or not 0.0 <= probability <= 1.0:
             raise ValueError("Cancellation pipeline produced an invalid probability")
         flagged = bool(probability >= bundle.threshold)
+        calibrated_probability = float(np.interp(
+            probability, bundle.cancel_calibration_x, bundle.cancel_calibration_y,
+            left=bundle.cancel_calibration_y[0], right=bundle.cancel_calibration_y[-1],
+        ))
+        decision_confidence = calibrated_probability if flagged else 1.0 - calibrated_probability
     except Exception:
         request.state.inference_event = {"model_version": bundle.cancel_version, "runtime_error": True}
         raise HTTPException(status_code=500, detail="Cancellation prediction failed") from None
     request.state.inference_event = {
         "model_version": bundle.cancel_version,
         "prediction": {"cancellation_probability": probability, "flag": flagged, "threshold": bundle.threshold},
-        # Confidence in the binary decision is max(p, 1-p), independent of calibration.
-        "confidence": max(probability, 1.0 - probability),
+        # Confidence in the assigned positive/negative label uses the OOF-calibrated risk.
+        "confidence": decision_confidence,
         "flagged": flagged,
     }
     return CancellationResponse(
         cancellation_probability=probability,
+        calibrated_probability=calibrated_probability,
+        decision_confidence=decision_confidence,
         flag=flagged,
         threshold=bundle.threshold,
         model_version=bundle.cancel_version,
@@ -266,13 +284,13 @@ def support_ask(payload: SupportQuestionRequest, request: Request) -> SupportRes
         request.state.inference_event = {
             "model_version": support_version,
             "prediction": {"refused": True, "source_count": 0},
-            "confidence": 0.0,
+            "confidence": None,
             "runtime_error": True,
         }
         return SupportResponse(**result)
     request.state.inference_event = {
         "model_version": support_version,
         "prediction": {"refused": bool(result["refused"]), "source_count": len(result["sources"])},
-        "confidence": 0.0 if result["refused"] else 1.0,
+        "confidence": None,
     }
     return SupportResponse(**result)

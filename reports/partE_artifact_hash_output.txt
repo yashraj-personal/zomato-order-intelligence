@@ -1,0 +1,3 @@
+Generated files: 8 reconciliation hashes verified
+train.csv: 9,568 rows; LF SHA-256 33f94c4b9bd22bd726788a57f283ff6baec9cce451cf9388671a9c4448b234a9; experiment rows 66 and calibration hashes verified
+cancel_threshold.json: 473 LF bytes; SHA-256 283829c7537bc24bb7e509a9f270be9d84409726acdf004c214eb5c36d84211a; report verified

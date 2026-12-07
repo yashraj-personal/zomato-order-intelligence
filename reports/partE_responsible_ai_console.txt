@@ -11,5 +11,5 @@ Cancellation oversight bands:
   Low: orders=2264; per_1000=946.488; actual_cancel=92; confusion_cost_inr_per_1000=4615.385; action=No action
   Medium: orders=125; per_1000=52.258; actual_cancel=34; confusion_cost_inr_per_1000=570.652; action=Proactive confirmation message
   High: orders=3; per_1000=1.254; actual_cancel=1; confusion_cost_inr_per_1000=12.542; action=Human support call
-Privacy audit: 112 file-field rows across 14 data files; every observed schema matched its classification.
+Privacy audit: 124 file-field rows across 15 data files; every observed schema matched its classification.
 Responsible-AI results written to reports\partE_responsible_ai_results.json.

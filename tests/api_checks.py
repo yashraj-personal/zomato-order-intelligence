@@ -18,6 +18,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from app.main import app
+from app.model_registry import load_models
 from guardrails.output_guard import REFUSAL
 
 REQUEST_FIELDS = (
@@ -81,6 +82,9 @@ def run_endpoint_and_equality_checks() -> dict:
         eta_result = response.json()
         assert response.status_code == 200
         assert isinstance(eta_result["eta_minutes"], (float, int)) and eta_result["eta_minutes"] > 0
+        assert eta_result["interval_lower_minutes"] <= eta_result["eta_minutes"] <= eta_result["interval_upper_minutes"]
+        assert eta_result["interval_coverage"] == loaded_bundle.eta_interval_coverage
+        assert info["eta_uncertainty"]["method"] == "five-fold out-of-fold empirical absolute-error interval"
         assert eta_result["model_version"]
         print(f"POST /predict/eta: HTTP {response.status_code}; eta_minutes={eta_result['eta_minutes']:.12f}.")
 
@@ -90,6 +94,13 @@ def run_endpoint_and_equality_checks() -> dict:
         assert 0.0 <= cancel_result["cancellation_probability"] <= 1.0
         assert isinstance(cancel_result["flag"], bool)
         assert cancel_result["threshold"] == loaded_bundle.threshold
+        expected_calibrated = float(np.interp(
+            cancel_result["cancellation_probability"],
+            loaded_bundle.cancel_calibration_x, loaded_bundle.cancel_calibration_y,
+        ))
+        expected_decision_confidence = expected_calibrated if cancel_result["flag"] else 1.0 - expected_calibrated
+        assert abs(cancel_result["calibrated_probability"] - expected_calibrated) <= 1e-12
+        assert abs(cancel_result["decision_confidence"] - expected_decision_confidence) <= 1e-12
         assert cancel_result["model_version"]
         print(f"POST /predict/cancel-risk: HTTP {response.status_code}; threshold={cancel_result['threshold']:.2f}; probability={cancel_result['cancellation_probability']:.12f}.")
 
@@ -201,6 +212,7 @@ def verify_safe_support_fallback() -> dict:
 
 
 def verify_log_privacy() -> list[str]:
+    models = load_models(ROOT)
     path = ROOT / "logs" / "predictions.jsonl"
     assert path.is_file()
     lines = path.read_text(encoding="utf-8").splitlines()
@@ -214,26 +226,31 @@ def verify_log_privacy() -> list[str]:
         assert record["endpoint"] in {"/predict/eta", "/predict/cancel-risk", "/support/ask"}
         assert isinstance(record["latency_ms"], (int, float)) and math.isfinite(record["latency_ms"])
         confidence = record["confidence"]
-        # Existing ignored JSONL logs may contain records from the pre-confidence
-        # implementation; the fresh records from this run are checked below.
         assert confidence is None or (isinstance(confidence, (int, float)) and math.isfinite(confidence) and 0.0 <= confidence <= 1.0)
         assert "question" not in raw.lower() and "customer_id" not in raw.lower() and "order_id" not in raw.lower()
         prediction = record["prediction"]
         if isinstance(prediction, dict):
             assert set(prediction).issubset({"eta_minutes", "cancellation_probability", "flag", "threshold", "refused", "source_count"})
             assert all(not isinstance(value, str) for value in prediction.values())
-            if confidence is not None and "cancellation_probability" in prediction:
+            if "cancellation_probability" in prediction:
+                assert isinstance(confidence, (int, float)), "Cancellation decision confidence must be calibrated."
                 probability = prediction["cancellation_probability"]
-                assert abs(confidence - max(probability, 1.0 - probability)) <= 1e-12
-            elif confidence is not None and "refused" in prediction:
-                assert confidence == (0.0 if prediction["refused"] else 1.0)
+                calibrated = float(np.interp(probability, models.cancel_calibration_x, models.cancel_calibration_y))
+                expected_confidence = calibrated if prediction["flag"] else 1.0 - calibrated
+                assert abs(confidence - expected_confidence) <= 1e-12
+            elif "refused" in prediction:
+                assert confidence is None, "No validated support-answer confidence estimate is available."
         else:
             assert prediction is None or isinstance(prediction, (int, float, bool))
-            if confidence is not None and record["endpoint"] == "/predict/eta" and isinstance(prediction, (int, float)):
-                assert abs(confidence - max(0.0, 1.0 - min(prediction / 120.0, 1.0))) <= 1e-12
+            if record["endpoint"] == "/predict/eta":
+                assert confidence is None, "Global interval coverage is not an instance-level confidence."
+    assert all(
+        json.loads(raw)["confidence"] is None
+        or isinstance(json.loads(raw)["confidence"], (int, float))
+        for raw in lines[-20:]
+    ), "Fresh inference logs must use calibrated model uncertainty or null."
     samples = lines[-20:]
     assert len(samples) == 20
-    assert all(isinstance(json.loads(raw)["confidence"], (int, float)) for raw in samples), "Fresh inference logs must contain confidence values"
     print(f"Prediction JSONL privacy check: {len(lines)} real lines parsed; exact safe schema; no request body, identifiers or free-text.")
     print("--- 20 sanitized real JSONL samples ---")
     print("\n".join(samples))

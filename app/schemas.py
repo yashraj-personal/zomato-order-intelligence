@@ -55,11 +55,16 @@ class SupportQuestionRequest(BaseModel):
 
 class ETAResponse(BaseModel):
     eta_minutes: float
+    interval_lower_minutes: float
+    interval_upper_minutes: float
+    interval_coverage: float
     model_version: str
 
 
 class CancellationResponse(BaseModel):
     cancellation_probability: float
+    calibrated_probability: float
+    decision_confidence: float
     flag: bool
     threshold: float
     model_version: str

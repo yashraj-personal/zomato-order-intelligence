@@ -35,6 +35,7 @@ from sklearn.tree import DecisionTreeClassifier, export_text
 from xgboost import XGBClassifier
 
 from src.features import build_features
+from src.calibration import fit_oof_isotonic_calibration
 from src.partb_common import (
     ETA_EXCLUDED,
     ROOT,
@@ -43,6 +44,7 @@ from src.partb_common import (
     make_preprocessor,
     read_part_a,
     sha256_file,
+    sha256_lf_text_file,
     lf_text_bytes,
     transform_features,
 )
@@ -56,6 +58,7 @@ FP_COST = 15.0
 REPORT_PATH = ROOT / "reports" / "partB_cancel_risk.md"
 MODEL_PATH = ROOT / "models" / "cancel_pipeline.joblib"
 THRESHOLD_PATH = ROOT / "models" / "cancel_threshold.json"
+CALIBRATION_PATH = ROOT / "models" / "cancel_calibration.json"
 
 
 def build_candidate(name: str, counts: dict, pos_weight: float):
@@ -141,6 +144,7 @@ def main() -> None:
     MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     train, test = read_part_a()
+    data_hash = sha256_lf_text_file(ROOT / "data" / "train.csv")
     y = train[TARGET].astype(int)
     y_test = test[TARGET].astype(int)
     assert set(y.unique()) == {0, 1} and set(y_test.unique()) == {0, 1}
@@ -285,6 +289,17 @@ def main() -> None:
     cost_table = pd.DataFrame(cost_rows)
     chosen_cost = cost_table.loc[cost_table["cost_inr_per_1000"].idxmin()]
     chosen_threshold = float(chosen_cost["threshold"])
+    calibration = fit_oof_isotonic_calibration(y, oof_probability, folds=5, seed=SEED)
+    calibration["train_data_sha256"] = data_hash
+    calibration["selected_model"] = selected_name
+    calibration["decision_threshold"] = chosen_threshold
+    CALIBRATION_PATH.write_text(json.dumps(calibration, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    print(
+        "OOF isotonic calibration: "
+        f"Brier raw={calibration['raw_brier_score']:.6f}, cross-fitted={calibration['cross_fitted_calibrated_brier_score']:.6f}; "
+        f"ECE raw={calibration['raw_expected_calibration_error']:.6f}, "
+        f"cross-fitted={calibration['cross_fitted_calibrated_expected_calibration_error']:.6f}.", flush=True,
+    )
     THRESHOLD_PATH.write_text(json.dumps({
         "threshold": chosen_threshold,
         "selected_model": selected_name,
@@ -294,6 +309,7 @@ def main() -> None:
         "false_positive_cost_inr": FP_COST,
         "threshold_grid": [0.05, 0.95, 0.01],
         "random_state": SEED,
+        "train_data_sha256": data_hash,
     }, indent=2) + "\n", encoding="utf-8")
 
     final_pipeline = build_candidate(selected_name, counts, pos_weight).fit(train, y)
@@ -379,8 +395,15 @@ def main() -> None:
     assert reloaded.steps[0][0] == "feature_builder"
     five_loaded_prob = np.asarray(reloaded.predict_proba(test.head(5))[:, 1], dtype=float)
     assert five_loaded_prob.shape == (5,) and np.isfinite(five_loaded_prob).all()
+    reloaded_test_probability = np.asarray(reloaded.predict_proba(test)[:, 1], dtype=float)
+    reloaded_test_pr_auc = float(average_precision_score(y_test, reloaded_test_probability))
+    reload_pr_auc_difference = abs(reloaded_test_pr_auc - cost_test["pr_auc"])
+    assert reload_pr_auc_difference < 1e-12, (
+        f"Reloaded cancellation PR-AUC {reloaded_test_pr_auc:.12g} differs from report "
+        f"{cost_test['pr_auc']:.12g} by {reload_pr_auc_difference:.3g}"
+    )
     assert 0.05 <= chosen_threshold <= 0.95
-    print(f"Saved/reloaded {selected_name}; size={model_bytes} bytes; SHAP local max abs error={max(row['additivity_abs_error'] for row in local_rows):.3g}", flush=True)
+    print(f"Saved/reloaded {selected_name}; full-test PR-AUC={reloaded_test_pr_auc:.8f} (report difference={reload_pr_auc_difference:.3g}); size={model_bytes} bytes; SHAP local max abs error={max(row['additivity_abs_error'] for row in local_rows):.3g}", flush=True)
 
     leakage_rows = [{"orders.csv column": col, "decision and reason": reason}
                     for col, reason in ETA_EXCLUDED.items()]
@@ -454,6 +477,10 @@ False negatives cost INR {FN_COST:.0f}; false positives cost INR {FP_COST:.0f}. 
 
 At the optimized threshold, test operating cost is INR {cost_test['cost_inr_per_1000']:.2f} per 1,000 orders. The threshold was fixed before test evaluation.
 
+### Validation-based probability calibration
+
+The saved serving confidence map is isotonic regression fit only to five-fold out-of-fold probabilities from the training split. Calibration diagnostics are cross-fitted over those out-of-fold scores, so each diagnostic row is calibrated by a map that did not see its label. Raw Brier score is {calibration['raw_brier_score']:.6f}; cross-fitted calibrated Brier score is {calibration['cross_fitted_calibrated_brier_score']:.6f}. Raw expected calibration error is {calibration['raw_expected_calibration_error']:.6f}; cross-fitted calibrated expected calibration error is {calibration['cross_fitted_calibrated_expected_calibration_error']:.6f}. The serialized map and its train-file hash are in `models/cancel_calibration.json`; the test set is not used to fit or select it.
+
 ### SHAP tree explanations
 
 Global and local explanations use XGBoost `TreeExplainer` raw log-odds. {'The selected Stage 2 XGBoost pipeline is explained.' if selected_name == xgb_name else 'XGBoost was fitted on training data only for explanation and is not the selected serving model.'} For the three selected test orders, base value plus all contributions was asserted against `predict(output_margin=True)` within 1e-4; maximum local absolute error is {max(row['additivity_abs_error'] for row in local_rows):.8g}.
@@ -468,7 +495,7 @@ Global and local explanations use XGBoost `TreeExplainer` raw log-odds. {'The se
 
 ### Saved model and threshold
 
-`models/cancel_pipeline.joblib` contains `build_features` as its first `FunctionTransformer` with the training restaurant-frequency map embedded, the fitted preprocessing, and the selected classifier. Size: {model_bytes:,} bytes ({model_bytes/1024/1024:.3f} MiB); SHA-256 `{model_hash}`. It is below 25 MB, reloads, and returns finite probabilities for five test rows: `{five_loaded_prob.round(6).tolist()}`. The threshold JSON is {threshold_bytes} bytes; SHA-256 `{threshold_hash}`. **Never load a model file from an untrusted source.**
+`models/cancel_pipeline.joblib` contains `build_features` as its first `FunctionTransformer` with the training restaurant-frequency map embedded, the fitted preprocessing, and the selected classifier. Size: {model_bytes:,} bytes ({model_bytes/1024/1024:.3f} MiB); SHA-256 `{model_hash}`. It is below 25 MB; its reloaded full-test PR-AUC is {reloaded_test_pr_auc:.8f}, matching the reported value within {reload_pr_auc_difference:.3g}. Five test probabilities: `{five_loaded_prob.round(6).tolist()}`. The threshold JSON is {threshold_bytes} bytes; SHA-256 `{threshold_hash}`. The calibration map is saved separately with the normalized train-data hash. **Never load a model file from an untrusted source.**
 
 Reproduce after Stage 1 from the repository root with `PYTHONPATH=.` and `python scripts/partB_cancel.py`.
 """

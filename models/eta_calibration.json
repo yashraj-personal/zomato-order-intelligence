@@ -1,0 +1,9 @@
+{
+  "method": "five-fold out-of-fold absolute-residual empirical interval",
+  "target_coverage": 0.9,
+  "interval_half_width_minutes": 9.224208793608689,
+  "calibration_rows": 9568,
+  "finite_sample_rank": 8613,
+  "observed_oof_coverage": 0.900188127090301,
+  "train_data_sha256": "33f94c4b9bd22bd726788a57f283ff6baec9cce451cf9388671a9c4448b234a9"
+}

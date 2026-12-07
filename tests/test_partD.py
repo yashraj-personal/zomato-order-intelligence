@@ -108,6 +108,15 @@ class PartDTests(unittest.TestCase):
         if first["bm25_rank"]: expected_score += 1 / (60 + first["bm25_rank"])
         self.assertAlmostEqual(first["score"], expected_score)
 
+    def test_before_acceptance_refund_query_uses_the_matching_policy(self):
+        settings = json.loads((ROOT / "reports" / "partD_evaluation_settings.json").read_text(encoding="utf-8"))
+        assistant = SupportAssistant(self.stack, threshold=settings["selected_threshold"],
+                                      best_method=settings["best_retriever"])
+        result = assistant.answer("How do I get a refund for an order cancelled before acceptance?")
+        self.assertFalse(result["refused"])
+        self.assertEqual(result["sources"], ["ZPOL-RF-02"])
+        self.assertIn("before the restaurant accepts", result["answer"])
+
     def test_hit_rate_and_mrr_calculation(self):
         metric = retrieval_metrics([{"dense": 1}, {"dense": 3}, {"dense": 4}, {"dense": None}], "dense")
         self.assertEqual(metric["hit_rate_at_3"], 0.5)
@@ -188,6 +197,20 @@ class PartDTests(unittest.TestCase):
         refused = assistant.answer(far_question)
         self.assertTrue(refused["refused"])
         self.assertEqual(refused["answer"], REFUSAL)
+
+    def test_all_golden_answers_use_expected_source_and_oos_questions_refuse(self):
+        settings = json.loads((ROOT / "reports" / "partD_evaluation_settings.json").read_text(encoding="utf-8"))
+        assistant = SupportAssistant(self.stack, threshold=settings["selected_threshold"], best_method=settings["best_retriever"])
+        golden = json.loads((ROOT / "data" / "golden_set.json").read_text(encoding="utf-8"))
+        for item in golden:
+            answer = assistant.answer(item["question"])
+            self.assertFalse(answer["refused"], item["question"])
+            self.assertIn(item["expected_doc_id"], answer["sources"], item["question"])
+        oos = json.loads((ROOT / "data" / "oos_questions.json").read_text(encoding="utf-8"))
+        for item in oos:
+            answer = assistant.answer(item["question"])
+            self.assertTrue(answer["refused"], item["question"])
+            self.assertEqual(answer["answer"], REFUSAL)
 
     def test_oos_file_and_threshold_domain_counts(self):
         items = json.loads((ROOT / "data" / "oos_questions.json").read_text(encoding="utf-8"))

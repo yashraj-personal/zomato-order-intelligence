@@ -1,0 +1,52 @@
+{
+  "collection": "zomato_help_center",
+  "distance_space": "cosine",
+  "count": 18,
+  "indexed_chunks": 18,
+  "embedding_backend": "scikit-learn TF-IDF (permitted dense-retrieval fallback)",
+  "embedding_dimension": 202,
+  "embedding_validation": {
+    "rows": 18,
+    "dimension": 202,
+    "min_norm": 1.0,
+    "max_norm": 1.0000001192092896,
+    "all_finite": true
+  },
+  "longest_policy_text_chars": 130,
+  "longest_indexed_text_chars": 142,
+  "chunk_size": 300,
+  "chunk_counts": {
+    "policy_text": 18,
+    "indexed_text": 18
+  },
+  "metadata_filtered_query": {
+    "question": "How do I get a refund for an order cancelled before acceptance?",
+    "where": {
+      "category": "RF"
+    },
+    "results": [
+      {
+        "doc_id": "ZPOL-RF-02",
+        "category": "RF",
+        "distance": 0.166952,
+        "similarity_1_minus_distance": 0.833048,
+        "indexed_text": "ZPOL-RF-02: An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days."
+      },
+      {
+        "doc_id": "ZPOL-RF-03",
+        "category": "RF",
+        "distance": 0.802766,
+        "similarity_1_minus_distance": 0.197234,
+        "indexed_text": "ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value."
+      },
+      {
+        "doc_id": "ZPOL-RF-01",
+        "category": "RF",
+        "distance": 0.92083,
+        "similarity_1_minus_distance": 0.07917,
+        "indexed_text": "ZPOL-RF-01: Refunds for wrong or missing items are approved within 24 hours of delivery when the issue is reported in the app."
+      }
+    ]
+  },
+  "persistent_reload_count": 18
+}

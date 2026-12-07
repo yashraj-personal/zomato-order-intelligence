@@ -2,7 +2,7 @@
 
 ## Dataset overview
 
-The official generator was run with seed 2026 from the repository root. Dimensions and observed columns/keys are calculated from all eight outputs below. This run reports a cancellation rate of 0.0528 across the 12,000 unique generated orders. The attached brief gives 0.0653 as its reference figure; the generator was preserved unchanged, and the executed result is reported rather than adjusted.
+The official generator was run with seed 2026 from the repository root. Dimensions and observed columns/keys are calculated from all eight outputs below. This run reports a cancellation rate of 0.0528 across the 12,000 unique generated orders. The attached brief gives 0.0653 as its reference figure; the generator semantics and observed labels are retained rather than adjusted to force agreement.
 
 | Generated file | Observed dimensions | Observed columns or keys |
 | --- | --- | --- |
@@ -165,7 +165,7 @@ Maximum absolute difference across both comparisons: 4.97379915032e-14; required
 | Variable | Original skewness | Skewness after log |
 | --- | --- | --- |
 | delivery_time_min | 0.626586 | -0.178297 |
-| order_value_inr | 10.317842 | 0.704906 |
+| order_value_inr | 10.318016 | 0.710127 |
 
 ### Three strongest numeric correlations with delivery time
 
@@ -258,4 +258,8 @@ For Test 1, a Type I error is declaring a clear-versus-rain difference when none
 
 ## Reproduction and scope
 
-Run from the repository root in PowerShell: `$env:PYTHONPATH="."; .\.venv\Scripts\python.exe scripts\partA_clean_and_audit.py`. Every reported number is calculated by the executable pipeline. This report records the Part A run; later authorized work covers Parts B–E.
+The seeded generator output was compared with repository baseline `58d175f39e8a01c9dc5cee9717958afc0f8bb42a`: 22 cells differ across 1 column(s); changed columns: order_value_inr. The full order-ID/value reconciliation is in `reports/partA_generator_reconciliation.md`.
+
+Source data hashes are recorded in `reports/partA_generator_reconciliation.json`; a two-directory test confirms deterministic regeneration. The attached brief lists 193 missing training weather rows, 46 missing test weather rows, and 184 heavy-rain test rows; this run observed 200, 39, and 191, respectively. Statistical test statistics, p-values, confidence limits, and summary tables above are recalculated from this run's data. Worked-example discrepancies remain visible rather than being overwritten.
+
+Run from the repository root in PowerShell: `$env:PYTHONPATH="."; python scripts\partA_clean_and_audit.py`. After intentionally regenerating data, rerun Parts A–E and their verification steps. Every reported numerical result is calculated by the executable pipeline.

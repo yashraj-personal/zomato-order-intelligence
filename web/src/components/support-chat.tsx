@@ -39,6 +39,12 @@ const suggestions = [
 
 const PROVIDER_STORAGE_KEY = "zoi.supportProvider";
 const SERVER_NOT_RUNNING: ProviderAvailability = { available: false, reason: "server not running" };
+const providerOptions = [
+  { value: "auto", label: "Auto", description: "Choose a ready route", icon: "spark" },
+  { value: "local_qwen", label: "Local AI", description: "Runs on this computer", icon: "home" },
+  { value: "gemini", label: "Gemini", description: "Google cloud model", icon: "spark" },
+  { value: "cloudflare", label: "Cloudflare AI", description: "Cloud hosted model", icon: "wifi" },
+] as const;
 const UNAVAILABLE_STATUS: SupportProviderStatus = {
   offline: false,
   providers: {
@@ -209,32 +215,68 @@ export function SupportChat() {
 
   const latestResponse = [...messages].reverse().find((message) => message.role === "assistant" && message.response)?.response;
 
+  function chooseProvider(value: Exclude<SupportProvider, "stub">) {
+    setProviderChoice(value);
+    try { localStorage.setItem(PROVIDER_STORAGE_KEY, value); } catch { /* Session preference remains active. */ }
+  }
+
+  const providerChoices = providerOptions.map((option) => {
+    const status = option.value === "local_qwen"
+      ? localProviders.providers.local_qwen
+      : providers.providers[option.value];
+    const cloudUnavailable = (option.value === "gemini" || option.value === "cloudflare") && !isOnline;
+    const available = option.value === "auto" || (status.available && !cloudUnavailable);
+    const state = option.value === "auto"
+      ? "Smart routing"
+      : cloudUnavailable
+        ? "Needs internet"
+        : status.available
+          ? status.reason.startsWith("configured;") ? "Configured" : "Ready"
+          : option.value === "local_qwen" && status.reason === "server not running" ? "Start local API" : "Unavailable";
+    return { ...option, status, available, state };
+  });
+
   return (
     <section className="surface-card chat-card">
       <div className="chat-toolbar">
         <div className="chat-assistant-mark"><Image src={withBasePath("/brand/icon.webp")} alt="" width={30} height={30} /><span className="assistant-online" /></div>
         <div className="chat-toolbar-copy"><strong>Zomato Order Intelligence Support</strong><span>Answers grounded in the support policies</span></div>
-        <div className="provider-picker">
-          <label className="sr-only" htmlFor="support-provider">Support provider</label>
-          <select id="support-provider" value={providerChoice} onChange={(event) => {
-            const value = event.target.value as Exclude<SupportProvider, "stub">;
-            setProviderChoice(value);
-            try { localStorage.setItem(PROVIDER_STORAGE_KEY, value); } catch { /* Session preference remains active. */ }
-          }}>
-            <option value="auto">Auto</option>
-            <option value="gemini" disabled={!isOnline || !providers.providers.gemini.available} title={!isOnline ? "needs internet" : shortProviderReason(providers.providers.gemini)}>Gemini{providers.providers.gemini.available ? "" : " · unavailable"}</option>
-            <option value="cloudflare" disabled={!isOnline || !providers.providers.cloudflare.available} title={!isOnline ? "needs internet" : shortProviderReason(providers.providers.cloudflare)}>Cloudflare AI{providers.providers.cloudflare.available ? "" : " · unavailable"}</option>
-            <option value="local_qwen" disabled={!localProviders.providers.local_qwen.available} title={shortProviderReason(localProviders.providers.local_qwen)}>Local AI (Qwen){localProviders.providers.local_qwen.available ? "" : " · unavailable"}</option>
-          </select>
-          <span className={"provider-status-dot " + (providerChoice === "local_qwen"
-            ? localProviders.providers.local_qwen.available ? "provider-dot-ready" : "provider-dot-offline"
-            : providerChoice === "gemini" ? providers.providers.gemini.available && isOnline ? "provider-dot-ready" : "provider-dot-offline"
-              : providerChoice === "cloudflare" ? providers.providers.cloudflare.available && isOnline ? "provider-dot-ready" : "provider-dot-offline"
-                : "provider-dot-auto")} title={shortProviderReason(providerChoice === "local_qwen" ? localProviders.providers.local_qwen : providerChoice === "auto" ? providers.providers.auto : providers.providers[providerChoice])} aria-label="Provider availability" />
-          {localProviders.providers.local_qwen.reason === "server not running" && <span className="sr-only">Local AI only works when the FastAPI server runs on your own computer.</span>}
-        </div>
         <button className="button button-quiet button-small" type="button" onClick={clearConversation} disabled={!messages.length && !pending}>Clear conversation</button>
       </div>
+
+      <fieldset className="provider-panel" aria-describedby="provider-panel-note">
+        <legend className="provider-panel-legend"><Icon name="spark" size={15} /><span>Response model</span><small>{isOnline ? "Choose how support answers are generated" : "Offline · choose a configured local route"}</small></legend>
+        <div className="provider-options">
+          {providerChoices.map((option) => (
+            <label className={"provider-option" + (providerChoice === option.value ? " provider-option-selected" : "") + (!option.available ? " provider-option-unavailable" : "")} key={option.value} title={shortProviderReason(option.status)}>
+              <input
+                className="provider-radio"
+                type="radio"
+                name="support-provider"
+                value={option.value}
+                checked={providerChoice === option.value}
+                disabled={!option.available}
+                onChange={() => chooseProvider(option.value)}
+              />
+              <span className="provider-option-top">
+                <span className="provider-option-icon"><Icon name={option.icon} size={16} /></span>
+                <span className="provider-option-copy"><strong>{option.label}</strong><small>{option.description}</small></span>
+              </span>
+              <span className="provider-option-bottom">
+                <span className={"provider-option-status" + (option.available ? " provider-option-status-ready" : "")}><i aria-hidden="true" />{option.state}</span>
+                {providerChoice === option.value && <Icon name="check" size={14} />}
+              </span>
+            </label>
+          ))}
+        </div>
+        <p className="provider-panel-note" id="provider-panel-note">
+          {providerChoice === "auto"
+            ? "Auto selects an available configured provider; every reply identifies the model that answered."
+            : providerChoice === "local_qwen"
+              ? "Local AI needs the FastAPI service and model running on this computer."
+              : "Cloud providers need an internet connection and valid server configuration."}
+        </p>
+      </fieldset>
 
       {providerChoice === "local_qwen" && !localProviders.providers.local_qwen.available && (
         <div className="provider-hint" role="status">

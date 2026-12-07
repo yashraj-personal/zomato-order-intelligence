@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "url": "http://127.0.0.1:59870",
+  "health": {
+    "status": "ok"
+  },
+  "info_status": "PASS",
+  "eta_model": "Lasso",
+  "cancellation_model": "LogisticRegression",
+  "cancellation_threshold": 0.15,
+  "support_assistant_status": "available"
+}

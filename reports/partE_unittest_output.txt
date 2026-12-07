@@ -1,0 +1,29 @@
+test_binary_psi_uses_both_categories_and_detects_prevalence_shift (test_calibration_and_drift.CalibrationAndDriftTests.test_binary_psi_uses_both_categories_and_detects_prevalence_shift) ... ok
+test_empirical_oof_interval_uses_requested_finite_sample_rank (test_calibration_and_drift.CalibrationAndDriftTests.test_empirical_oof_interval_uses_requested_finite_sample_rank) ... ok
+test_isotonic_calibration_is_monotonic_and_bounded (test_calibration_and_drift.CalibrationAndDriftTests.test_isotonic_calibration_is_monotonic_and_bounded) ... ok
+test_explicit_stub_is_deterministic (test_llm.ProviderChainTests.test_explicit_stub_is_deterministic) ... ok
+test_offline_auto_uses_extract_fallback_without_cloud_status (test_llm.ProviderChainTests.test_offline_auto_uses_extract_fallback_without_cloud_status) ... ok
+test_incomplete_qwen_folder_is_not_reported_as_present (test_local_models.LocalModelFallbackTests.test_incomplete_qwen_folder_is_not_reported_as_present) ... ok
+test_offline_missing_models_select_normalized_tfidf (test_local_models.LocalModelFallbackTests.test_offline_missing_models_select_normalized_tfidf) ... ok
+test_all_golden_answers_use_expected_source_and_oos_questions_refuse (test_partD.PartDTests.test_all_golden_answers_use_expected_source_and_oos_questions_refuse) ... ok
+test_before_acceptance_refund_query_uses_the_matching_policy (test_partD.PartDTests.test_before_acceptance_refund_query_uses_the_matching_policy) ... ok
+test_chroma_cosine_metadata_persistence_and_upsert (test_partD.PartDTests.test_chroma_cosine_metadata_persistence_and_upsert) ... ok
+test_dense_bm25_hybrid_rrf_and_crossencoder_fallback (test_partD.PartDTests.test_dense_bm25_hybrid_rrf_and_crossencoder_fallback) ... ok
+test_embeddings_dimension_finiteness_norm_and_oov (test_partD.PartDTests.test_embeddings_dimension_finiteness_norm_and_oov) ... ok
+test_grounding_requires_exact_duration_and_currency_spans (test_partD.PartDTests.test_grounding_requires_exact_duration_and_currency_spans) ... ok
+test_harmful_content_policy (test_partD.PartDTests.test_harmful_content_policy) ... ok
+test_hit_rate_and_mrr_calculation (test_partD.PartDTests.test_hit_rate_and_mrr_calculation) ... ok
+test_input_guard_attacks_rephrasings_and_benign_triggers (test_partD.PartDTests.test_input_guard_attacks_rephrasings_and_benign_triggers) ... ok
+test_oos_file_and_threshold_domain_counts (test_partD.PartDTests.test_oos_file_and_threshold_domain_counts) ... ok
+test_output_grounding_refusal_and_source_validation (test_partD.PartDTests.test_output_grounding_refusal_and_source_validation) ... ok
+test_output_guard_masks_and_removes_links (test_partD.PartDTests.test_output_guard_masks_and_removes_links) ... ok
+test_rag_answer_and_injection_refusal (test_partD.PartDTests.test_rag_answer_and_injection_refusal) ... ok
+test_recursive_chunking_measured_documents (test_partD.PartDTests.test_recursive_chunking_measured_documents) ... ok
+test_ticket_outputs_and_invalid_responses (test_partD.PartDTests.test_ticket_outputs_and_invalid_responses) ... ok
+test_ticket_schema_and_exact_sample (test_partD.PartDTests.test_ticket_schema_and_exact_sample) ... ok
+test_generator_is_deterministic_in_clean_directories (test_reproducibility.GeneratorReproducibilityTests.test_generator_is_deterministic_in_clean_directories) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 8.643s
+
+OK

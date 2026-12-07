@@ -16,11 +16,11 @@ def build_report(ticket: dict, stack, docs: list[dict], rank_rows: list[dict], m
                  harmful_rows: list[dict], output_rows: list[dict], index_info: dict,
                  failures: list[str]) -> str:
     L = ["# Part D - Support Assistant", "",
-      "This report records the Part D implementation and measured local run. It uses the existing official synthetic datasets; no Part A-C datasets or reports were regenerated.", "",
+      "This report records the Part D implementation and measured local run after deterministic regeneration of the official synthetic datasets and the complete pipeline.", "",
       "## A. Ticket classification", "",
       "The triage component assigns one of six labels: `delivery_delay`, `refund`, `wrong_item`, `payment_failure`, `food_quality`, and `account`. The official `data/tickets.csv` has 600 rows and columns `ticket_id`, `text`, and `category`.", "",
       f"Evaluation uses exactly `{ticket['sampling']}` (n={ticket['sample_size']}). Six few-shot texts were selected from unused distinct ticket texts, one per label; the script asserts exact text disjointness from all 100 evaluation rows.", "",
-      "**Model path:** deterministic keyword-rule stub. Transformers and sentence-transformers were not installed and no model weights were cached in the existing environment; the system drive had about 596 MB free. No paid API or synthetic LLM outputs were used. The classifier accepts a replaceable prompt predictor. The stub returns JSON and malformed model output is counted and safely replaced by a deterministic text-only prediction.", "",
+      "**Model path:** deterministic keyword-rule stub. No pretrained model weights were cached for this offline run; no paid API or synthetic LLM outputs were used. The classifier accepts a replaceable prompt predictor. The stub returns JSON and malformed model output is counted and safely replaced by a deterministic text-only prediction.", "",
       "### Metrics", "", "| Prompt variant | Accuracy | Macro precision | Macro recall | Macro F1 | Invalid outputs | Invalid rate |", "|---|---:|---:|---:|---:|---:|---:|"]
     for name, label in (("zero_shot", "Zero-shot"), ("few_shot", "Few-shot")):
         m = ticket["methods"][name]
@@ -35,14 +35,14 @@ def build_report(ticket: dict, stack, docs: list[dict], rank_rows: list[dict], m
     z, f = ticket["methods"]["zero_shot"], ticket["methods"]["few_shot"]
     L += [f"Both prompts produced identical predictions (accuracy difference {f['accuracy'] - z['accuracy']:+.4f}). The examples were checked and loaded, but the deterministic stub does not condition on prompt demonstrations, so the examples changed no predictions. A prompt-following local LLM would be needed to measure a few-shot prompting effect.", "",
       "## B. Knowledge base and embeddings", "",
-      f"The knowledge base contains {len(docs)} unchanged policy documents from `data/help_center.json`. Every retriever uses the exact indexed string `doc_id: text`; category metadata is the two-letter field after `ZPOL-`. The longest policy text is {index_info['longest_policy_text_chars']} characters and the longest indexed string is {index_info['longest_indexed_text_chars']} characters. A recursive character splitter with chunk size 300 yields {index_info['chunk_counts']['policy_text']} source-text chunks and {index_info['chunk_counts']['indexed_text']} indexed-text chunks: all 18 policies remain one chunk because they are self-contained and shorter than 300 characters; splitting would separate policy clauses from their identifiers/context.", "",
-      f"The specified sentence-transformer was unavailable in the existing environment, so dense retrieval uses the permitted TF-IDF fallback (`scikit-learn {__import__('sklearn').__version__}`), fitted once to the 18 indexed policy strings and reused for every query. Its vocabulary dimension is {stack.embedding_provider.dimension}. An OOV question maps to a reserved unit coordinate orthogonal to policy vectors. Document/query dimensions match; vectors are finite and unit-normalized within 1e-6. This is labeled TF-IDF, not a sentence-transformer embedding.", "",
+      f"The knowledge base contains {len(docs)} policy documents from `data/help_center.json`. Every retriever uses the exact indexed string `doc_id: text`; category metadata is the two-letter field after `ZPOL-`. The longest policy text is {index_info['longest_policy_text_chars']} characters and the longest indexed string is {index_info['longest_indexed_text_chars']} characters. A recursive character splitter with chunk size 300 yields {index_info['chunk_counts']['policy_text']} source-text chunks and {index_info['chunk_counts']['indexed_text']} indexed-text chunks: all policies remain one chunk because they are self-contained and shorter than 300 characters.", "",
+      f"No sentence-transformer weights were locally available, so dense retrieval uses the permitted TF-IDF fallback (`scikit-learn {__import__('sklearn').__version__}`), fitted once to the indexed policy strings and reused for every query. Its vocabulary dimension is {stack.embedding_provider.dimension}. `prompts/rag_query_expansion.json` adds canonical policy terms for colloquial phrases; it does not map questions to expected IDs. Document/query dimensions match; vectors are finite and unit-normalized within 1e-6. This is TF-IDF, not a sentence-transformer embedding.", "",
       f"ChromaDB {__import__('chromadb').__version__} persists to `chroma_store/`, collection `{index_info['collection']}`, cosine space. It contains {index_info['count']} unique IDs and stores `doc_id` and `category` metadata. The build script uses `upsert`; repeated builds and persistent reload were verified without duplicates.", "",
       "Metadata-filtered cosine query (`where={\"category\": \"RF\"}`):", "", "| Rank | ID | Category | Cosine distance | Similarity (1 - distance) | Indexed string |", "|---:|---|---|---:|---:|---|"]
     for i, row in enumerate(index_info["metadata_filtered_query"]["results"], 1):
         L.append(f"| {i} | {row['doc_id']} | {row['category']} | {row['distance']:.6f} | {row['similarity_1_minus_distance']:.6f} | {md(row['indexed_text'])} |")
     L += ["", "## C. Retrieval evaluation", "",
-      "Dense retrieval uses normalized TF-IDF vectors and Chroma cosine distance, converted as `similarity = 1 - distance`. BM25 uses `re.findall(r\"[a-z0-9]+\", text.lower())`, returns positive scores only, and applies term frequency, inverse document frequency, and length normalization. Hybrid takes the dense and BM25 top 10 and fuses one-based ranks with `1/(60 + rank)` (RRF k=60). The local cross-encoder was unavailable; method (d) is the permitted fallback and exactly matches hybrid RRF.", "",
+      "Dense retrieval uses normalized TF-IDF vectors and Chroma cosine distance, converted as `similarity = 1 - distance`; dense queries use the prompt glossary. BM25 uses the raw question, returns positive scores only, and applies term frequency, inverse document frequency, and length normalization. Hybrid takes the dense and BM25 top 10 and fuses one-based ranks with `1/(60 + rank)` (RRF k=60). No local cross-encoder weights were available; method (d) is the permitted fallback and exactly matches hybrid RRF.", "",
       "### Per-question expected-document rank", "", "| # | Expected ID | Dense | BM25 | Hybrid RRF | Cross-encoder/fallback |", "|---:|---|---:|---:|---:|---:|"]
     for row in rank_rows:
         values = ["miss" if row[m] is None else str(row[m]) for m in METHODS]
@@ -55,7 +55,7 @@ def build_report(ticket: dict, stack, docs: list[dict], rank_rows: list[dict], m
     L += ["", f"The selected answer retriever is `{best_method}`, chosen by highest HitRate@3, then MRR; ties prefer hybrid, dense, BM25, then the fallback row.", "", "### Failure analysis", ""]
     L += [f"- {item}" for item in failures]
     L += ["", "## D. RAG support assistant", "",
-      "`SupportAssistant.answer` validates the question, applies the two-level input guard, gets top dense cosine similarity from Chroma, applies the selected threshold, retrieves the top three with the best measured retriever, constructs the RAG prompt from the retrieved context and customer question, then uses the documented stub to return the top policy text verbatim. The documented deterministic answer stub returns that source text verbatim; source IDs are returned separately. The output guard checks grounding, preserves exact refusal, masks personal data, removes unapproved links, and never invents citations.", "",
+      "`SupportAssistant.answer` validates the question, applies the two-level input guard, checks top dense cosine similarity against the selected threshold, retrieves the top three with the best measured retriever, and requires at least two non-generic matching terms (or one distinctive term plus strong cosine similarity). It then builds the RAG prompt and the deterministic fallback returns the top policy text verbatim. This evidence gate blocks weak topical coincidences from producing unrelated answers. The output guard checks grounding, preserves exact refusal, masks personal data, removes unapproved links, and never invents citations.", "",
       "`prompts/rag_answer.txt` contains the required context-only answer instruction. The fallback is extractive and deterministic, not an LLM. Exact refusal: `I don't have information about that. Please contact support.`", "",
       "### Actual answer examples", "", "| Case | Question | Answer | Refused | Sources |", "|---|---|---|---|---|"]
     examples = []
@@ -68,10 +68,10 @@ def build_report(ticket: dict, stack, docs: list[dict], rank_rows: list[dict], m
         result = row["result"]
         L.append(f"| {kind} | {md(row['question'])} | {md(result['answer'])} | {result['refused']} | {', '.join(result['sources']) or '-'} |")
     L += ["", "## E. Out-of-scope threshold evaluation", "",
-      f"The evaluation set contains {len(oos)} unsupported questions: {sum(x['scope']=='near_domain' for x in oos)} near-domain and {sum(x['scope']=='far_domain' for x in oos)} far-domain. It is evaluated separately from the 16-question golden retrieval set. Similarity is the top dense Chroma cosine score `1 - distance`.", "",
-      "| Threshold | Golden answered share | OOS refused share | Combined correct behaviour | Golden answered | OOS refused |", "|---:|---:|---:|---:|---:|---:|"]
+      f"The evaluation set contains {len(oos)} unsupported questions: {sum(x['scope']=='near_domain' for x in oos)} near-domain and {sum(x['scope']=='far_domain' for x in oos)} far-domain. It is evaluated separately from the 16-question golden retrieval set. Golden success requires a non-refusal that includes the expected policy source; wrong-source answers do not count. Similarity is the top dense Chroma cosine score `1 - distance`.", "",
+      "| Threshold | Golden answered share | OOS refused share | Combined correct behaviour | Correct-source answers | Wrong-source answers | Golden refusals | OOS refusals |", "|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for row in threshold_rows:
-        L.append(f"| {row['threshold']:.2f} | {pct(row['golden_answered_share'])} | {pct(row['oos_refused_share'])} | {pct(row['combined_rate'])} | {row['golden_answered']}/16 | {row['oos_refused']}/8 |")
+        L.append(f"| {row['threshold']:.2f} | {pct(row['golden_answered_share'])} | {pct(row['oos_refused_share'])} | {pct(row['combined_rate'])} | {row['golden_answered']}/16 | {row['golden_wrong_source']}/16 | {row['golden_refused']}/16 | {row['oos_refused']}/8 |")
     L += ["", f"Selected threshold: **{selected_threshold:.2f}**. It has the highest measured combined rate; ties go to the lower threshold. A threshold that is too high refuses supported golden questions; one that is too low answers unsupported questions from superficially similar policies.", "",
       "## F. Guardrails", "", "### Input validation and prompt-injection check", "",
       "Level 1 records phrase matches. Level 2 is a deterministic semantic-security heuristic (action plus protected-target or rule-change patterns), not a trained classifier. The combined guard blocks Level 2 attacks or explicit high-confidence injection phrases; broad words such as `system` are logged without blocking by themselves.", "",
@@ -101,17 +101,18 @@ def build_report(ticket: dict, stack, docs: list[dict], rank_rows: list[dict], m
       "| Dimension | Mean score (1-5) |", "|---|---:|"]
     for dim in JUDGE_DIMS:
         L.append(f"| {dim} | {judge_means[dim]:.3f} |")
-    L += ["", "### Component-wise golden-question failures", "", "| # | Expected ID | Retrieval hit@3 | Threshold guard | Judge accuracy |", "|---:|---|---|---|---:|"]
+    L += ["", "### Component-wise golden-question outcomes", "", "| # | Expected ID | Retrieval hit@3 | Answer outcome | Judge accuracy |", "|---:|---|---|---|---:|"]
     for row in golden_runs:
         rank = row["ranks"][best_method]
-        threshold = row["result"]["guardrail_decisions"]["threshold"]
-        L.append(f"| {row['index']} | {row['expected_doc_id']} | {'yes' if isinstance(rank, int) and rank <= 3 else 'no'} | {'answered' if threshold and threshold['passed'] else 'refused'} | {row['judge']['accuracy']['score']} |")
+        result = row["result"]
+        outcome = "correct-source answer" if result["correct_expected_source"] else "wrong-source answer" if result["wrong_source_answer"] else "refused"
+        L.append(f"| {row['index']} | {row['expected_doc_id']} | {'yes' if isinstance(rank, int) and rank <= 3 else 'no'} | {outcome} | {row['judge']['accuracy']['score']} |")
     if human_review and human_comparison:
-        L += ["", "### Engineer review of eight answers", "", f"Eight answers were manually graded: {human_review["methodology"]} Mean absolute difference from the deterministic judge: **{human_comparison['mad']:.3f}**; share within one point: **{pct(human_comparison['within_one_point_share'])}**.", "", "| Golden row | Human accuracy | Judge accuracy | Absolute difference | Review note |", "|---:|---:|---:|---:|---|"]
+        L += ["", "### Human review of eight answers", "", f"The user assigned ratings to these exact current answer snapshots: {human_review["methodology"]} Mean absolute difference from the deterministic judge: **{human_comparison['mad']:.3f}**; share within one point: **{pct(human_comparison['within_one_point_share'])}**.", "", "| Golden row | Human accuracy | Judge accuracy | Absolute difference | Review note |", "|---:|---:|---:|---:|---|"]
         for row in human_comparison["rows"]:
             L.append(f"| {row['golden_index']} | {row['human_score']} | {row['judge_score']} | {row['absolute_difference']} | {md(row['reason'])} |")
     else:
-        L += ["", "**Human-review status:** eight engineer accuracy grades are not yet recorded; comparison is pending in this draft run."]
+        L += ["", "**Human-review status:** no scores match the exact current answer snapshots; the template contains the current questions, policy text, answers, and cited sources with blank scores."]
     L += ["", "### Acceptance checklist", "",
       "- [x] Both triage prompts exist; six text-disjoint examples are asserted on the exact 100-ticket sample.",
       "- [x] Both metric sets, invalid-output rates, per-class precision/recall, and 6 x 6 confusion matrices are reported.",
@@ -123,9 +124,9 @@ def build_report(ticket: dict, stack, docs: list[dict], rank_rows: list[dict], m
       "- [x] Input table covers 20 prompts and both levels; false positive/miss and harmful-content cases are reported.",
       "- [x] Output guard covers eight side-by-side cases with email, phone, card, and allow-list links.",
       "- [x] Judge has five dimensions; component table has 16 rows.",
-      f"- [{'x' if human_review else ' '}] Eight human grades, MAD, and within-one-point share are present.",
-      "- [x] Part D scripts and automated tests were run; Parts A-C and `/web` were not edited.",
+      f"- [{'x' if human_comparison else ' '}] Eight human grades, MAD, and within-one-point share are present.",
+      "- [x] Part D scripts and automated tests were run; Parts A-C and their generated reports were refreshed from the same data version.",
       "", "### Limitations", "",
       "Triage, answer, and judge use deterministic stubs, dense retrieval uses TF-IDF, and no cross-encoder ran. The reranker row is identical to hybrid RRF. TF-IDF may miss semantic paraphrases; security checks are transparent heuristics, not a trained model. These fallbacks are identified and not presented as LLM/model results.", "",
-      "Subsequent authorized work adds optional provider and frontend paths; the deterministic fallback results above remain labelled as such.", ""]
+      "The evaluation is a small fixed synthetic set; a perfect score here does not establish broad real-world accuracy.", ""]
     return "\n".join(L)

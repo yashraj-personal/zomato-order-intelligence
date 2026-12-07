@@ -90,6 +90,16 @@ class SupportAssistant:
             return self._result(REFUSAL, True, [], {"input": guard.to_dict(), "threshold": {
                 "score": similarity, "minimum": self.threshold, "passed": True}, "output_grounded": False},
                 "stub", "retrieval-unavailable", provider != "stub", (time.perf_counter() - started) * 1000)
+        lexical_support = self.stack.supporting_term_overlap(question, ranked[0]["indexed_text"])
+        # Prevent a one-word topical coincidence (for example, “rider” in an
+        # unsupported question about tipping) from being treated as evidence.
+        # A single distinctive match is accepted only when dense similarity is
+        # at least 0.40; aliases in the query glossary count as canonical terms.
+        if len(lexical_support) < 2 and not (len(lexical_support) == 1 and similarity >= 0.40):
+            return self._result(REFUSAL, True, [], {"input": guard.to_dict(), "threshold": {
+                "score": similarity, "minimum": self.threshold, "passed": True,
+                "supporting_terms": sorted(lexical_support)}, "output_grounded": True},
+                "stub", "insufficient-policy-evidence", provider != "stub", (time.perf_counter() - started) * 1000)
         is_stub_request = provider == "stub"
         template = self.prompt_template if is_stub_request else self.model_prompt_template
         context = "\n\n".join(document["indexed_text"] for document in ranked)
@@ -119,7 +129,8 @@ class SupportAssistant:
                               allowed_source_ids=set(self.stack.doc_by_id))
         return self._result(output["answer"], output["refused"], output["sources"], {
                     "input": guard.to_dict(), "threshold": {
-                        "score": similarity, "minimum": self.threshold, "passed": True},
+                        "score": similarity, "minimum": self.threshold, "passed": True,
+                        "supporting_terms": sorted(lexical_support)},
                     "output_grounded": output["grounded"]}, generation.provider,
                     generation.model, provider != "stub" and generation.provider != provider,
                     max(generation.latency_ms, (time.perf_counter() - started) * 1000))

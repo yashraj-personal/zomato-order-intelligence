@@ -1,272 +1,170 @@
-# Zomato Order Intelligence Platform
+# Zomato Order Intelligence
 
-## Running locally vs the live site
+This capstone builds a local food-delivery Order Intelligence Platform from synthetic data: delivery-time regression, cancellation-risk classification with a neural challenger, customer segmentation, anomaly detection, restaurant recommendation, a retrieval-grounded support assistant, and a served API with monitoring and responsible-AI checks.
 
-Everything graded in this repository (Parts A to E) runs locally with the commands below and requires no hosted site or API key. The hosted AI chatbot is optional. On a plain local run, Gemini and Cloudflare Workers AI are unavailable without server-side credentials; the support assistant uses its built-in fallback, or local Qwen after the model files are downloaded.
+## Results at a glance
 
-**Live working site:** ______________________________________________
+All figures are generated from the current datasets or measured result artifacts. The generator is kept unchanged; the known differences from the brief are reported explicitly.
 
-For the full offline local assistant, run `PYTHONPATH=. python scripts/setup_local_models.py` once while online (about 1 GB for the three model folders). Set `ZOI_OFFLINE=1` afterward; the FastAPI app, graded scripts, and web static export use only local files and deterministic fallbacks. The optional cross-encoder is `cross-encoder/ms-marco-MiniLM-L-6-v2`.
-
-Part A creates the official synthetic datasets, cleans and audits the orders, makes the shared stratified split, and records the required exploratory and statistical results. Part B trains the delivery-time regressor, cancellation-risk classifier, and neural challenger using that preserved split. Part C implements customer segmentation, anomaly detection, and recommendations. Part D adds support-ticket triage and a guarded retrieval-based policy assistant. Part E adds serving, release gates, monitoring, drift, responsible-AI analysis, documentation, and Docker packaging around Parts A–D.
-
-## Optional capabilities
-
-The core coursework runs without these add-ons. They extend the local project and web app:
-
-| Capability | What it provides | How to use it |
-| --- | --- | --- |
-| Local language models | Qwen2.5-0.5B-Instruct for answer generation, all-MiniLM-L6-v2 for embeddings, and `cross-encoder/ms-marco-MiniLM-L-6-v2` for reranking. The download is about 1 GB total. | Run `PYTHONPATH=. python scripts/setup_local_models.py` once while online. Set `LOCAL_QWEN_ENABLED=1` to select Qwen and `ZOI_OFFLINE=1` to require local files and disable cloud calls. |
-| Provider selection | The chat UI offers Auto, Gemini, Cloudflare Workers AI, and local Qwen; the FastAPI contract also accepts the deterministic extractive stub. The Auto chain tries configured cloud providers, then enabled local Qwen, then the fallback. Responses report provider, model, latency, and fallback status. | Start the FastAPI service and use the provider selector in the chat header. Check `GET /support/providers` for availability. |
-| Optional cloud generation | Gemini and Cloudflare Workers AI add hosted text generation. They are not required by scripts, tests, or release gates. | Set `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_API_TOKEN` only in the server environment. `GEMINI_MODEL` and `CLOUDFLARE_AI_MODEL` are optional. Without credentials, those providers are unavailable and the fallback remains active. |
-| Vercel server API | The Next.js server routes expose health, model info, predictions, and support without a separate Python service; model artifacts are exported from the saved Python pipelines and checked with a parity fixture. | Import with Root Directory `web`, configure server-only provider variables if desired, and redeploy. Re-export artifacts with `PYTHONPATH=. python web/tools/export_models.py`, then run the web parity tests. |
-| Static web export | A static build for GitHub Pages and Capacitor, with a service-worker app shell for offline page loading. | Use `npm run build:static` in `web/`; use the server build `npm run build` for Vercel. Local development proxies `/api/*` to FastAPI. |
-| Guarded policy assistant | Input and output checks, retrieval over policy documents, a relevance gate, grounding validation, source ids, and masking of sensitive values. Local deterministic retrieval and answer fallbacks remain available. | Build the local policy index with `PYTHONPATH=. python scripts/partD_build_index.py`; run the Part D tests and API checks described below. |
-| Operations and responsible AI | Release gates, API monitoring, drift and fairness checks, model cards, structured prediction logging, and Docker packaging. | See `mlops/`, `docs/`, and the Part E commands below. Offline Docker use can mount `models_local/` and set `ZOI_OFFLINE=1`. |
-
-Keep API credentials out of source control and out of every `NEXT_PUBLIC_*` variable. The frontend's optional local API address is `NEXT_PUBLIC_LOCAL_API_URL` (default `http://127.0.0.1:8000`) and can also be edited in Settings. `ZOI_CORS_ORIGINS` extends the backend's existing allowed origins; it does not replace them.
-
-## Problem and system overview
-
-The project addresses four order-intelligence needs: estimate delivery time, identify cancellation risk, understand customer groups and unusual baskets, and answer support questions from the help-centre policies. It is a reproducible, local-first capstone system; the synthetic data is for coursework and is not production customer data.
-
-```mermaid
-flowchart LR
-  A[Part A: generated data, cleaning, split] --> B[Part B: ETA, cancellation, neural challenger]
-  A --> C[Part C: segments, anomalies, recommendations]
-  D[Part D: ticket triage, retrieval, guardrails] --> E[Part E: FastAPI support endpoint]
-  B --> E
-  E --> M[Release gates, logging, monitoring, drift, fairness]
-```
-
-Part B's selected saved models are a Lasso ETA regressor and Logistic Regression cancellation classifier; the cost-selected cancellation threshold is 0.15. The Part D free path uses deterministic ticket, answer and judge fallbacks, TF-IDF dense retrieval, local persistent ChromaDB and hybrid retrieval. Part E exposes both saved prediction pipelines and the guarded Part D assistant through FastAPI. No paid API or hosted service is required.
-
-## Part A scope
-
-The data generator uses seed 2026. Its order-value expression now matches the formula printed in the official capstone brief: clip the per-item price before multiplying by item count. A verification run of that formula still printed a 0.0528 cancellation rate, while the brief states 0.0653; the existing generated data, reports, and models were preserved, so that reference-rate discrepancy remains explicit rather than being tuned or presented as resolved. If intentionally regenerating data, rerun the downstream Part A–E pipeline before relying on saved results. The Part A cleaner applies duplicate removal, string normalization, explicit type correction, and impossible-value removal in that order. Training and test data are split with seed 42 before outlier fences, imputation, EDA, or hypothesis testing. Fences and imputation values are learned from training rows only.
-
-The existing local `.venv` was preserved in place. Part B dependencies were installed into it without changing NumPy 2.5.5 or pandas 3.1.2. Part A's statistical-test calculations use small self-contained implementations and the Python standard library.
-
-## Orders data dictionary
-
-| File | Columns and meaning |
-| --- | --- |
-| `orders.csv` (raw, deliberately dirty) | `order_id` identifier; `customer_id` joins to `customers.csv`; `restaurant_id` joins to `restaurants.csv`; `order_ts` order time stored in `YYYY-MM-DD HH:MM` and `DD/MM/YYYY HH:MM` formats; `city` includes mixed case, spaces, and the spelling `Bangalore`; `items` basket item count; `order_value_inr` basket value in INR, sometimes text such as `INR 1,240`; `distance_km` restaurant-to-customer distance; `prep_time_min` preparation time; `rider_load` orders already assigned to the rider; `weather` is `clear`, `rain`, `heavy_rain`, or text `NA`; `payment_mode`; `promo_used` (0/1); `delivery_time_min` ETA target for Part B Stage 1; `cancelled` (0/1) cancellation target for Part B Stage 2; `refund_issued` (0/1), recorded after the order outcome. |
-| `restaurants.csv` | `restaurant_id`, `cuisine`, `rating`, `avg_prep_min`, and `price_tier` (1 to 3). |
-| `customers.csv` | `customer_id`, `city`, `monthly_orders`, `avg_order_value_inr`, `promo_share`, and `late_night_share`; the behavioral columns reflect three hidden segments for Part C. |
-| `anomaly_truth.csv` | `order_id` for the 120 orders whose baskets were changed to 25–39 items and INR 14,000–40,000; reserved for Part C detector scoring. |
-| `interactions.csv` | `user_id`, `restaurant_id`, and `rating` (1 to 5); a separate ratings panel, whose `user_id` is not the customer ID. |
-| `tickets.csv` | `ticket_id`, ticket `text`, and one of six categories: `delivery_delay`, `refund`, `wrong_item`, `payment_failure`, `food_quality`, or `account`. |
-| `help_center.json` | 18 policy records with `doc_id` and `text`. |
-| `golden_set.json` | 16 retrieval questions with their expected `doc_id`. |
-
-## Layout
-
-```text
-.gitignore
-.dockerignore
-Dockerfile
-README.md
-requirements.txt
-data/
-  generate_data.py and generated CSV/JSON files
-  train.csv, test.csv, train_imputed.csv, test_imputed.csv
-src/
-  cleaning.py, statistics.py, features.py, partb_common.py and Part C/D modules
-scripts/
-  partA_clean_and_audit.py, partB_*.py, partC_customer_intelligence.py
-  partD_*.py and partE_verify_gates.py, partE_drift.py
-  partE_responsible_ai.py, partE_generate_docs.py
-app/
-  main.py, model_registry.py, schemas.py, support_assistant.py
-mlops/
-  pipeline_gates.py, monitoring.py, drift.py, responsible_ai.py
-guardrails/
-  input_guard.py, output_guard.py
-prompts/
-  Part D prompts
-tests/
-  test_partD.py, api_checks.py
-reports/
-  Part A–D reports, partE_serving_and_responsible_ai.md
-  final_project_reproduction.json, final_project_audit.md
-  Part E JSON result and verification evidence
-experiments/
-  experiment_log.csv
-docs/
-  verification_log.md, model_card_eta.md, model_card_cancel_risk.md, decisions.md
-models/
-  eta_pipeline.joblib, cancel_pipeline.joblib, cancel_threshold.json, cancel_mlp.pt
-web/                 separate Next.js project; left untouched
-```
-
-## Environment setup
-
-For a fresh Python 3.12 checkout, create and activate a project environment, then install the pinned requirements. The CPU-only PyTorch wheel is selected from the official CPU wheel index declared in `requirements.txt`.
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-```
-
-## Reproduce Part A
-
-Run these commands from the repository root in PowerShell, in order. The generator's self-report is calculated each run; this local run produced 12,400 raw order rows, 12,000 unique order IDs, 400 exact duplicates, 240 restaurants, 1,800 customers, 19,694 interactions, 600 tickets, 18 policy documents, and 16 golden questions. The generator printed a clean-order cancellation rate of 0.0528 here; the brief lists 0.0653 as its reference. The official generator is unchanged, and the measured value is retained.
-
-```powershell
-.\.venv\Scripts\python.exe data\generate_data.py
-$env:PYTHONPATH="."
-.\.venv\Scripts\python.exe scripts\partA_clean_and_audit.py
-```
-
-The first command regenerates files under `data/`; preserve a copy of the current files before intentionally running it. The second prints the cleaned row count, train/test sizes, outlier flags, imputation status, successful merge checks, maximum Pandas/NumPy difference, four statistical-test results, confidence interval, and the final assertion status. Exact measured results for the committed dataset are in `reports/partA_data_audit.md` and are calculated at execution time rather than copied from reference values.
-
-## Reproduce Part B
-
-Part B consumes the existing Part A outputs; do not rerun the generator when reproducing only Part B. Run from the repository root in PowerShell:
-
-```powershell
-$env:PYTHONPATH="."
-.\.venv\Scripts\python.exe scripts\partB_eta.py
-.\.venv\Scripts\python.exe scripts\partB_cancel.py
-.\.venv\Scripts\python.exe scripts\partB_neural.py
-```
-
-The ETA model selected by the shared validation procedure is Lasso. Its test RMSE is 5.7765 minutes versus the 12.5805-minute mean-baseline RMSE, a measured 54.08% reduction. The cancellation model selected by five-fold PR-AUC is default Logistic Regression; its training OOF cost threshold is 0.15. The neural challenger uses its own validation-selected cost threshold; the held-out comparison and serving recommendation are in the Stage 3 report. Verify canonical LF hashes with `PYTHONPATH=. python scripts/verify_artifact_hashes.py`. Reports, experiment log, model hashes, and the itemized acceptance checklist are under `reports/` and `experiments/`.
-
-## Reproduce Part C
-
-Part C reads the Part A customer, cleaned-order and interactions files. Run from the repository root:
-
-```powershell
-$env:PYTHONPATH="."
-.\.venv\Scripts\python.exe scripts\partC_customer_intelligence.py
-```
-
-The verified run selected K=3, scored the 120 injected anomalies, and reduced recommender RMSE from 1.175105 (global baseline) to 1.005450 (item-based). It also ran the Isolation Forest sensitivity sweep and edge-case assertions. Full tables are in `reports/partC_customer_intelligence.md`.
-
-## Dependencies
-
-These direct dependencies are pinned for the completed Parts A–E run. Part D uses ChromaDB 1.5.9, scikit-learn TF-IDF vectors and deterministic fallbacks; no Transformers model packages or weights were installed. Part E uses local FastAPI/Uvicorn. PyTorch uses the CPU-only wheel. No paid APIs or mandatory API keys are used.
-
-```text
-numpy==2.5.5
-pandas==3.1.2
-scipy==1.18.1
-scikit-learn==1.9.1
-xgboost==3.4.1
-imbalanced-learn==0.14.2
-shap==0.54.1
-joblib==1.6.0
-threadpoolctl==3.6.0
-torch==2.15.0+cpu
-chromadb==1.5.9
-fastapi==0.142.2
-starlette==1.10.0
-uvicorn==0.55.0
-pydantic==2.14.4
-httpx2==2.17.0
-```
-
-## Reproduce Part D
-
-Run these commands from the repository root in PowerShell. Running the index builder twice confirms that records are upserted without duplicates.
-
-```powershell
-$env:PYTHONPATH="."
-.\.venv\Scripts\python.exe scripts/partD_ticket_classification.py
-.\.venv\Scripts\python.exe scripts/partD_build_index.py
-.\.venv\Scripts\python.exe scripts/partD_build_index.py
-.\.venv\Scripts\python.exe scripts/partD_evaluation.py
-.\.venv\Scripts\python.exe -m unittest tests.test_partD -v
-```
-
-### Part D model and fallback path
-
-This run uses the permitted deterministic ticket-classification stub, extractive answer stub, overlap judge, TF-IDF dense-retrieval fallback (202 dimensions), and the permitted cross-encoder fallback that exactly preserves the hybrid RRF ranking. Transformers and sentence-transformers were not present and no model weights were cached; the existing system drive had about 596 MB free when Part D began. The report labels these choices as fallbacks and includes measured results. The Chroma index persists in `chroma_store/`, which remains gitignored.
-
-## Part E — Serving, MLOps, monitoring, and responsible AI
-
-The FastAPI service serves the saved ETA/cancellation models and the actual Part D support assistant. Models and the saved cancellation threshold load once at startup. The free local path uses FastAPI/Uvicorn, the existing deterministic extractive support fallback, TF-IDF and local ChromaDB; no paid APIs or keys are required.
-
-### Part E reproduction
-Run from repository root in PowerShell, after installing requirements and building the Part D index. These commands preserve the existing dataset and do not retrain models.
-```powershell
-$env:PYTHONPATH = "."
-.\.venv\Scripts\python.exe scripts\partE_verify_gates.py 2>&1 | Tee-Object -FilePath reports\partE_gate_verification_output.txt
-.\.venv\Scripts\python.exe scripts\partE_drift.py 2>&1 | Tee-Object -FilePath reports\partE_drift_console.txt
-.\.venv\Scripts\python.exe scripts\partE_responsible_ai.py 2>&1 | Tee-Object -FilePath reports\partE_responsible_ai_console.txt
-.\.venv\Scripts\python.exe tests\api_checks.py 2>&1 | Tee-Object -FilePath reports\partE_api_test_output.txt
-.\.venv\Scripts\python.exe scripts\partE_generate_docs.py
-```
-
-Expected one-line results:
-- Gates: all three pass; temporary constant-items case exits nonzero and names items.
-- Drift: normal maximum PSI is 0.004488; the controlled shift identifies significant distance drift.
-- Responsible AI: computes five-city fairness, oversight policy, model-card metrics and field-level privacy inventory.
-- API: all endpoint/input checks pass; five-row API/offline equality is within 1e-9; 200 requests finish with zero errors.
-- Documentation: regenerates the Part E report, cards, decisions and verification log from measured outputs.
-
-### API
-Order requests require restaurant_id, order_ts, city, items, order_value_inr, distance_km, weather, payment_mode and promo_used. items must be at least 1; weather is clear, rain, or heavy_rain; unexpected fields are rejected. Routes: GET /, /health, /info; POST /predict/eta, /predict/cancel-risk, /support/ask.
-
-Start from repository root:
-```powershell
-$env:PYTHONPATH = "."
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-Invoke-RestMethod http://127.0.0.1:8000/health
-```
-Expected health body: status is ok. Rebuild the ignored local Chroma index with scripts/partD_build_index.py when absent; until then support discloses degraded status and returns the exact Part D refusal.
-
-### Docker
-On a machine with Docker:
-```powershell
-docker build -t zomato-order-intelligence:part-e .
-docker run --rm -p 8000:8000 zomato-order-intelligence:part-e
-Invoke-RestMethod http://127.0.0.1:8000/health
-```
-Docker was unavailable in the verified environment. The Dockerfile is present and the API was run locally with Uvicorn; see docs/verification_log.md.
-
-For offline local models in Docker, mount the downloaded folders with `-v ./models_local:/app/models_local` and set `ZOI_OFFLINE=1` (for example, add `-e ZOI_OFFLINE=1` to `docker run`).
-
-### Results and constraints
-Full report: reports/partE_serving_and_responsible_ai.md. Verification evidence, 20 sanitized log lines, model hashes and detailed outputs: docs/verification_log.md. Model cards and decision/risk register: docs/.
-The detailed audit matrix is `reports/final_project_audit.md`; the exact 18-step clean-room commands, exit statuses and captured output are in `reports/final_project_reproduction.json`. The temporary project copy reused the existing `.venv` packages; this is not a fresh GitHub clone or an isolated dependency installation.
-
-### Reproduction results
-
-The following are the observed one-line results for the documented commands in order. The detailed stdout/stderr for each step is preserved in the reproduction JSON above.
-
-| Step/command | Observed result |
+| Part | Measured result |
 |---|---|
-| `data/generate_data.py` | 12,400 raw orders; 12,000 unique IDs; 400 duplicates; cancellation rate 0.0528; 19,694 interactions; 600 tickets; 18 policies; 16 golden questions. |
-| `scripts/partA_clean_and_audit.py` | 11,960 cleaned; 9,568 train / 2,392 test; all Part A assertions passed. |
-| `scripts/partB_eta.py` | Lasso RMSE 5.7765 vs baseline 12.5805; 54.08% improvement; saved model reloaded. |
-| `scripts/partB_cancel.py` | Logistic Regression selected; threshold 0.15; saved model reloaded; assertions passed. |
-| `scripts/partB_neural.py` | Parameter counts matched at 4,481; checkpoint reload maximum difference 0. |
-| `scripts/partC_customer_intelligence.py` | Selected K=3; z-score F1 1.0000; item recommender RMSE 1.005450 vs global baseline 1.175105; edge assertions passed. |
-| `scripts/partD_ticket_classification.py` | Zero-shot and few-shot accuracy 0.8800; invalid-output rate 0.0000; example text-disjoint assertion passed. |
-| First `scripts/partD_build_index.py` | 18 indexed policy chunks; cosine distance; TF-IDF fallback dimension 202; unit-norm validation passed. |
-| Second `scripts/partD_build_index.py` | Rebuild/reload retained collection count 18 (no duplicate chunks). |
-| `scripts/partD_evaluation.py` | 16 golden questions scored by four retrievers; each measured Hit Rate@3 0.8125 and MRR 0.716146. |
-| `python -m unittest tests.test_partD -v` | `OK`; exit status 0. |
-| `scripts/partE_verify_gates.py` | Passing gates exit 0; deliberate constant-`items` case exits 1 and names `items`. |
-| `scripts/partE_drift.py` | Normal maximum PSI 0.004488; controlled distance PSI 5.983866 and weather PSI 0.237578. |
-| `scripts/partE_responsible_ai.py` | DPD 0.025114; equal-opportunity difference 0.132104; selection-rate ratio 0.596446, flagged below 0.80. |
-| `tests/api_checks.py` | PASS; 200 requests / zero errors; five ETA and cancel-probability equality differences were 0.0. |
-| `scripts/partE_generate_docs.py` | Model cards, decisions, report and verification log regenerated. |
-| Live Uvicorn `/health` and `/info` requests | Both returned HTTP 200; health body `{"status":"ok"}`; process stopped. |
-| Final docs regeneration after live-server check | Completed; exit status 0. |
+| A — data | 12,400 raw rows / 12,000 unique order IDs; unique-order cancellation share 5.2833%; 22 changed `order_value_inr` cells versus the repository baseline; 9,568/2,392 train/test rows |
+| A — reference differences | Weather missing: 200 train and 39 test; heavy rain in test: 191. The brief examples are 193, 46, and 184. |
+| B — ETA | Lasso: test RMSE 5.7765 min versus training-mean baseline 12.5805 min (54.08% lower) |
+| B — cancellation | LogisticRegression: test PR-AUC 0.20518 versus positive rate 0.05309; threshold 0.15; test cost INR 5198.58/1,000 |
+| B — neural challenger | Same Stage 2 threshold 0.15; neural PR-AUC/recall/precision/accuracy 0.17727/0.98425/0.05768/0.14548 (Stage 2 and neural results are in `reports/partB_neural_challenger.md`) |
+| C — segmentation | Selected K=3; Dunn index 0.33418249 |
+| C — anomaly detection | Z-score is the reported deployment recommendation; the full detector comparison is in `reports/partC_customer_intelligence.md` |
+| C — recommender | Test RMSE: global mean 1.175105; item-based 1.005450 |
+| D — retrieval/support | Dense fallback HitRate@3 1.0000, MRR 1.0000; 16/16 expected-source answers, 0 wrong-source answers, 8/8 OOS refusals; selected threshold 0.25, combined behaviour 1.0000 |
+| E — API and gates | 5 API/offline rows matched (max ETA and cancellation deltas 0.0e+00/0.0e+00); 200 simulated requests, 0 errors; passing release-gate exit 0, deliberate failing exit 1 |
+| E — monitoring/fairness | Normal max PSI 0.004488; shifted distance/weather PSI 5.983866/0.237578; city selection-rate ratio 0.5964 (flagged below 0.80) |
+| B — artifact size | Largest file in `models/`: `cancel_mlp.pt` at 24,565 bytes; all saved model artifacts are below 25 MB. |
 
-### Work status
+## Stack and local fallbacks
 
-Parts A–E remain available with their saved data and models. API responses now include confidence values, and optional local/cloud support providers and a Vercel server frontend are included. Deterministic fallbacks remain available when model files, keys, or network access are absent. Current validation results and limitations are recorded in `docs/verification_log.md` and the Part D reports.
+Python 3.12 is required. The pinned stack includes NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.9.1, XGBoost 3.4.1, SHAP 0.54.1, FastAPI 0.142.2, PyTorch 2.15.0+cpu (CPU), and ChromaDB 1.5.9. Install the listed requirements; use the CPU-only PyTorch wheel, with no CUDA setup. On Intel macOS, set `OMP_NUM_THREADS=1` if OpenMP libraries conflict.
 
-## Vercel setup and provider choices
+| Component | Current local path |
+|---|---|
+| Ticket triage and answer generation | Qwen weights are not available in this checkout; the deterministic, labeled stub ran. |
+| Retrieval embeddings | Sentence-transformer weights were unavailable; normalized TF-IDF vectors (202 dimensions) are stored with Chroma cosine distance. |
+| Reranking | Cross-encoder weights were unavailable; the report labels the hybrid reciprocal-rank fusion order as a fallback, not a reranker result. |
+| Container | `Dockerfile` and build context are present; Docker CLI was unavailable, so no image build/run is claimed. |
 
-Import this repository into Vercel with **Root Directory = `web`**, then set `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_API_TOKEN` in the server environment. Optional model names are `GEMINI_MODEL` and `CLOUDFLARE_AI_MODEL`; the local API address setting is `NEXT_PUBLIC_LOCAL_API_URL`. Keep all credentials server-side, never in `NEXT_PUBLIC_*` variables. No environment value is needed during the build; redeploy after setting the variables.
+No hosted model result is claimed. The optional web interface in `web/` builds, but is not part of the capstone grading path.
 
-To use the providers with FastAPI, set `LOCAL_QWEN_ENABLED=1` after installing `requirements-local-models.txt` and downloading `models_local/`; choose `local_qwen`, `gemini`, `cloudflare`, `stub`, or `auto` in `POST /support/ask`. `auto` tries Gemini, Cloudflare Workers AI, local Qwen, then the built-in extractive answer. Cloud providers need network access and credentials set only in the server environment; missing credentials keep the extractive fallback available.
+## Repository layout
 
-To regenerate the Vercel model artifacts and the 200-row Python parity fixture after saved models change, run `PYTHONPATH=. python web/tools/export_models.py` from the repository root. It reads the saved pipelines and test rows without changing `models/` or `data/`; commit the generated JSON only after the parity tests pass.
+```text
+data/          Synthetic source files, Part A splits, and Part D evaluation sets
+src/           Importable cleaning, features, models, retrieval, and reporting modules
+scripts/       Reproducible Part A–E entry points and artifact checks
+reports/       Generated metrics, audit tables, and fallback disclosures
+experiments/   Part B experiment log
+models/        Saved prediction models, threshold, calibration, and neural checkpoint
+prompts/       Triage, answer, retrieval-expansion, guard, and judge prompts
+app/           FastAPI app, schemas, and model loading
+guardrails/    Support input and output checks
+mlops/         Release gates, metrics, responsible AI, and drift checks
+tests/         Unit, reproducibility, local-model, and API checks
+docs/          Model cards, decisions, and verification evidence
+logs/          Runtime JSONL prediction log; gitignored and created on request
+chroma_store/  Rebuildable local Chroma index; gitignored
+```
+
+## Data dictionary
+
+`orders.csv` is the raw generated order table. It has 12,400 rows, including duplicate order rows; cleaning retains 12,000 unique order IDs.
+
+| `orders.csv` column | Meaning |
+|---|---|
+| `order_id` | Synthetic order identifier. |
+| `customer_id` | Key joining to `customers.csv`. |
+| `restaurant_id` | Key joining to `restaurants.csv`. |
+| `order_ts` | Order timestamp, with two source text formats. |
+| `city` | Synthetic city; raw text includes case, whitespace, and Bangalore spelling variation. |
+| `items` | Basket item count. |
+| `order_value_inr` | Order value in INR; raw text may include currency formatting. |
+| `distance_km` | Restaurant-to-customer distance. |
+| `prep_time_min` | Restaurant preparation time. |
+| `rider_load` | Rider's existing assigned-order count. |
+| `weather` | `clear`, `rain`, `heavy_rain`, or raw missing marker. |
+| `payment_mode` | Synthetic payment method. |
+| `promo_used` | Binary promotion indicator. |
+| `delivery_time_min` | Delivery duration; Part B Stage 1 target. |
+| `cancelled` | Binary cancellation outcome; Part B Stage 2 target. |
+| `refund_issued` | Synthetic post-order refund outcome; excluded from prediction inputs. |
+
+Other data files: `restaurants.csv` has restaurant attributes; `customers.csv` has customer-behaviour aggregates; `interactions.csv` is a user/restaurant rating panel; `tickets.csv` contains synthetic triage tickets; `help_center.json` contains the policy corpus; `golden_set.json` maps 16 questions to expected policy IDs; `oos_questions.json` has near- and far-domain unsupported prompts; `anomaly_truth.csv` identifies injected anomalous order IDs; `train.csv` and `test.csv` are the stratified cleaned partitions with the outlier flag and source missingness retained; `train_imputed.csv` and `test_imputed.csv` apply training-fitted imputers; `partD_human_review_template.json` stores the eight current answer snapshots and user ratings; `partD_human_review.json` is a legacy file and is accepted only if its ratings match exact current snapshots.
+
+## Reproduce from a fresh clone
+
+Use Python 3.12, install the pinned requirements, and run commands from the repository root. On macOS, set `OMP_NUM_THREADS=1` if the local OpenMP runtime conflicts. The data generator uses its required seed 2026; analysis and model scripts use seed 42.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+export PYTHONPATH=.
+export ZOI_OFFLINE=1
+```
+
+Run in order because regenerated Part A files feed the downstream parts:
+
+```bash
+PYTHONPATH=. python data/generate_data.py
+PYTHONPATH=. python scripts/partA_clean_and_audit.py
+PYTHONPATH=. python scripts/partB_eta.py
+PYTHONPATH=. python scripts/partB_cancel.py
+PYTHONPATH=. python scripts/partB_neural.py
+PYTHONPATH=. python scripts/partC_customer_intelligence.py
+PYTHONPATH=. python scripts/partD_build_index.py
+PYTHONPATH=. python scripts/partD_ticket_classification.py
+PYTHONPATH=. python scripts/partD_evaluation.py
+PYTHONPATH=. python scripts/partD_novel_guard_eval.py
+PYTHONPATH=. python scripts/partD_real_model_evaluation.py
+PYTHONPATH=. python scripts/partE_verify_gates.py
+PYTHONPATH=. python scripts/partE_drift.py
+PYTHONPATH=. python scripts/partE_responsible_ai.py
+PYTHONPATH=. python -m unittest discover -s tests -v
+PYTHONPATH=. python tests/api_checks.py
+PYTHONPATH=. python scripts/partE_uvicorn_smoke.py
+PYTHONPATH=. python scripts/verify_artifact_hashes.py
+PYTHONPATH=. python scripts/partE_generate_docs.py
+```
+
+Expected measured completion summaries from this run:
+
+| Stage | Expected result |
+|---|---|
+| Part A | 11,960 cleaned orders; 9,568 train / 2,392 test; all assertions pass. |
+| ETA | Lasso test RMSE 5.7765 min; baseline 12.5805 min. |
+| Cancellation | Test PR-AUC 0.20518; saved threshold 0.15; reloaded pipeline assertion passes. |
+| Neural challenger | Same threshold 0.15; test PR-AUC 0.17727; checkpoint reload assertion passes. |
+| Part C | K=3; item-based recommender RMSE 1.005450, below global-mean 1.175105. |
+| Part D | Deterministic/TF-IDF fallbacks disclosed; 16/16 expected sources; 8/8 OOS refusals; combined rate 1.0000. |
+| Release gates | Passing run exits 0; deliberate constant-feature failure exits 1 with `items` named. |
+| API and tests | API/offline deltas are zero; 200 requests / 0 errors; unit suite has 24 passing tests. |
+| Artifacts/docs | Eight generated-source hashes and normalized train/calibration hashes verify; reports and docs regenerate from current result files. |
+
+The reproducibility test regenerates the eight source datasets in two isolated directories and compares hashes. Rebuild the Chroma store with `PYTHONPATH=. python scripts/partD_build_index.py`. The human-review template preserves ratings only when all reviewed answer and source snapshots still match.
+
+## Run the API
+
+Build the saved models and Part D index first. Start the local service with:
+
+```bash
+PYTHONPATH=. ZOI_OFFLINE=1 python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+The seven routes are `GET /`, `GET /health`, `GET /info`, `GET /support/providers`, `POST /predict/eta`, `POST /predict/cancel-risk`, and `POST /support/ask`. Check the service and submit valid local requests:
+
+```bash
+curl http://127.0.0.1:8000/health
+curl http://127.0.0.1:8000/info
+curl http://127.0.0.1:8000/support/providers
+curl -X POST http://127.0.0.1:8000/predict/eta -H 'Content-Type: application/json' -d '{"restaurant_id":101,"order_ts":"2026-04-15T19:30:00","city":"Bengaluru","items":3,"order_value_inr":620,"distance_km":2.4,"weather":"clear","payment_mode":"upi","promo_used":0}'
+curl -X POST http://127.0.0.1:8000/predict/cancel-risk -H 'Content-Type: application/json' -d '{"restaurant_id":101,"order_ts":"2026-04-15T19:30:00","city":"Bengaluru","items":3,"order_value_inr":620,"distance_km":2.4,"weather":"clear","payment_mode":"upi","promo_used":0}'
+curl -X POST http://127.0.0.1:8000/support/ask -H 'Content-Type: application/json' -d '{"question":"How long does a pre-acceptance cancellation refund take?","provider":"stub"}'
+```
+
+Invalid inputs return HTTP 422 (for example, `items` below 1, an unsupported weather value, a missing required field, or an extra field). Prediction logs are written to the gitignored `logs/predictions.jsonl`; records omit request bodies, order/customer IDs, and support text. ETA uncertainty is a training-only empirical interval, not an instance confidence score. Cancellation decision confidence uses an out-of-fold-trained calibration map.
+
+The Dockerfile can be exercised with `docker build -t zomato-order-intelligence .` and `docker run --rm -p 8000:8000 -e ZOI_OFFLINE=1 zomato-order-intelligence`. Docker was unavailable during this audit, so these commands and the image are not reported as verified; the local Uvicorn smoke test passed.
+
+## Method summary
+
+- **Part A:** remove exact duplicate rows, normalize strings/cities, parse currency and both date formats explicitly, remove impossible item/distance values, then split 80/20 with seed 42 stratified by cancellation. Outlier fences, imputation, EDA, and hypothesis tests are fit or computed from training data only; the test split is only transformed/evaluated.
+- **Part B:** all three models use the same Part A split. ETA selection uses validation/CV RMSE and reports held-out RMSE against the training-mean baseline. Cancellation compares five approaches with stratified CV, selects on mean PR-AUC, chooses its threshold from training out-of-fold predictions using false-negative cost INR 120 and false-positive cost INR 15, and reports SHAP checks. The PyTorch 64/32-unit network uses training-only validation for early stopping and is evaluated at the unchanged Stage 2 threshold.
+- **Part C:** standardize four customer behavior fields for K-Means/PCA; score anomaly detectors against truth only after unsupervised fitting; fit item similarities and user means on training ratings and keep held-out ratings for RMSE. Recommendations exclude restaurants the user already rated.
+- **Part D:** deterministic triage fallback, metadata-filterable Chroma cosine retrieval, BM25 and k=60 reciprocal-rank fusion, exact expected-source checks, a threshold guard and exact refusal, input/output safety checks, and a deterministic overlap judge. The true cross-encoder and sentence-transformer were unavailable; fallback scores are labeled. The eight current answer snapshots have user-assigned 5/5 scores recorded with their exact answers and cited sources.
+- **Part E:** load saved pipelines once, reuse their embedded `build_features` transform, compare API with offline predictions, run data/model/output gates, log allowlisted summaries, monitor PSI and request metrics, and report city fairness, privacy decisions, model cards, oversight bands and risks.
+
+## Limitations and responsible AI
+
+All records are synthetic. The unchanged generator's current unique-order cancellation share and weather counts differ from worked figures in the brief; see `reports/partA_data_audit.md` and `reports/partE_serving_and_responsible_ai.md`. The local Qwen and cross-encoder weights were unavailable, so the deterministic answer/judge and hybrid reranker fallback ran; no model-backed results are claimed. Docker was not verified. City slices have only 21–31 positive test cases, and the selection-rate ratio is below 0.80; treat fairness estimates as unstable and use human review. Never load model files from untrusted sources.
+
+## Version control
+
+This checkout uses the single `main` branch. Part B results are recorded in `experiments/experiment_log.csv`; reports identify measured results and limitations. The commit-date criterion is excluded from the requested score comparison.

@@ -10,6 +10,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from scipy.stats import loguniform
+from sklearn.base import clone
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import ElasticNet, Lasso, LinearRegression, Ridge
@@ -25,6 +26,7 @@ from sklearn.neighbors import KNeighborsRegressor
 from xgboost import XGBRegressor
 
 from src.features import build_features
+from src.calibration import oof_absolute_error_interval_summary
 from src.partb_common import (
     CATEGORICAL_FEATURES,
     ETA_EXCLUDED,
@@ -506,10 +508,41 @@ def main() -> None:
     artifact_hash = sha256_file(artifact_path)
     assert artifact_size < 25 * 1024 * 1024
     loaded_pipe = joblib.load(artifact_path)
+    reloaded_test_predictions = np.asarray(loaded_pipe.predict(test), dtype=float)
+    reloaded_test_rmse = rmse(y_test, reloaded_test_predictions)
+    reload_rmse_difference = abs(reloaded_test_rmse - final_test_rmse)
+    assert reload_rmse_difference < 1e-6, (
+        f"Reloaded ETA test RMSE {reloaded_test_rmse:.12g} differs from FINAL metric "
+        f"{final_test_rmse:.12g} by {reload_rmse_difference:.3g}"
+    )
     five_predictions = np.asarray(loaded_pipe.predict(test.head(5)), dtype=float)
     assert five_predictions.shape == (5,) and np.isfinite(five_predictions).all()
+
+    # Estimate ETA uncertainty from training-only, fold-held-out residuals.
+    # Restaurant-frequency features are recomputed inside each calibration fold.
+    calibration_errors = np.empty(len(train), dtype=float)
+    for fold_train_idx, fold_validation_idx in split_cv.split(train, y):
+        fold_train = train.iloc[fold_train_idx]
+        fold_validation = train.iloc[fold_validation_idx]
+        fold_pipe = clone(final_pipe)
+        fold_pipe.set_params(feature_builder__kw_args={"freq_counts": frequency_counts(fold_train)})
+        fold_pipe.fit(fold_train, y.iloc[fold_train_idx])
+        calibration_errors[fold_validation_idx] = np.abs(
+            y.iloc[fold_validation_idx].to_numpy(dtype=float)
+            - np.asarray(fold_pipe.predict(fold_validation), dtype=float)
+        )
+    eta_calibration = oof_absolute_error_interval_summary(calibration_errors, coverage=0.90)
+    eta_calibration["train_data_sha256"] = data_hash
+    (model_dir / "eta_calibration.json").write_text(
+        json.dumps(eta_calibration, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
+    print(
+        f"ETA nominal 90% OOF empirical interval: +/-{eta_calibration['interval_half_width_minutes']:.4f} minutes; "
+        f"observed OOF coverage={eta_calibration['observed_oof_coverage']:.4f} across {len(calibration_errors)} rows.",
+        flush=True,
+    )
     print(f"Selected {final_name}; test RMSE={final_test_rmse:.4f}, baseline={baseline_test_rmse:.4f}, improvement={improvement:.2f}%", flush=True)
-    print(f"Saved/reloaded ETA pipeline; bytes={artifact_size} sha256={artifact_hash}; five predictions={five_predictions.round(3).tolist()}", flush=True)
+    print(f"Saved/reloaded ETA pipeline; test RMSE={reloaded_test_rmse:.8f} (FINAL difference={reload_rmse_difference:.3g}); bytes={artifact_size} sha256={artifact_hash}; five predictions={five_predictions.round(3).tolist()}", flush=True)
 
     rank_text = f"{design_rank} = {expected_rank}"
     coefficient_table = pd.DataFrame(coefficient_rows)
@@ -604,9 +637,13 @@ The two distance cut points are training-set non-missing tertiles: {distance_q1:
     [(str(row.segment), float(row.rmse_min)) for row in distance_errors.itertuples()], key=lambda pair: pair[1]
 )[0]}**. ETA presentation should communicate the measured minute-scale uncertainty and give wider ranges to the least reliable segment rather than promise minute-level precision.
 
+### Validation-based prediction interval
+
+The nominal 90% interval uses the empirical quantile of absolute residuals from five-fold out-of-fold predictions on `train.csv`; each fold recomputes its restaurant-frequency map from that fold's training rows. The half-width is {eta_calibration['interval_half_width_minutes']:.4f} minutes, with {eta_calibration['observed_oof_coverage']:.4%} observed coverage on the same out-of-fold rows ({eta_calibration['calibration_rows']:,} rows). This cross-validation estimate is not a formal split-conformal guarantee and the held-out test set is not used to fit it.
+
 ### Saved artifact and reproducibility
 
-Saved and reloaded `models/eta_pipeline.joblib` ({artifact_size:,} bytes, {artifact_size/1024/1024:.3f} MiB; SHA-256 `{artifact_hash}`). The reloaded pipeline successfully predicted five rows of `data/test.csv`: `{five_predictions.round(3).tolist()}`. The artifact is below 25 MB. **Never load a model file from an untrusted source.**
+Saved and reloaded `models/eta_pipeline.joblib` ({artifact_size:,} bytes, {artifact_size/1024/1024:.3f} MiB; SHA-256 `{artifact_hash}`). Its full-test RMSE is {reloaded_test_rmse:.8f}, within {reload_rmse_difference:.3g} of the FINAL row. It also predicted five rows of `data/test.csv`: `{five_predictions.round(3).tolist()}`. The artifact is below 25 MB. **Never load a model file from an untrusted source.**
 
 Run from the repository root with `PYTHONPATH=.` and `python scripts/partB_eta.py` after installing the pinned `requirements.txt` packages.
 """

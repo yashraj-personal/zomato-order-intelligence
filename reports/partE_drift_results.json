@@ -25,6 +25,7 @@
     {
       "feature": "items",
       "feature_role": "model feature",
+      "psi_method": "reference quantile bins",
       "reference_n": 9568,
       "comparison_n": 2392,
       "bins": 6,
@@ -36,17 +37,19 @@
     {
       "feature": "order_value_inr",
       "feature_role": "model feature",
+      "psi_method": "reference quantile bins",
       "reference_n": 9568,
       "comparison_n": 2392,
       "bins": 10,
-      "ks_statistic": 0.01337792642140468,
-      "ks_p_value": 0.8804546316686559,
-      "psi": 0.002264590299934001,
+      "ks_statistic": 0.013586956521739128,
+      "ks_p_value": 0.8687628304142344,
+      "psi": 0.002208067118285024,
       "interpretation": "No drift"
     },
     {
       "feature": "distance_km",
       "feature_role": "model feature",
+      "psi_method": "reference quantile bins",
       "reference_n": 9185,
       "comparison_n": 2296,
       "bins": 10,
@@ -58,6 +61,7 @@
     {
       "feature": "prep_time_min",
       "feature_role": "monitored input only; excluded by Part B leakage register",
+      "psi_method": "reference quantile bins",
       "reference_n": 9273,
       "comparison_n": 2327,
       "bins": 10,
@@ -69,6 +73,7 @@
     {
       "feature": "rider_load",
       "feature_role": "monitored input only; excluded by Part B leakage register",
+      "psi_method": "reference quantile bins",
       "reference_n": 9290,
       "comparison_n": 2311,
       "bins": 5,
@@ -80,17 +85,19 @@
     {
       "feature": "promo_used",
       "feature_role": "model feature",
+      "psi_method": "two-category binary PSI",
       "reference_n": 9568,
       "comparison_n": 2392,
-      "bins": 1,
+      "bins": 2,
       "ks_statistic": 0.0017767558528427596,
       "ks_p_value": 1.0,
-      "psi": 0.0,
+      "psi": 1.5053421551688464e-05,
       "interpretation": "No drift"
     },
     {
       "feature": "weather",
       "feature_role": "model feature",
+      "psi_method": "four-category PSI, including missing",
       "reference_n": 9568,
       "comparison_n": 2392,
       "bins": 4,
@@ -104,6 +111,7 @@
     {
       "feature": "items",
       "feature_role": "model feature",
+      "psi_method": "reference quantile bins",
       "reference_n": 9568,
       "comparison_n": 2392,
       "bins": 6,
@@ -115,17 +123,19 @@
     {
       "feature": "order_value_inr",
       "feature_role": "model feature",
+      "psi_method": "reference quantile bins",
       "reference_n": 9568,
       "comparison_n": 2392,
       "bins": 10,
-      "ks_statistic": 0.01337792642140468,
-      "ks_p_value": 0.8804546316686559,
-      "psi": 0.002264590299934001,
+      "ks_statistic": 0.013586956521739128,
+      "ks_p_value": 0.8687628304142344,
+      "psi": 0.002208067118285024,
       "interpretation": "No drift"
     },
     {
       "feature": "distance_km",
       "feature_role": "model feature",
+      "psi_method": "reference quantile bins",
       "reference_n": 9185,
       "comparison_n": 2296,
       "bins": 10,
@@ -137,6 +147,7 @@
     {
       "feature": "prep_time_min",
       "feature_role": "monitored input only; excluded by Part B leakage register",
+      "psi_method": "reference quantile bins",
       "reference_n": 9273,
       "comparison_n": 2327,
       "bins": 10,
@@ -148,6 +159,7 @@
     {
       "feature": "rider_load",
       "feature_role": "monitored input only; excluded by Part B leakage register",
+      "psi_method": "reference quantile bins",
       "reference_n": 9290,
       "comparison_n": 2311,
       "bins": 5,
@@ -159,17 +171,19 @@
     {
       "feature": "promo_used",
       "feature_role": "model feature",
+      "psi_method": "two-category binary PSI",
       "reference_n": 9568,
       "comparison_n": 2392,
-      "bins": 1,
+      "bins": 2,
       "ks_statistic": 0.0017767558528427596,
       "ks_p_value": 1.0,
-      "psi": 0.0,
+      "psi": 1.5053421551688464e-05,
       "interpretation": "No drift"
     },
     {
       "feature": "weather",
       "feature_role": "model feature",
+      "psi_method": "four-category PSI, including missing",
       "reference_n": 9568,
       "comparison_n": 2392,
       "bins": 4,

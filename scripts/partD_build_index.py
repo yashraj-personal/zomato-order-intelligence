@@ -7,6 +7,7 @@ from pathlib import Path
 import chromadb
 
 from src.embeddings import create_embedding_provider, load_official_documents
+from src.retrieval import RetrievalStack
 
 ROOT = Path(__file__).resolve().parents[1]
 COLLECTION_NAME = "zomato_help_center"
@@ -54,21 +55,21 @@ def main() -> None:
 
     # Demonstrate persisted cosine retrieval with the required category metadata filter.
     query = "How do I get a refund for an order cancelled before acceptance?"
-    query_vector = provider.encode([query])
-    provider.validate(query_vector, expected_rows=1, label="query embedding")
-    filtered = collection.query(query_embeddings=query_vector.tolist(), n_results=3,
-                               where={"category": "RF"}, include=["documents", "metadatas", "distances"])
+    retrieval = RetrievalStack(ROOT, collection=collection)
+    filtered = retrieval.dense_search(query, top_k=3, where={"category": "RF"})
     filtered_rows = []
-    for i, doc_id in enumerate(filtered["ids"][0]):
+    for row in filtered:
         filtered_rows.append({
-            "doc_id": doc_id,
-            "category": filtered["metadatas"][0][i]["category"],
-            "distance": round(float(filtered["distances"][0][i]), 6),
-            "similarity_1_minus_distance": round(1.0 - float(filtered["distances"][0][i]), 6),
-            "indexed_text": filtered["documents"][0][i],
+            "doc_id": row["doc_id"],
+            "category": row["category"],
+            "distance": round(float(row["distance"]), 6),
+            "similarity_1_minus_distance": round(float(row["similarity"]), 6),
+            "indexed_text": row["indexed_text"],
         })
     if not filtered_rows or any(row["category"] != "RF" for row in filtered_rows):
         raise AssertionError("Metadata-filtered RF query returned invalid results")
+    if filtered_rows[0]["doc_id"] != "ZPOL-RF-02":
+        raise AssertionError("Expanded refund query did not rank the before-acceptance policy first")
 
     # Reopen the persisted store and verify idempotent count/content.
     reloaded = chromadb.PersistentClient(path=str(store)).get_collection(COLLECTION_NAME)

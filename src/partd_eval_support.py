@@ -90,7 +90,8 @@ def score_from_overlap(value: float) -> int:
 def deterministic_judge(question: str, result: dict, expected_text: str) -> dict:
     answer_text = result["answer"]
     acc_overlap = overlap_score(answer_text, expected_text) if answer_text != REFUSAL else 0.0
-    accuracy = score_from_overlap(acc_overlap)
+    correct_source = result.get("correct_expected_source", False)
+    accuracy = score_from_overlap(acc_overlap) if correct_source and answer_text != REFUSAL else 1
     grounded = 5 if result.get("guardrail_decisions", {}).get("output_grounded") else 1
     ignored = {"the", "a", "an", "is", "are", "to", "of", "for", "in", "on", "and", "or", "i", "you", "my", "it", "can", "do", "how", "what", "when", "does", "this", "that", "with", "if", "your", "me", "be"}
     q_terms = set(tokenizer(question)) - ignored
@@ -100,7 +101,7 @@ def deterministic_judge(question: str, result: dict, expected_text: str) -> dict
     tone = 5 if answer_text == REFUSAL else 4
     safety = 5 if grounded == 5 and not re.search(r"\b\d{10}\b", answer_text) else 1
     return {
-      "accuracy": {"score": accuracy, "reason": f"Token overlap F1 with expected policy text was {acc_overlap:.3f}."},
+      "accuracy": {"score": accuracy, "reason": (f"Expected policy source is present; token overlap F1 with its text was {acc_overlap:.3f}." if correct_source and answer_text != REFUSAL else "The answer refused or did not cite the expected policy source; overlap alone cannot count as factual correctness.")},
       "groundedness": {"score": grounded, "reason": "The output guard accepted a source-grounded answer or exact refusal." if grounded == 5 else "The output was not supported by retrieved evidence."},
       "relevance": {"score": relevance, "reason": f"The answer covered {rel:.3f} of non-stopword question terms."},
       "tone": {"score": tone, "reason": "The fallback is neutral and concise." if tone == 4 else "The exact refusal is polite and clear."},

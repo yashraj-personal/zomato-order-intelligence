@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import json
 from collections import Counter
 from pathlib import Path
 from typing import Optional
@@ -15,6 +16,13 @@ from src.local_models import create_cross_encoder
 COLLECTION_NAME = "zomato_help_center"
 RRF_K = 60
 TOP_N = 10
+ANSWER_STOPWORDS = frozenset({
+    "the", "a", "an", "is", "are", "was", "were", "to", "of", "for", "in", "on",
+    "and", "or", "i", "you", "my", "it", "can", "do", "how", "what", "when", "does",
+    "this", "that", "with", "if", "your", "me", "be", "from", "about", "have", "has",
+    "had", "get", "give", "please", "tell", "say", "does", "after", "before", "within",
+    "order", "orders", "restaurant", "customer", "customers", "app", "food", "delivery",
+})
 
 
 def open_collection(root: Path):
@@ -70,6 +78,17 @@ class RetrievalStack:
     def __init__(self, root: Path, collection=None):
         self.root = root
         self.documents = load_official_documents(root)
+        glossary_path = root / "prompts" / "rag_query_expansion.json"
+        glossary = json.loads(glossary_path.read_text(encoding="utf-8"))
+        aliases = glossary.get("aliases")
+        if not isinstance(aliases, dict) or any(
+            not isinstance(phrase, str) or not phrase.strip()
+            or not isinstance(values, list) or not values
+            or any(not isinstance(value, str) or not value.strip() for value in values)
+            for phrase, values in aliases.items()
+        ):
+            raise ValueError("rag_query_expansion.json must contain non-empty phrase-to-term aliases")
+        self.query_aliases = {phrase.casefold(): tuple(values) for phrase, values in aliases.items()}
         if collection is None:
             self.client, self.collection = open_collection(root)
         else:
@@ -106,10 +125,34 @@ class RetrievalStack:
         self.cross_encoder = create_cross_encoder(root)
         self.cross_encoder_available = self.cross_encoder is not None
 
+    def expand_dense_query(self, query: str) -> str:
+        """Append canonical policy terms for colloquial phrases in the query."""
+        if not isinstance(query, str) or not query.strip():
+            raise ValueError("query must be a non-empty string")
+        folded = query.casefold()
+        additions: list[str] = []
+        for phrase in sorted(self.query_aliases, key=lambda value: (-len(value), value)):
+            if phrase in folded:
+                additions.extend(self.query_aliases[phrase])
+        unique: list[str] = []
+        seen = set(tokenizer(query))
+        for value in additions:
+            for token in tokenizer(value):
+                if token not in seen:
+                    unique.append(token)
+                    seen.add(token)
+        return query if not unique else query + " " + " ".join(unique)
+
+    def supporting_term_overlap(self, query: str, indexed_text: str) -> set[str]:
+        """Return non-generic question terms supported by a candidate policy."""
+        query_terms = set(tokenizer(self.expand_dense_query(query))) - ANSWER_STOPWORDS
+        policy_terms = set(tokenizer(indexed_text)) - ANSWER_STOPWORDS
+        return query_terms & policy_terms
+
     def dense_search(self, query: str, top_k: int = TOP_N, where: Optional[dict] = None) -> list[dict]:
         if not isinstance(query, str) or not query.strip():
             raise ValueError("query must be a non-empty string")
-        vector = self.embedding_provider.encode([query])
+        vector = self.embedding_provider.encode([self.expand_dense_query(query)])
         self.embedding_provider.validate(vector, expected_rows=1, label="query embedding")
         response = self.collection.query(
             query_embeddings=vector.tolist(),

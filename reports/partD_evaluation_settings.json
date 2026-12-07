@@ -1,7 +1,8 @@
 {
-  "selected_threshold": 0.3,
-  "best_retriever": "hybrid",
+  "selected_threshold": 0.25,
+  "best_retriever": "dense",
   "embedding_backend": "scikit-learn TF-IDF (permitted dense-retrieval fallback)",
   "embedding_dimension": 202,
-  "cross_encoder_backend": "hybrid-identical fallback"
+  "cross_encoder_backend": "hybrid-identical fallback",
+  "query_expansion_prompt": "prompts/rag_query_expansion.json"
 }

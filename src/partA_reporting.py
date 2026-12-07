@@ -163,6 +163,7 @@ def build_report(
     numpy_difference: float, numpy_city: pd.DataFrame, numpy_weather: np.ndarray,
     imputation_values: dict[str, Any], outlier_fences: dict[str, float],
     tests: dict[str, Any], quality_rows: list[list[str]], split_rows: list[list[Any]],
+    generator_reconciliation: dict[str, Any] | None = None,
 ) -> str:
     """Render a results-backed Part A Markdown report."""
     clean_count = len(cleaned)
@@ -171,7 +172,7 @@ def build_report(
     text: list[str] = [
         "# Part A — Data foundation and statistical audit", "",
         "## Dataset overview", "",
-        f"The official generator was run with seed 2026 from the repository root. Dimensions and observed columns/keys are calculated from all eight outputs below. This run reports a cancellation rate of {float(raw.drop_duplicates(keep='first')['cancelled'].mean()):.4f} across the 12,000 unique generated orders. The attached brief gives 0.0653 as its reference figure; the generator was preserved unchanged, and the executed result is reported rather than adjusted.", "",
+        f"The official generator was run with seed 2026 from the repository root. Dimensions and observed columns/keys are calculated from all eight outputs below. This run reports a cancellation rate of {float(raw.drop_duplicates(keep='first')['cancelled'].mean()):.4f} across the {raw.drop_duplicates(keep='first').shape[0]:,} unique generated orders. The attached brief gives 0.0653 as its reference figure; the generator semantics and observed labels are retained rather than adjusted to force agreement.", "",
         md_table(["Generated file", "Observed dimensions", "Observed columns or keys"], dataset_rows), "",
         "Other generated files: `restaurants.csv` holds restaurant features; `customers.csv` holds customer profiles and behavioral columns; `anomaly_truth.csv` identifies injected abnormal baskets for Part C scoring; `interactions.csv` is a separate user/restaurant ratings panel; `tickets.csv` contains synthetic support tickets; `help_center.json` contains policy documents; `golden_set.json` contains retrieval questions and expected document IDs.", "",
         "## Orders data dictionary", "",
@@ -259,6 +260,8 @@ def build_report(
         "Interpretation: over repeated samples constructed this way, 95% of such intervals would contain the population mean; it is not a 95% probability statement about a fixed mean.", "",
         "For Test 1, a Type I error is declaring a clear-versus-rain difference when none exists; a Type II error is failing to detect a real difference.", "",
         "## Reproduction and scope", "",
-        "Run from the repository root in PowerShell: `$env:PYTHONPATH=\".\"; .\\.venv\\Scripts\\python.exe scripts\\partA_clean_and_audit.py`. Every reported number is calculated by the executable pipeline. This report covers Part A only; Parts B–E have not been started.", "",
+        (f"The seeded generator output was compared with repository baseline `{generator_reconciliation['baseline_revision']}`: {generator_reconciliation['changed_cell_count']} cells differ across {len(generator_reconciliation['changed_columns'])} column(s); changed columns: {', '.join(generator_reconciliation['changed_columns']) or 'none'}. The full order-ID/value reconciliation is in `reports/partA_generator_reconciliation.md`." if generator_reconciliation else "A Git baseline was unavailable for the committed-data comparison; the generated-data manifest still verifies the current outputs."), "",
+        f"Source data hashes are recorded in `reports/partA_generator_reconciliation.json`; a two-directory test confirms deterministic regeneration. The attached brief lists 193 missing training weather rows, 46 missing test weather rows, and 184 heavy-rain test rows; this run observed {int(train.weather.isna().sum())}, {int(test.weather.isna().sum())}, and {int(test.weather.eq('heavy_rain').sum())}, respectively. Statistical test statistics, p-values, confidence limits, and summary tables above are recalculated from this run's data. Worked-example discrepancies remain visible rather than being overwritten.", "",
+        "Run from the repository root in PowerShell: `$env:PYTHONPATH=\".\"; python scripts\\partA_clean_and_audit.py`. After intentionally regenerating data, rerun Parts A–E and their verification steps. Every reported numerical result is calculated by the executable pipeline.", "",
     ])
     return "\n".join(text)

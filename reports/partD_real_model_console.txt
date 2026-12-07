@@ -1,0 +1,1 @@
+Part D fallback run: triage zero-shot=0.8800; few-shot=0.8800; threshold=0.25; TF-IDF answered at 0.30=16/16; report=reports/partD_support_assistant_real_models.md

@@ -1,1 +1,1 @@
-docker --version: Docker CLI is not installed or available on PATH.
+Docker CLI unavailable; container image build and run were not executed. Loopback Uvicorn smoke check passed.

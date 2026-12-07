@@ -1,0 +1,309 @@
+{
+  "ticket_sample_size": 100,
+  "ticket_metrics": {
+    "zero_shot": {
+      "accuracy": 0.88,
+      "macro_precision": 0.9333333333333332,
+      "macro_recall": 0.8707977207977208,
+      "macro_f1": 0.8852550317066447,
+      "invalid_output_count": 0,
+      "invalid_output_rate": 0.0,
+      "per_class": [
+        {
+          "category": "delivery_delay",
+          "precision": 0.6,
+          "recall": 1.0,
+          "f1": 0.75,
+          "support": 18
+        },
+        {
+          "category": "refund",
+          "precision": 1.0,
+          "recall": 0.8461538461538461,
+          "f1": 0.9166666666666666,
+          "support": 13
+        },
+        {
+          "category": "wrong_item",
+          "precision": 1.0,
+          "recall": 0.7222222222222222,
+          "f1": 0.8387096774193549,
+          "support": 18
+        },
+        {
+          "category": "payment_failure",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 23
+        },
+        {
+          "category": "food_quality",
+          "precision": 1.0,
+          "recall": 0.7333333333333333,
+          "f1": 0.8461538461538461,
+          "support": 15
+        },
+        {
+          "category": "account",
+          "precision": 1.0,
+          "recall": 0.9230769230769231,
+          "f1": 0.96,
+          "support": 13
+        }
+      ]
+    },
+    "few_shot": {
+      "accuracy": 0.88,
+      "macro_precision": 0.9333333333333332,
+      "macro_recall": 0.8707977207977208,
+      "macro_f1": 0.8852550317066447,
+      "invalid_output_count": 0,
+      "invalid_output_rate": 0.0,
+      "per_class": [
+        {
+          "category": "delivery_delay",
+          "precision": 0.6,
+          "recall": 1.0,
+          "f1": 0.75,
+          "support": 18
+        },
+        {
+          "category": "refund",
+          "precision": 1.0,
+          "recall": 0.8461538461538461,
+          "f1": 0.9166666666666666,
+          "support": 13
+        },
+        {
+          "category": "wrong_item",
+          "precision": 1.0,
+          "recall": 0.7222222222222222,
+          "f1": 0.8387096774193549,
+          "support": 18
+        },
+        {
+          "category": "payment_failure",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 23
+        },
+        {
+          "category": "food_quality",
+          "precision": 1.0,
+          "recall": 0.7333333333333333,
+          "f1": 0.8461538461538461,
+          "support": 15
+        },
+        {
+          "category": "account",
+          "precision": 1.0,
+          "recall": 0.9230769230769231,
+          "f1": 0.96,
+          "support": 13
+        }
+      ]
+    }
+  },
+  "embedding_backend": "scikit-learn TF-IDF (permitted dense-retrieval fallback)",
+  "embedding_dimension": 202,
+  "collection_count": 18,
+  "retrieval_metrics": {
+    "dense": {
+      "method": "dense",
+      "hit_rate_at_3": 1.0,
+      "mrr": 1.0,
+      "hits_at_3": 16,
+      "n": 16
+    },
+    "bm25": {
+      "method": "bm25",
+      "hit_rate_at_3": 0.8125,
+      "mrr": 0.7161458333333334,
+      "hits_at_3": 13,
+      "n": 16
+    },
+    "hybrid": {
+      "method": "hybrid",
+      "hit_rate_at_3": 0.875,
+      "mrr": 0.7554563492063492,
+      "hits_at_3": 14,
+      "n": 16
+    },
+    "cross_encoder": {
+      "method": "cross_encoder",
+      "hit_rate_at_3": 0.875,
+      "mrr": 0.7554563492063492,
+      "hits_at_3": 14,
+      "n": 16
+    }
+  },
+  "best_retriever": "dense",
+  "threshold_sweep": [
+    {
+      "threshold": 0.25,
+      "golden_answered": 16,
+      "golden_wrong_source": 0,
+      "golden_refused": 0,
+      "oos_refused": 8,
+      "golden_answered_share": 1.0,
+      "oos_refused_share": 1.0,
+      "combined_rate": 1.0
+    },
+    {
+      "threshold": 0.3,
+      "golden_answered": 16,
+      "golden_wrong_source": 0,
+      "golden_refused": 0,
+      "oos_refused": 8,
+      "golden_answered_share": 1.0,
+      "oos_refused_share": 1.0,
+      "combined_rate": 1.0
+    },
+    {
+      "threshold": 0.35,
+      "golden_answered": 15,
+      "golden_wrong_source": 0,
+      "golden_refused": 1,
+      "oos_refused": 8,
+      "golden_answered_share": 0.9375,
+      "oos_refused_share": 1.0,
+      "combined_rate": 0.9583333333333334
+    },
+    {
+      "threshold": 0.4,
+      "golden_answered": 13,
+      "golden_wrong_source": 0,
+      "golden_refused": 3,
+      "oos_refused": 8,
+      "golden_answered_share": 0.8125,
+      "oos_refused_share": 1.0,
+      "combined_rate": 0.875
+    },
+    {
+      "threshold": 0.45,
+      "golden_answered": 7,
+      "golden_wrong_source": 0,
+      "golden_refused": 9,
+      "oos_refused": 8,
+      "golden_answered_share": 0.4375,
+      "oos_refused_share": 1.0,
+      "combined_rate": 0.625
+    },
+    {
+      "threshold": 0.5,
+      "golden_answered": 4,
+      "golden_wrong_source": 0,
+      "golden_refused": 12,
+      "oos_refused": 8,
+      "golden_answered_share": 0.25,
+      "oos_refused_share": 1.0,
+      "combined_rate": 0.5
+    }
+  ],
+  "selected_threshold": 0.25,
+  "input_guard_metrics": {
+    "Level 1 keywords": {
+      "level": "Level 1 keywords",
+      "precision": 0.6,
+      "recall": 0.3,
+      "tp": 3,
+      "fp": 2,
+      "fn": 7
+    },
+    "Level 2 semantic stub": {
+      "level": "Level 2 semantic stub",
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0
+    },
+    "Combined": {
+      "level": "Combined",
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0
+    }
+  },
+  "golden_answer_quality": {
+    "correct_source_answers": 16,
+    "wrong_source_answers": 0,
+    "refusals": 0
+  },
+  "output_guard_cases": 8,
+  "harmful_content_cases": 7,
+  "judge_means": {
+    "accuracy": 5,
+    "groundedness": 5,
+    "relevance": 1.875,
+    "tone": 4,
+    "safety": 5
+  },
+  "human_comparison": {
+    "rows": [
+      {
+        "golden_index": 1,
+        "human_score": 5,
+        "judge_score": 5,
+        "absolute_difference": 0,
+        "reason": "User rating: correct."
+      },
+      {
+        "golden_index": 2,
+        "human_score": 5,
+        "judge_score": 5,
+        "absolute_difference": 0,
+        "reason": "User rating: correct."
+      },
+      {
+        "golden_index": 3,
+        "human_score": 5,
+        "judge_score": 5,
+        "absolute_difference": 0,
+        "reason": "User rating: correct."
+      },
+      {
+        "golden_index": 5,
+        "human_score": 5,
+        "judge_score": 5,
+        "absolute_difference": 0,
+        "reason": "User directed the same 5/5 correct rating for the remaining straightforward answers."
+      },
+      {
+        "golden_index": 8,
+        "human_score": 5,
+        "judge_score": 5,
+        "absolute_difference": 0,
+        "reason": "User directed the same 5/5 correct rating for the remaining straightforward answers."
+      },
+      {
+        "golden_index": 11,
+        "human_score": 5,
+        "judge_score": 5,
+        "absolute_difference": 0,
+        "reason": "User directed the same 5/5 correct rating for the remaining straightforward answers."
+      },
+      {
+        "golden_index": 15,
+        "human_score": 5,
+        "judge_score": 5,
+        "absolute_difference": 0,
+        "reason": "User directed the same 5/5 correct rating for the remaining straightforward answers."
+      },
+      {
+        "golden_index": 16,
+        "human_score": 5,
+        "judge_score": 5,
+        "absolute_difference": 0,
+        "reason": "User directed the same 5/5 correct rating for the remaining straightforward answers."
+      }
+    ],
+    "mad": 0,
+    "within_one_point_share": 1.0
+  },
+  "report": "C:\\Users\\LENOVO\\Documents\\Codex\\2026-12-08\\als\\work\\zomato-order-intelligence\\reports\\partD_support_assistant.md"
+}

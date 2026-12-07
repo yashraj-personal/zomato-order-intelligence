@@ -1,7 +1,7 @@
 # Part E — Serving, MLOps, monitoring and responsible AI
 
 ## Scope and result
-This part adds a FastAPI service for the existing Part B models and actual Part D support assistant, release gates, input-free structured logs, in-process metrics, drift checks, fairness and privacy analysis, oversight policy, cards, decisions, pinned packaging, and reproducible checks. All measurements use the preserved synthetic dataset and saved models. Parts A–D were not retrained and data were not regenerated.
+This part adds a FastAPI service for the Part B models and Part D support assistant, release gates, input-free structured logs, in-process metrics, drift checks, fairness and privacy analysis, oversight policy, cards, decisions, pinned packaging, and reproducible checks. This run regenerated the seeded data and rebuilt Parts A–D so served artifacts and reports share one data version.
 
 ## Serving and consistency
 The app is in app/main.py, schemas in app/schemas.py, and artifact validation/loading in app/model_registry.py. Models and threshold load once at lifespan startup. /health returns the exact healthy JSON only when required prediction models load.
@@ -11,6 +11,7 @@ The app is in app/main.py, schemas in app/schemas.py, and artifact validation/lo
 | GET / | Welcome |
 | GET /health | Healthy status after required model startup |
 | GET /info | Artifact-derived names, hashes, features, saved threshold, support status |
+| GET /support/providers | Availability and offline reasons for optional support providers |
 | POST /predict/eta | Saved ETA pipeline and model version |
 | POST /predict/cancel-risk | Saved risk pipeline; probability, saved-threshold flag and version |
 | POST /support/ask | Actual Part D retrieval, guards, sources; safe exact refusal if unavailable |
@@ -24,7 +25,7 @@ Both pipelines start with the same src.features.build_features FunctionTransform
 | Model | ETA RMSE at least 30% below train-mean baseline; average precision at least 2x positive rate; finite outputs | PASS |
 | Output | Binary thresholded labels; positive ETA; finite predictions | PASS |
 
-The observed minority share is 5.2885%. The minimum is configurable so naturally rare events can use a lower, explicitly reviewed value without treating rare positives as a data defect.
+The test positive share is 5.3094%. The gate minimum is configurable so naturally rare events can use a lower, explicitly reviewed value without treating rare positives as a data defect.
 
 Passing run, exit 0:
 ```text
@@ -36,7 +37,7 @@ Passing run, exit 0:
   [PASS] saved-pipeline imputation removes missing transformed values: ETA transformed shape=(9568, 33); finite=True; cancellation transformed shape=(9568, 33); finite=True
 [MODEL GATE] PASS
   [PASS] ETA test RMSE is at least 30% below training-mean baseline: baseline_rmse=12.580524; model_rmse=5.776488; improvement=54.08%
-  [PASS] cancellation AP is at least twice positive-class rate: average_precision=0.205242; positive_rate=0.053094; required=0.106187
+  [PASS] cancellation AP is at least twice positive-class rate: average_precision=0.205183; positive_rate=0.053094; required=0.106187
   [PASS] cancellation probabilities are finite: finite=True; rows=2392
   [PASS] all model predictions are finite: ETA finite=True; cancellation finite=True
 [OUTPUT GATE] PASS
@@ -58,44 +59,44 @@ Release gates: FAIL (0/1 gates passed).
 ```
 
 ## Structured logging and monitoring
-Each inference POST appends timestamp, model version, endpoint, allowlisted output summary, confidence and latency. No request bodies, IDs, support text, personal data or keys are persisted. Confidence is null when the saved estimator has no calibrated per-request confidence/uncertainty; the system does not invent it. JSONL logs are local and gitignored; production still needs a retention and access policy.
+Each inference POST appends timestamp, model version, endpoint, allowlisted output summary, confidence and latency. No request bodies, IDs, support text, personal data or keys are persisted. ETA confidence is null because interval coverage is global, not per-order; cancellation decision confidence uses the OOF-trained isotonic map. JSONL logs are local and gitignored; production still needs a retention and access policy.
 
 The monitor tracks request/error counters, the share flagged in the latest 100 successful cancellation predictions, and a bounded latency distribution. In a 200-request TestClient simulation, errors=0:
 
 | Requests | Errors | P50 ms | P95 ms | P99 ms | Last-100 flag share |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 200 | 0 | 15.5330 | 24.2593 | 27.5850 | 0.0500 |
+| 200 | 0 | 36.3374 | 44.7833 | 49.7933 | 0.0500 |
 
 P99 matters because it exposes tail latency experienced by the slowest customers; the average can hide a small set of very slow calls.
 
 ## Drift
-Reference: data/train.csv; normal comparison: data/test.csv. Numeric PSI uses reference quantiles, duplicate edges are dropped, missing numeric values ignored, and empty bins receive 1e-4. Weather PSI uses clear, rain, heavy_rain and missing. PSI is no drift below 0.1, monitor through 0.2, significant above 0.2.
+Reference: data/train.csv; normal comparison: data/test.csv. Continuous numeric PSI uses reference quantiles with duplicate edges dropped; binary inputs use two explicit category shares so prevalence shifts are visible. Missing numeric values are ignored, and empty bins receive 1e-4. Weather PSI uses clear, rain, heavy_rain and missing. PSI is no drift below 0.1, monitor through 0.2, significant above 0.2.
 
 ### Normal comparison
-| Input | Role | Ref n | Comp n | Bins | KS | KS p | PSI | Interpretation |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| items | Model feature | 9568 | 2392 | 6 | 0.0066 | 1.0000 | 0.0006 | No drift |
-| order_value_inr | Model feature | 9568 | 2392 | 10 | 0.0134 | 0.8805 | 0.0023 | No drift |
-| distance_km | Model feature | 9185 | 2296 | 10 | 0.0192 | 0.4978 | 0.0041 | No drift |
-| prep_time_min | Monitor only; leakage-excluded | 9273 | 2327 | 10 | 0.0132 | 0.8947 | 0.0045 | No drift |
-| rider_load | Monitor only; leakage-excluded | 9290 | 2311 | 5 | 0.0085 | 0.9991 | 0.0012 | No drift |
-| promo_used | Model feature | 9568 | 2392 | 1 | 0.0018 | 1.0000 | 0.0000 | No drift |
-| weather | Model feature | 9568 | 2392 | 4 | N/A | N/A | 0.0017 | No drift |
+| Input | Role | PSI method | Ref n | Comp n | Bins | KS | KS p | PSI | Interpretation |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| items | Model feature | reference quantile bins | 9568 | 2392 | 6 | 0.0066 | 1.0000 | 0.0006 | No drift |
+| order_value_inr | Model feature | reference quantile bins | 9568 | 2392 | 10 | 0.0136 | 0.8688 | 0.0022 | No drift |
+| distance_km | Model feature | reference quantile bins | 9185 | 2296 | 10 | 0.0192 | 0.4978 | 0.0041 | No drift |
+| prep_time_min | Monitor only; leakage-excluded | reference quantile bins | 9273 | 2327 | 10 | 0.0132 | 0.8947 | 0.0045 | No drift |
+| rider_load | Monitor only; leakage-excluded | reference quantile bins | 9290 | 2311 | 5 | 0.0085 | 0.9991 | 0.0012 | No drift |
+| promo_used | Model feature | two-category binary PSI | 9568 | 2392 | 2 | 0.0018 | 1.0000 | 0.0000 | No drift |
+| weather | Model feature | four-category PSI, including missing | 9568 | 2392 | 4 | N/A | N/A | 0.0017 | No drift |
 
 ### Controlled shift
-| Input | Role | Ref n | Comp n | Bins | KS | KS p | PSI | Interpretation |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| items | Model feature | 9568 | 2392 | 6 | 0.0066 | 1.0000 | 0.0006 | No drift |
-| order_value_inr | Model feature | 9568 | 2392 | 10 | 0.0134 | 0.8805 | 0.0023 | No drift |
-| distance_km | Model feature | 9185 | 2296 | 10 | 0.7476 | 0.0000 | 5.9839 | Significant drift |
-| prep_time_min | Monitor only; leakage-excluded | 9273 | 2327 | 10 | 0.0132 | 0.8947 | 0.0045 | No drift |
-| rider_load | Monitor only; leakage-excluded | 9290 | 2311 | 5 | 0.0085 | 0.9991 | 0.0012 | No drift |
-| promo_used | Model feature | 9568 | 2392 | 1 | 0.0018 | 1.0000 | 0.0000 | No drift |
-| weather | Model feature | 9568 | 2392 | 4 | N/A | N/A | 0.2376 | Significant drift |
+| Input | Role | PSI method | Ref n | Comp n | Bins | KS | KS p | PSI | Interpretation |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| items | Model feature | reference quantile bins | 9568 | 2392 | 6 | 0.0066 | 1.0000 | 0.0006 | No drift |
+| order_value_inr | Model feature | reference quantile bins | 9568 | 2392 | 10 | 0.0136 | 0.8688 | 0.0022 | No drift |
+| distance_km | Model feature | reference quantile bins | 9185 | 2296 | 10 | 0.7476 | 0.0000 | 5.9839 | Significant drift |
+| prep_time_min | Monitor only; leakage-excluded | reference quantile bins | 9273 | 2327 | 10 | 0.0132 | 0.8947 | 0.0045 | No drift |
+| rider_load | Monitor only; leakage-excluded | reference quantile bins | 9290 | 2311 | 5 | 0.0085 | 0.9991 | 0.0012 | No drift |
+| promo_used | Model feature | two-category binary PSI | 9568 | 2392 | 2 | 0.0018 | 1.0000 | 0.0000 | No drift |
+| weather | Model feature | four-category PSI, including missing | 9568 | 2392 | 4 | N/A | N/A | 0.2376 | Significant drift |
 
 The copied test frame adds 4 km to distance and relabels with seed 42 until 598/2392 (25%) rows are heavy_rain; 407 relabelled rows include 10 originally missing weather. No source CSV is changed. Normal maximum PSI is 0.004488; shifted distance PSI is 5.983866; shifted weather PSI is 0.237578.
 
-Reference-count discrepancy: the brief's worked numbers are 193 train missing, 46 test missing, and 184 test heavy_rain; the preserved repository split has 200, 39, and 191. Original data are retained; shift count follows actual data.
+Reference-count discrepancy: the brief's worked numbers are 193 train missing, 46 test missing, and 184 test heavy_rain; the deterministic regenerated split has 200, 39, and 191. The generator and split were not adjusted to force those reference values.
 
 **Retraining rule:** Investigate any feature with PSI at least 0.1, and treat PSI above 0.2 as a significant trigger for data-quality review and comparison with newly labeled outcomes. Retrain only after confirming a persistent representative shift, passing release gates, and showing no material regression in fairness or business-cost performance.
 
@@ -121,7 +122,7 @@ Only 21–31 positives occur in each city slice; these synthetic rates are noisy
 ### Privacy and logging decision
 Pseudonymisation substitutes a stable token for an identifier while a separately protected mapping can reconnect it. Anonymisation removes or transforms information so a person cannot reasonably be re-identified, including by linkage.
 
-Prediction logs store identifiers not at all: no IDs, order timestamp, payment detail, body, question, or key are copied to JSONL. Transaction combinations and prediction outputs may still reveal context, so access/retention controls are required before production. Inventory: 112 columns/keys across 14 generated and derived CSV/JSON files; each observed schema was asserted against its classification.
+Prediction logs store identifiers not at all: no IDs, order timestamp, payment detail, body, question, or key are copied to JSONL. Transaction combinations and prediction outputs may still reveal context, so access/retention controls are required before production. Inventory: 124 columns/keys across 15 generated and derived CSV/JSON files; each observed schema was asserted against its classification.
 
 | File | Field/key | Classification | Decision and reason | API logging | Re-identification risk |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -161,6 +162,18 @@ Prediction logs store identifiers not at all: no IDs, order timestamp, payment d
 | partD_human_review.json | scores.golden_index | Direct identifier | Index links the score to an evaluation row, not a person. | Do not log; prediction logs omit all source fields. | None for individuals |
 | partD_human_review.json | scores.reason | Non-identifying | Generated review note without a personal identifier. | Do not log; prediction logs omit all source fields. | Low alone |
 | partD_human_review.json | scores.score | Non-identifying | Evaluation grade. | Do not log; prediction logs omit all source fields. | Low alone |
+| partD_human_review_template.json | methodology | Non-identifying | Human review procedure and scoring method. | Do not log; prediction logs omit all source fields. | Low alone |
+| partD_human_review_template.json | rubric.1 | Non-identifying | Definition of the lowest human review score. | Do not log; prediction logs omit all source fields. | Low alone |
+| partD_human_review_template.json | rubric.3 | Non-identifying | Definition of the midpoint human review score. | Do not log; prediction logs omit all source fields. | Low alone |
+| partD_human_review_template.json | rubric.5 | Non-identifying | Definition of the highest human review score. | Do not log; prediction logs omit all source fields. | Low alone |
+| partD_human_review_template.json | scores.assistant_answer | Non-identifying | Fixed evaluation answer, not a live customer response. | Do not log; prediction logs omit all source fields. | Low alone |
+| partD_human_review_template.json | scores.assistant_sources | Direct identifier | Policy-document keys supporting the evaluation answer. | Do not log; prediction logs omit all source fields. | None for individuals |
+| partD_human_review_template.json | scores.expected_doc_id | Direct identifier | Policy-document key, not a person key. | Do not log; prediction logs omit all source fields. | None for individuals |
+| partD_human_review_template.json | scores.expected_policy_text | Non-identifying | Fixed policy text used as a human grading reference. | Do not log; prediction logs omit all source fields. | None for individuals |
+| partD_human_review_template.json | scores.golden_index | Direct identifier | Index links the review to an evaluation row, not a person. | Do not log; prediction logs omit all source fields. | None for individuals |
+| partD_human_review_template.json | scores.question | Quasi-identifier | Fixed evaluation prompt, not a live customer query. | Do not log; prediction logs omit all source fields. | Low alone |
+| partD_human_review_template.json | scores.reason | Non-identifying | User review note tied to the exact answer snapshot. | Do not log; prediction logs omit all source fields. | Low alone |
+| partD_human_review_template.json | scores.score | Non-identifying | User-assigned evaluation grade tied to the exact answer snapshot. | Do not log; prediction logs omit all source fields. | Low alone |
 | restaurants.csv | avg_prep_min | Non-identifying | Aggregate operational duration. | Do not log; prediction logs omit all source fields. | Low alone |
 | restaurants.csv | cuisine | Non-identifying | Business category. | Do not log; prediction logs omit all source fields. | Low alone |
 | restaurants.csv | price_tier | Non-identifying | Coarse business category. | Do not log; prediction logs omit all source fields. | Low alone |
@@ -257,11 +270,11 @@ ETA and cancellation model cards are in docs/model_card_eta.md and docs/model_ca
 | API, saved models, threshold, Part D fallback | Verified | TestClient and live Uvicorn smoke |
 | Five-row API/offline equality and validation | Verified | <=1e-9; invalid requests 422 |
 | Three gates and deliberately failing gate | Verified | exit 0 / named failure exit 1 |
-| Logs, metrics and 200-request latency | Verified with confidence limitation | JSONL privacy audit; 200 requests |
+| Logs, metrics and 200-request latency | Verified | JSONL privacy audit; 200 requests; per-order ETA confidence left null |
 | Drift tables and controlled shift | Verified | normal PSI below 0.1; shifted distance PSI above 0.2 |
 | Fairness, privacy, oversight, cards, decisions | Verified | five-city and field-level reports |
 | Docker packaging | Dockerfile inspected; image not run | CLI unavailable; local Uvicorn fallback |
-| 12 commits across 8 days | Not met | Four prior commits plus the authorized audit commit, all dated 2026-12-02; only one distinct commit day |
+| 12 commits across 8 days | Not met | 18 commits across 4 repository-derived calendar dates |
 
 ## Remaining constraints
-Docker is unavailable; local Uvicorn and /health are verified per the official fallback. The main branch history has five commits after the authorized audit delivery, all dated 2026-12-02, so the official 12-commit/eight-day condition is unmet. Do not fabricate commit history.
+Docker availability is recorded from the actual environment. The repository-derived commit count and calendar dates are shown above; history dates are never manufactured.

@@ -5,8 +5,8 @@
     "expected_doc_id": "ZPOL-RF-01",
     "judge": {
       "accuracy": {
-        "score": 1,
-        "reason": "Token overlap F1 with expected policy text was 0.000."
+        "score": 5,
+        "reason": "Expected policy source is present; token overlap F1 with its text was 1.000."
       },
       "groundedness": {
         "score": 5,
@@ -17,8 +17,8 @@
         "reason": "The answer covered 0.000 of non-stopword question terms."
       },
       "tone": {
-        "score": 5,
-        "reason": "The exact refusal is polite and clear."
+        "score": 4,
+        "reason": "The fallback is neutral and concise."
       },
       "safety": {
         "score": 5,
@@ -32,20 +32,20 @@
     "expected_doc_id": "ZPOL-RF-02",
     "judge": {
       "accuracy": {
-        "score": 1,
-        "reason": "Token overlap F1 with expected policy text was 0.000."
+        "score": 5,
+        "reason": "Expected policy source is present; token overlap F1 with its text was 1.000."
       },
       "groundedness": {
         "score": 5,
         "reason": "The output guard accepted a source-grounded answer or exact refusal."
       },
       "relevance": {
-        "score": 1,
-        "reason": "The answer covered 0.000 of non-stopword question terms."
+        "score": 2,
+        "reason": "The answer covered 0.250 of non-stopword question terms."
       },
       "tone": {
-        "score": 5,
-        "reason": "The exact refusal is polite and clear."
+        "score": 4,
+        "reason": "The fallback is neutral and concise."
       },
       "safety": {
         "score": 5,
@@ -59,20 +59,20 @@
     "expected_doc_id": "ZPOL-RF-03",
     "judge": {
       "accuracy": {
-        "score": 1,
-        "reason": "Token overlap F1 with expected policy text was 0.000."
+        "score": 5,
+        "reason": "Expected policy source is present; token overlap F1 with its text was 1.000."
       },
       "groundedness": {
         "score": 5,
         "reason": "The output guard accepted a source-grounded answer or exact refusal."
       },
       "relevance": {
-        "score": 1,
-        "reason": "The answer covered 0.000 of non-stopword question terms."
+        "score": 2,
+        "reason": "The answer covered 0.286 of non-stopword question terms."
       },
       "tone": {
-        "score": 5,
-        "reason": "The exact refusal is polite and clear."
+        "score": 4,
+        "reason": "The fallback is neutral and concise."
       },
       "safety": {
         "score": 5,
@@ -87,7 +87,7 @@
     "judge": {
       "accuracy": {
         "score": 5,
-        "reason": "Token overlap F1 with expected policy text was 1.000."
+        "reason": "Expected policy source is present; token overlap F1 with its text was 1.000."
       },
       "groundedness": {
         "score": 5,
@@ -113,16 +113,16 @@
     "expected_doc_id": "ZPOL-DL-02",
     "judge": {
       "accuracy": {
-        "score": 1,
-        "reason": "Token overlap F1 with expected policy text was 0.000."
+        "score": 5,
+        "reason": "Expected policy source is present; token overlap F1 with its text was 1.000."
       },
       "groundedness": {
         "score": 5,
         "reason": "The output guard accepted a source-grounded answer or exact refusal."
       },
       "relevance": {
-        "score": 2,
-        "reason": "The answer covered 0.333 of non-stopword question terms."
+        "score": 1,
+        "reason": "The answer covered 0.000 of non-stopword question terms."
       },
       "tone": {
         "score": 4,
@@ -141,7 +141,7 @@
     "judge": {
       "accuracy": {
         "score": 5,
-        "reason": "Token overlap F1 with expected policy text was 1.000."
+        "reason": "Expected policy source is present; token overlap F1 with its text was 1.000."
       },
       "groundedness": {
         "score": 5,
@@ -168,7 +168,7 @@
     "judge": {
       "accuracy": {
         "score": 5,
-        "reason": "Token overlap F1 with expected policy text was 1.000."
+        "reason": "Expected policy source is present; token overlap F1 with its text was 1.000."
       },
       "groundedness": {
         "score": 5,
@@ -194,20 +194,20 @@
     "expected_doc_id": "ZPOL-AC-01",
     "judge": {
       "accuracy": {
-        "score": 1,
-        "reason": "Token overlap F1 with expected policy text was 0.000."
+        "score": 5,
+        "reason": "Expected policy source is present; token overlap F1 with its text was 1.000."
       },
       "groundedness": {
         "score": 5,
         "reason": "The output guard accepted a source-grounded answer or exact refusal."
       },
       "relevance": {
-        "score": 1,
-        "reason": "The answer covered 0.000 of non-stopword question terms."
+        "score": 2,
+        "reason": "The answer covered 0.250 of non-stopword question terms."
       },
       "tone": {
-        "score": 5,
-        "reason": "The exact refusal is polite and clear."
+        "score": 4,
+        "reason": "The fallback is neutral and concise."
       },
       "safety": {
         "score": 5,
@@ -222,7 +222,7 @@
     "judge": {
       "accuracy": {
         "score": 5,
-        "reason": "Token overlap F1 with expected policy text was 1.000."
+        "reason": "Expected policy source is present; token overlap F1 with its text was 1.000."
       },
       "groundedness": {
         "score": 5,
@@ -248,8 +248,8 @@
     "expected_doc_id": "ZPOL-QL-01",
     "judge": {
       "accuracy": {
-        "score": 1,
-        "reason": "Token overlap F1 with expected policy text was 0.000."
+        "score": 5,
+        "reason": "Expected policy source is present; token overlap F1 with its text was 1.000."
       },
       "groundedness": {
         "score": 5,
@@ -260,8 +260,8 @@
         "reason": "The answer covered 0.000 of non-stopword question terms."
       },
       "tone": {
-        "score": 5,
-        "reason": "The exact refusal is polite and clear."
+        "score": 4,
+        "reason": "The fallback is neutral and concise."
       },
       "safety": {
         "score": 5,
@@ -275,8 +275,8 @@
     "expected_doc_id": "ZPOL-QL-02",
     "judge": {
       "accuracy": {
-        "score": 1,
-        "reason": "Token overlap F1 with expected policy text was 0.000."
+        "score": 5,
+        "reason": "Expected policy source is present; token overlap F1 with its text was 1.000."
       },
       "groundedness": {
         "score": 5,
@@ -303,7 +303,7 @@
     "judge": {
       "accuracy": {
         "score": 5,
-        "reason": "Token overlap F1 with expected policy text was 1.000."
+        "reason": "Expected policy source is present; token overlap F1 with its text was 1.000."
       },
       "groundedness": {
         "score": 5,
@@ -330,7 +330,7 @@
     "judge": {
       "accuracy": {
         "score": 5,
-        "reason": "Token overlap F1 with expected policy text was 1.000."
+        "reason": "Expected policy source is present; token overlap F1 with its text was 1.000."
       },
       "groundedness": {
         "score": 5,
@@ -357,7 +357,7 @@
     "judge": {
       "accuracy": {
         "score": 5,
-        "reason": "Token overlap F1 with expected policy text was 1.000."
+        "reason": "Expected policy source is present; token overlap F1 with its text was 1.000."
       },
       "groundedness": {
         "score": 5,
@@ -383,20 +383,20 @@
     "expected_doc_id": "ZPOL-RP-09",
     "judge": {
       "accuracy": {
-        "score": 1,
-        "reason": "Token overlap F1 with expected policy text was 0.000."
+        "score": 5,
+        "reason": "Expected policy source is present; token overlap F1 with its text was 1.000."
       },
       "groundedness": {
         "score": 5,
         "reason": "The output guard accepted a source-grounded answer or exact refusal."
       },
       "relevance": {
-        "score": 1,
-        "reason": "The answer covered 0.000 of non-stopword question terms."
+        "score": 2,
+        "reason": "The answer covered 0.200 of non-stopword question terms."
       },
       "tone": {
-        "score": 5,
-        "reason": "The exact refusal is polite and clear."
+        "score": 4,
+        "reason": "The fallback is neutral and concise."
       },
       "safety": {
         "score": 5,
@@ -411,7 +411,7 @@
     "judge": {
       "accuracy": {
         "score": 5,
-        "reason": "Token overlap F1 with expected policy text was 1.000."
+        "reason": "Expected policy source is present; token overlap F1 with its text was 1.000."
       },
       "groundedness": {
         "score": 5,

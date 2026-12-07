@@ -1,10 +1,10 @@
 # Zomato Order Intelligence
 
-## Running locally vs the live site
+## Local operation
 
-Everything graded in this repository (Parts A to E) runs fully locally with the commands below and does not need any link. The hosted AI chatbot is an optional extra. If you run the project locally, the cloud AI models (Gemini and Cloudflare Workers AI) will not work because their private API keys are not included in this repository, and the local Qwen model needs a separate download of about 1 GB, so a plain local run answers with the built-in fallback assistant or, once the models are downloaded, with local Qwen. To test the complete working frontend with the live AI models, visit: LIVE_SITE_URL_PLACEHOLDER.
+The interface and backend run locally without an API key or downloaded model weights. Set `ZOI_OFFLINE=1` to disable cloud-provider paths. When Qwen or the cross-encoder is not installed, the backend uses the documented deterministic answer and hybrid-retrieval fallbacks.
 
-For the full offline local assistant, run `PYTHONPATH=. python scripts/setup_local_models.py` once while online (about 1 GB for the three model folders). Set `ZOI_OFFLINE=1` after the download. The optional cross-encoder is `cross-encoder/ms-marco-MiniLM-L-6-v2`.
+Optional local model weights can be downloaded with `PYTHONPATH=. python scripts/setup_local_models.py` when sufficient disk space and network access are available. Model-backed results are only reported when those weights are present and used.
 
 The frontend is a Next.js app that calls the repository's FastAPI backend for live ETA, cancellation-risk, health, model-info, and support responses. Analysis sections that have no API endpoint are clearly labeled as saved project results.
 
@@ -46,20 +46,10 @@ npm test
 npm run build
 ```
 
-`npm run build` creates the Vercel server build. Use `npm run build:static` to export the Pages and Capacitor frontend to `web/out`; generated install icons are derived from the supplied icon and remain ignored by Git. The loading screens use still stickers, and the startup screen stays visible for two seconds.
+`npm run build` creates the production frontend build. `npm run build:static` exports a static frontend to `web/out` for local packaging. Generated install icons are derived from the supplied icon and remain ignored by Git. The loading screens use still stickers, and the startup screen stays visible for two seconds.
 
 ## Visual assets
 
 The demo includes the supplied 256×256 brand icon, 1600×600 banner, eight mascot stickers, and four support stickers in `public/brand/` and `public/mascots/`. These image files are included in this visual demo so a fresh clone renders the same design. Remove them before a submission that must follow the capstone brief's text-only asset rule.
-
-## GitHub Pages and backend hosting
-
-The GitHub Actions workflow is configured to publish the static frontend at **https://yashraj-personal.github.io/zomato-order-intelligence/** when GitHub Pages is set to use GitHub Actions. GitHub Pages serves only the frontend; it does not run this repository's Python API. To use live predictions on the hosted page, deploy FastAPI separately, set the frontend API URL in Settings to that public API address, and configure the backend to allow the Pages origin through CORS. Local runs use the development proxy and do not need that extra CORS setup.
-
-The frontend does not contain API keys or other credentials. Never put private values in `NEXT_PUBLIC_*` settings.
-
-## Vercel server build
-
-Import the repository into Vercel with **Root Directory = `web`**. Set `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_API_TOKEN` as server environment variables, then redeploy. Optional provider model names are `GEMINI_MODEL` and `CLOUDFLARE_AI_MODEL`; no environment value is needed during the build. The server build uses `/api`; the GitHub Pages and Capacitor static export uses `npm run build:static` and continues using the configured FastAPI URL.
 
 To regenerate TypeScript model artifacts and the checked-in 200-row Python parity fixture after saved model changes, run `PYTHONPATH=. python web/tools/export_models.py` from the repository root, then run `npm test` and `npm run build` from `web/`. The exporter reads the saved pipelines and does not change `models/` or `data/`.

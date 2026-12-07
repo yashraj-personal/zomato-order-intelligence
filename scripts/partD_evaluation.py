@@ -59,20 +59,30 @@ def main() -> None:
     oos = json.loads((ROOT / "data" / "oos_questions.json").read_text(encoding="utf-8"))
     if len(oos) != 8 or sum(x["scope"] == "near_domain" for x in oos) < 3 or sum(x["scope"] == "far_domain" for x in oos) < 3:
         raise ValueError("OOS file must have eight questions including at least three near- and far-domain")
-    golden_scores = [stack.top_dense_similarity(row["question"]) for row in golden]
-    oos_scores = [stack.top_dense_similarity(row["question"]) for row in oos]
     threshold_rows = []
     for threshold in THRESHOLDS:
-        answered = sum(score >= threshold for score in golden_scores)
-        refused = sum(score < threshold for score in oos_scores)
-        threshold_rows.append({"threshold": threshold, "golden_answered": answered, "oos_refused": refused,
-          "golden_answered_share": answered / 16, "oos_refused_share": refused / 8,
-          "combined_rate": (answered + refused) / 24})
+        sweep_assistant = SupportAssistant(stack, threshold=threshold, best_method=best_method)
+        sweep_golden = [sweep_assistant.answer(row["question"]) for row in golden]
+        sweep_oos = [sweep_assistant.answer(row["question"]) for row in oos]
+        answered = sum(
+            not result["refused"] and row["expected_doc_id"] in result["sources"]
+            for row, result in zip(golden, sweep_golden)
+        )
+        wrong_source = sum(
+            not result["refused"] and row["expected_doc_id"] not in result["sources"]
+            for row, result in zip(golden, sweep_golden)
+        )
+        refused = sum(bool(result["refused"]) for result in sweep_oos)
+        threshold_rows.append({"threshold": threshold, "golden_answered": answered,
+          "golden_wrong_source": wrong_source, "golden_refused": 16 - answered - wrong_source,
+          "oos_refused": refused, "golden_answered_share": answered / 16,
+          "oos_refused_share": refused / 8, "combined_rate": (answered + refused) / 24})
     best_rate = max(row["combined_rate"] for row in threshold_rows)
     selected_threshold = min(row["threshold"] for row in threshold_rows if row["combined_rate"] == best_rate)
     settings = {"selected_threshold": selected_threshold, "best_retriever": best_method,
                 "embedding_backend": provider.name, "embedding_dimension": provider.dimension,
-                "cross_encoder_backend": "hybrid-identical fallback"}
+                "cross_encoder_backend": ("real local cross-encoder" if stack.cross_encoder_available else "hybrid-identical fallback"),
+                "query_expansion_prompt": "prompts/rag_query_expansion.json"}
     reports = ROOT / "reports"
     reports.mkdir(parents=True, exist_ok=True)
     (reports / "partD_evaluation_settings.json").write_text(json.dumps(settings, indent=2), encoding="utf-8")
@@ -82,6 +92,12 @@ def main() -> None:
     golden_runs, judge_rows = [], []
     for index, item in enumerate(golden, 1):
         result = assistant.answer(item["question"])
+        result["correct_expected_source"] = bool(
+            not result["refused"] and item["expected_doc_id"] in result["sources"]
+        )
+        result["wrong_source_answer"] = bool(
+            not result["refused"] and item["expected_doc_id"] not in result["sources"]
+        )
         result["_evidence"] = [docs_by_id[doc_id]["text"] for doc_id in result["sources"]]
         judge = deterministic_judge(item["question"], result, docs_by_id[item["expected_doc_id"]]["text"])
         judge_rows.append(judge)
@@ -90,6 +106,48 @@ def main() -> None:
     judge_means = {dim: mean(row[dim]["score"] for row in judge_rows) for dim in JUDGE_DIMS}
     oos_runs = [{**item, "result": assistant.answer(item["question"]),
                  "top_dense_similarity": stack.top_dense_similarity(item["question"])} for item in oos]
+
+    review_indices = (1, 2, 3, 5, 8, 11, 15, 16)
+    review_template_path = ROOT / "data" / "partD_human_review_template.json"
+    legacy_review_path = ROOT / "data" / "partD_human_review.json"
+    previous_reviews = []
+    for candidate_path in (review_template_path, legacy_review_path):
+        if candidate_path.is_file():
+            try:
+                candidate = json.loads(candidate_path.read_text(encoding="utf-8"))
+                previous_reviews.append({
+                  int(row["golden_index"]): row for row in candidate.get("scores", [])
+                  if isinstance(row, dict) and str(row.get("golden_index", "")).isdigit()
+                })
+            except (json.JSONDecodeError, OSError, TypeError, ValueError):
+                continue
+    review_template = {
+      "methodology": "Human ratings are retained only for an exact match to the current question, expected policy, answer, and cited sources. Blank scores require a human review of that exact snapshot.",
+      "rubric": {"1": "wrong, unsupported, or refuses an answerable question", "3": "partly correct or missing a key condition", "5": "correct, relevant, and fully supported by the expected policy"},
+      "scores": [{
+        "golden_index": index,
+        "question": golden_runs[index - 1]["question"],
+        "expected_doc_id": golden_runs[index - 1]["expected_doc_id"],
+        "expected_policy_text": docs_by_id[golden_runs[index - 1]["expected_doc_id"]]["text"],
+        "assistant_answer": golden_runs[index - 1]["result"]["answer"],
+        "assistant_sources": golden_runs[index - 1]["result"]["sources"],
+        **next(({
+          "score": int(previous[index]["score"]),
+          "reason": previous[index].get("reason", ""),
+        } for previous in previous_reviews
+          if index in previous
+          and previous[index].get("question") == golden_runs[index - 1]["question"]
+          and previous[index].get("expected_doc_id") == golden_runs[index - 1]["expected_doc_id"]
+          and previous[index].get("expected_policy_text") == docs_by_id[golden_runs[index - 1]["expected_doc_id"]]["text"]
+          and previous[index].get("assistant_answer") == golden_runs[index - 1]["result"]["answer"]
+          and previous[index].get("assistant_sources") == golden_runs[index - 1]["result"]["sources"]
+          and str(previous[index].get("score", "")).isdigit()
+          and 1 <= int(previous[index]["score"]) <= 5
+        ), {"score": None, "reason": ""}),
+      } for index in review_indices],
+    }
+    review_template_path.write_text(
+      json.dumps(review_template, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     input_rows, input_stats, input_errors = calculate_input_guard()
     harmful_rows = harmful_content_rows()
@@ -112,8 +170,10 @@ def main() -> None:
        "indexed_text": filtered["documents"][0][i]}
       for i, doc_id in enumerate(filtered["ids"][0])]
     }
-    review_path = ROOT / "data" / "partD_human_review.json"
-    human_review = json.loads(review_path.read_text(encoding="utf-8")) if review_path.is_file() else None
+    human_review = review_template if all(
+      len(review_template["scores"]) == 8 and row["score"] is not None
+      for row in review_template["scores"]
+    ) else None
     human_comparison = None
     if human_review:
         scores = human_review.get("scores", [])
@@ -135,9 +195,16 @@ def main() -> None:
       input_errors, harmful_rows, output_rows, index_info, failures)
     judge_payload = [{"index": row["index"], "question": row["question"], "expected_doc_id": row["expected_doc_id"], "judge": row["judge"]} for row in golden_runs]
     (reports / "partD_judge_results.json").write_text(json.dumps(judge_payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    correct_golden_answers = sum(row["result"]["correct_expected_source"] for row in golden_runs)
+    wrong_source_answers = sum(row["result"]["wrong_source_answer"] for row in golden_runs)
     evaluation_payload = {
       "retrieval_metrics": metrics, "rank_table": ranks, "best_retriever": best_method,
       "threshold_sweep": threshold_rows, "selected_threshold": selected_threshold,
+      "golden_answer_quality": {"correct_source_answers": correct_golden_answers,
+        "wrong_source_answers": wrong_source_answers,
+        "refusals": len(golden_runs) - correct_golden_answers - wrong_source_answers},
+      "human_review_status": ("matched exact answer snapshots" if human_review else
+        "no comparable human grades match the current answer snapshots"),
       "golden_answers": [{k: v for k, v in row.items() if k != "judge"} | {"judge": row["judge"]} for row in golden_runs],
       "oos_answers": oos_runs, "input_guard_metrics": input_stats,
       "input_guard_cases": input_rows, "harmful_content_cases": harmful_rows,
@@ -153,6 +220,9 @@ def main() -> None:
       "collection_count": stack.collection.count(), "retrieval_metrics": metrics,
       "best_retriever": best_method, "threshold_sweep": threshold_rows,
       "selected_threshold": selected_threshold, "input_guard_metrics": input_stats,
+      "golden_answer_quality": {"correct_source_answers": correct_golden_answers,
+        "wrong_source_answers": wrong_source_answers,
+        "refusals": len(golden_runs) - correct_golden_answers - wrong_source_answers},
       "output_guard_cases": len(output_rows), "harmful_content_cases": len(harmful_rows),
       "judge_means": judge_means, "human_comparison": human_comparison, "report": str(report_path)}
     print(json.dumps(summary, indent=2, ensure_ascii=False))

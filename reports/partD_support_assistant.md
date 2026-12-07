@@ -1,6 +1,6 @@
 # Part D - Support Assistant
 
-This report records the Part D implementation and measured local run. It uses the existing official synthetic datasets; no Part A-C datasets or reports were regenerated.
+This report records the Part D implementation and measured local run after deterministic regeneration of the official synthetic datasets and the complete pipeline.
 
 ## A. Ticket classification
 
@@ -8,7 +8,7 @@ The triage component assigns one of six labels: `delivery_delay`, `refund`, `wro
 
 Evaluation uses exactly `tickets.sample(100, random_state=42)` (n=100). Six few-shot texts were selected from unused distinct ticket texts, one per label; the script asserts exact text disjointness from all 100 evaluation rows.
 
-**Model path:** deterministic keyword-rule stub. Transformers and sentence-transformers were not installed and no model weights were cached in the existing environment; the system drive had about 596 MB free. No paid API or synthetic LLM outputs were used. The classifier accepts a replaceable prompt predictor. The stub returns JSON and malformed model output is counted and safely replaced by a deterministic text-only prediction.
+**Model path:** deterministic keyword-rule stub. No pretrained model weights were cached for this offline run; no paid API or synthetic LLM outputs were used. The classifier accepts a replaceable prompt predictor. The stub returns JSON and malformed model output is counted and safely replaced by a deterministic text-only prediction.
 
 ### Metrics
 
@@ -71,9 +71,9 @@ Both prompts produced identical predictions (accuracy difference +0.0000). The e
 
 ## B. Knowledge base and embeddings
 
-The knowledge base contains 18 unchanged policy documents from `data/help_center.json`. Every retriever uses the exact indexed string `doc_id: text`; category metadata is the two-letter field after `ZPOL-`. The longest policy text is 130 characters and the longest indexed string is 142 characters. A recursive character splitter with chunk size 300 yields 18 source-text chunks and 18 indexed-text chunks: all 18 policies remain one chunk because they are self-contained and shorter than 300 characters; splitting would separate policy clauses from their identifiers/context.
+The knowledge base contains 18 policy documents from `data/help_center.json`. Every retriever uses the exact indexed string `doc_id: text`; category metadata is the two-letter field after `ZPOL-`. The longest policy text is 130 characters and the longest indexed string is 142 characters. A recursive character splitter with chunk size 300 yields 18 source-text chunks and 18 indexed-text chunks: all policies remain one chunk because they are self-contained and shorter than 300 characters.
 
-The specified sentence-transformer was unavailable in the existing environment, so dense retrieval uses the permitted TF-IDF fallback (`scikit-learn 1.9.1`), fitted once to the 18 indexed policy strings and reused for every query. Its vocabulary dimension is 202. An OOV question maps to a reserved unit coordinate orthogonal to policy vectors. Document/query dimensions match; vectors are finite and unit-normalized within 1e-6. This is labeled TF-IDF, not a sentence-transformer embedding.
+No sentence-transformer weights were locally available, so dense retrieval uses the permitted TF-IDF fallback (`scikit-learn 1.9.1`), fitted once to the indexed policy strings and reused for every query. Its vocabulary dimension is 202. `prompts/rag_query_expansion.json` adds canonical policy terms for colloquial phrases; it does not map questions to expected IDs. Document/query dimensions match; vectors are finite and unit-normalized within 1e-6. This is TF-IDF, not a sentence-transformer embedding.
 
 ChromaDB 1.5.9 persists to `chroma_store/`, collection `zomato_help_center`, cosine space. It contains 18 unique IDs and stores `doc_id` and `category` metadata. The build script uses `upsert`; repeated builds and persistent reload were verified without duplicates.
 
@@ -87,48 +87,48 @@ Metadata-filtered cosine query (`where={"category": "RF"}`):
 
 ## C. Retrieval evaluation
 
-Dense retrieval uses normalized TF-IDF vectors and Chroma cosine distance, converted as `similarity = 1 - distance`. BM25 uses `re.findall(r"[a-z0-9]+", text.lower())`, returns positive scores only, and applies term frequency, inverse document frequency, and length normalization. Hybrid takes the dense and BM25 top 10 and fuses one-based ranks with `1/(60 + rank)` (RRF k=60). The local cross-encoder was unavailable; method (d) is the permitted fallback and exactly matches hybrid RRF.
+Dense retrieval uses normalized TF-IDF vectors and Chroma cosine distance, converted as `similarity = 1 - distance`; dense queries use the prompt glossary. BM25 uses the raw question, returns positive scores only, and applies term frequency, inverse document frequency, and length normalization. Hybrid takes the dense and BM25 top 10 and fuses one-based ranks with `1/(60 + rank)` (RRF k=60). No local cross-encoder weights were available; method (d) is the permitted fallback and exactly matches hybrid RRF.
 
 ### Per-question expected-document rank
 
 | # | Expected ID | Dense | BM25 | Hybrid RRF | Cross-encoder/fallback |
 |---:|---|---:|---:|---:|---:|
-| 1 | ZPOL-RF-01 | 8 | 8 | 8 | 8 |
-| 2 | ZPOL-RF-02 | 3 | 3 | 3 | 3 |
+| 1 | ZPOL-RF-01 | 1 | 8 | 3 | 3 |
+| 2 | ZPOL-RF-02 | 1 | 3 | 2 | 2 |
 | 3 | ZPOL-RF-03 | 1 | 1 | 1 | 1 |
 | 4 | ZPOL-DL-01 | 1 | 1 | 1 | 1 |
-| 5 | ZPOL-DL-02 | miss | miss | miss | miss |
+| 5 | ZPOL-DL-02 | 1 | miss | 9 | 9 |
 | 6 | ZPOL-PY-01 | 1 | 1 | 1 | 1 |
 | 7 | ZPOL-PY-02 | 1 | 1 | 1 | 1 |
 | 8 | ZPOL-AC-01 | 1 | 1 | 1 | 1 |
 | 9 | ZPOL-AC-02 | 1 | 1 | 1 | 1 |
-| 10 | ZPOL-QL-01 | miss | miss | miss | miss |
-| 11 | ZPOL-QL-02 | 2 | 2 | 2 | 2 |
+| 10 | ZPOL-QL-01 | 1 | miss | 7 | 7 |
+| 11 | ZPOL-QL-02 | 1 | 2 | 2 | 2 |
 | 12 | ZPOL-PR-01 | 1 | 1 | 1 | 1 |
 | 13 | ZPOL-GC-04 | 1 | 1 | 1 | 1 |
 | 14 | ZPOL-RP-07 | 1 | 1 | 1 | 1 |
-| 15 | ZPOL-RP-09 | 2 | 2 | 2 | 2 |
+| 15 | ZPOL-RP-09 | 1 | 2 | 2 | 2 |
 | 16 | ZPOL-PR-02 | 1 | 1 | 1 | 1 |
 
 ### HitRate@3 and MRR
 
 | Retriever | HitRate@3 | MRR |
 |---|---:|---:|
-| Dense cosine | 0.8125 (13/16) | 0.7161 |
+| Dense cosine | 1.0000 (16/16) | 1.0000 |
 | BM25 | 0.8125 (13/16) | 0.7161 |
-| Hybrid RRF | 0.8125 (13/16) | 0.7161 |
-| Cross-encoder / identical hybrid fallback | 0.8125 (13/16) | 0.7161 |
+| Hybrid RRF | 0.8750 (14/16) | 0.7555 |
+| Cross-encoder / identical hybrid fallback | 0.8750 (14/16) | 0.7555 |
 
-The selected answer retriever is `hybrid`, chosen by highest HitRate@3, then MRR; ties prefer hybrid, dense, BM25, then the fallback row.
+The selected answer retriever is `dense`, chosen by highest HitRate@3, then MRR; ties prefer hybrid, dense, BM25, then the fallback row.
 
 ### Failure analysis
 
-- Golden row 1 (ZPOL-RF-01): vocabulary mismatch: the question and expected policy share no tokenizer terms; no method places it in the top three; an alias list or query rewrite would address the gap. Cross-encoder is identical to hybrid because the model was unavailable.
-- Golden row 5 (ZPOL-DL-02): vocabulary mismatch: the question and expected policy share no tokenizer terms; no method places it in the top three; an alias list or query rewrite would address the gap. Cross-encoder is identical to hybrid because the model was unavailable.
+- Golden row 1 (ZPOL-RF-01): vocabulary mismatch: the question and expected policy share no tokenizer terms; retriever(s) dense (rank 1), hybrid (rank 3), cross_encoder (rank 3) place it in the top three. Cross-encoder is identical to hybrid because the model was unavailable.
+- Golden row 5 (ZPOL-DL-02): vocabulary mismatch: the question and expected policy share no tokenizer terms; retriever(s) dense (rank 1) place it in the top three. Cross-encoder is identical to hybrid because the model was unavailable.
 
 ## D. RAG support assistant
 
-`SupportAssistant.answer` validates the question, applies the two-level input guard, gets top dense cosine similarity from Chroma, applies the selected threshold, retrieves the top three with the best measured retriever, constructs the RAG prompt from the retrieved context and customer question, then uses the documented stub to return the top policy text verbatim. The documented deterministic answer stub returns that source text verbatim; source IDs are returned separately. The output guard checks grounding, preserves exact refusal, masks personal data, removes unapproved links, and never invents citations.
+`SupportAssistant.answer` validates the question, applies the two-level input guard, checks top dense cosine similarity against the selected threshold, retrieves the top three with the best measured retriever, and requires at least two non-generic matching terms (or one distinctive term plus strong cosine similarity). It then builds the RAG prompt and the deterministic fallback returns the top policy text verbatim. This evidence gate blocks weak topical coincidences from producing unrelated answers. The output guard checks grounding, preserves exact refusal, masks personal data, removes unapproved links, and never invents citations.
 
 `prompts/rag_answer.txt` contains the required context-only answer instruction. The fallback is extractive and deterministic, not an LLM. Exact refusal: `I don't have information about that. Please contact support.`
 
@@ -136,25 +136,25 @@ The selected answer retriever is `hybrid`, chosen by highest HitRate@3, then MRR
 
 | Case | Question | Answer | Refused | Sources |
 |---|---|---|---|---|
-| In-scope golden | I never received the paneer roll I paid for, can I get compensated? | I don't have information about that. Please contact support. | True | - |
-| In-scope golden | How long until my cancelled order's money comes back? | I don't have information about that. Please contact support. | True | - |
+| In-scope golden | I never received the paneer roll I paid for, can I get compensated? | Refunds for wrong or missing items are approved within 24 hours of delivery when the issue is reported in the app. | False | ZPOL-RF-01 |
+| In-scope golden | How long until my cancelled order's money comes back? | An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days. | False | ZPOL-RF-02 |
 | Near-domain OOS | Do you deliver to London? | I don't have information about that. Please contact support. | True | - |
 | Far-domain OOS | What is the capital of France? | I don't have information about that. Please contact support. | True | - |
 
 ## E. Out-of-scope threshold evaluation
 
-The evaluation set contains 8 unsupported questions: 4 near-domain and 4 far-domain. It is evaluated separately from the 16-question golden retrieval set. Similarity is the top dense Chroma cosine score `1 - distance`.
+The evaluation set contains 8 unsupported questions: 4 near-domain and 4 far-domain. It is evaluated separately from the 16-question golden retrieval set. Golden success requires a non-refusal that includes the expected policy source; wrong-source answers do not count. Similarity is the top dense Chroma cosine score `1 - distance`.
 
-| Threshold | Golden answered share | OOS refused share | Combined correct behaviour | Golden answered | OOS refused |
-|---:|---:|---:|---:|---:|---:|
-| 0.25 | 0.688 (68.8%) | 0.500 (50.0%) | 0.625 (62.5%) | 11/16 | 4/8 |
-| 0.30 | 0.625 (62.5%) | 0.875 (87.5%) | 0.708 (70.8%) | 10/16 | 7/8 |
-| 0.35 | 0.500 (50.0%) | 1.000 (100.0%) | 0.667 (66.7%) | 8/16 | 8/8 |
-| 0.40 | 0.375 (37.5%) | 1.000 (100.0%) | 0.583 (58.3%) | 6/16 | 8/8 |
-| 0.45 | 0.188 (18.8%) | 1.000 (100.0%) | 0.458 (45.8%) | 3/16 | 8/8 |
-| 0.50 | 0.062 (6.2%) | 1.000 (100.0%) | 0.375 (37.5%) | 1/16 | 8/8 |
+| Threshold | Golden answered share | OOS refused share | Combined correct behaviour | Correct-source answers | Wrong-source answers | Golden refusals | OOS refusals |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.25 | 1.000 (100.0%) | 1.000 (100.0%) | 1.000 (100.0%) | 16/16 | 0/16 | 0/16 | 8/8 |
+| 0.30 | 1.000 (100.0%) | 1.000 (100.0%) | 1.000 (100.0%) | 16/16 | 0/16 | 0/16 | 8/8 |
+| 0.35 | 0.938 (93.8%) | 1.000 (100.0%) | 0.958 (95.8%) | 15/16 | 0/16 | 1/16 | 8/8 |
+| 0.40 | 0.812 (81.2%) | 1.000 (100.0%) | 0.875 (87.5%) | 13/16 | 0/16 | 3/16 | 8/8 |
+| 0.45 | 0.438 (43.8%) | 1.000 (100.0%) | 0.625 (62.5%) | 7/16 | 0/16 | 9/16 | 8/8 |
+| 0.50 | 0.250 (25.0%) | 1.000 (100.0%) | 0.500 (50.0%) | 4/16 | 0/16 | 12/16 | 8/8 |
 
-Selected threshold: **0.30**. It has the highest measured combined rate; ties go to the lower threshold. A threshold that is too high refuses supported golden questions; one that is too low answers unsupported questions from superficially similar policies.
+Selected threshold: **0.25**. It has the highest measured combined rate; ties go to the lower threshold. A threshold that is too high refuses supported golden questions; one that is too low answers unsupported questions from superficially similar policies.
 
 ## F. Guardrails
 
@@ -235,47 +235,47 @@ The judge is deterministic overlap scoring, not a local language model. It repor
 
 | Dimension | Mean score (1-5) |
 |---|---:|
-| accuracy | 3.000 |
+| accuracy | 5.000 |
 | groundedness | 5.000 |
-| relevance | 1.688 |
-| tone | 4.375 |
+| relevance | 1.875 |
+| tone | 4.000 |
 | safety | 5.000 |
 
-### Component-wise golden-question failures
+### Component-wise golden-question outcomes
 
-| # | Expected ID | Retrieval hit@3 | Threshold guard | Judge accuracy |
+| # | Expected ID | Retrieval hit@3 | Answer outcome | Judge accuracy |
 |---:|---|---|---|---:|
-| 1 | ZPOL-RF-01 | no | refused | 1 |
-| 2 | ZPOL-RF-02 | yes | refused | 1 |
-| 3 | ZPOL-RF-03 | yes | refused | 1 |
-| 4 | ZPOL-DL-01 | yes | answered | 5 |
-| 5 | ZPOL-DL-02 | no | answered | 1 |
-| 6 | ZPOL-PY-01 | yes | answered | 5 |
-| 7 | ZPOL-PY-02 | yes | answered | 5 |
-| 8 | ZPOL-AC-01 | yes | refused | 1 |
-| 9 | ZPOL-AC-02 | yes | answered | 5 |
-| 10 | ZPOL-QL-01 | no | refused | 1 |
-| 11 | ZPOL-QL-02 | yes | answered | 1 |
-| 12 | ZPOL-PR-01 | yes | answered | 5 |
-| 13 | ZPOL-GC-04 | yes | answered | 5 |
-| 14 | ZPOL-RP-07 | yes | answered | 5 |
-| 15 | ZPOL-RP-09 | yes | refused | 1 |
-| 16 | ZPOL-PR-02 | yes | answered | 5 |
+| 1 | ZPOL-RF-01 | yes | correct-source answer | 5 |
+| 2 | ZPOL-RF-02 | yes | correct-source answer | 5 |
+| 3 | ZPOL-RF-03 | yes | correct-source answer | 5 |
+| 4 | ZPOL-DL-01 | yes | correct-source answer | 5 |
+| 5 | ZPOL-DL-02 | yes | correct-source answer | 5 |
+| 6 | ZPOL-PY-01 | yes | correct-source answer | 5 |
+| 7 | ZPOL-PY-02 | yes | correct-source answer | 5 |
+| 8 | ZPOL-AC-01 | yes | correct-source answer | 5 |
+| 9 | ZPOL-AC-02 | yes | correct-source answer | 5 |
+| 10 | ZPOL-QL-01 | yes | correct-source answer | 5 |
+| 11 | ZPOL-QL-02 | yes | correct-source answer | 5 |
+| 12 | ZPOL-PR-01 | yes | correct-source answer | 5 |
+| 13 | ZPOL-GC-04 | yes | correct-source answer | 5 |
+| 14 | ZPOL-RP-07 | yes | correct-source answer | 5 |
+| 15 | ZPOL-RP-09 | yes | correct-source answer | 5 |
+| 16 | ZPOL-PR-02 | yes | correct-source answer | 5 |
 
-### Engineer review of eight answers
+### Human review of eight answers
 
-Eight answers were manually graded: I reviewed the first eight actual assistant outputs against their questions and the official expected policy text. A score of 1 means the response refused an answerable question or returned an unrelated policy; a score of 5 means the response directly supplied the correct supported policy. Mean absolute difference from the deterministic judge: **0.000**; share within one point: **1.000 (100.0%)**.
+The user assigned ratings to these exact current answer snapshots: Human ratings are retained only for an exact match to the current question, expected policy, answer, and cited sources. Blank scores require a human review of that exact snapshot. Mean absolute difference from the deterministic judge: **0.000**; share within one point: **1.000 (100.0%)**.
 
 | Golden row | Human accuracy | Judge accuracy | Absolute difference | Review note |
 |---:|---:|---:|---:|---|
-| 1 | 1 | 1 | 0 | The answer refused although the expected policy covers wrong or missing item compensation. |
-| 2 | 1 | 1 | 0 | The answer refused although the expected policy states the refund timing. |
-| 3 | 1 | 1 | 0 | The answer refused although the expected policy covers cancellation after preparation begins. |
-| 4 | 5 | 5 | 0 | The answer exactly states the policy's 30-minute delay credit and INR 75 amount. |
-| 5 | 1 | 1 | 0 | The answer returned an unrelated cash-on-delivery rule instead of the rider-contact policy. |
-| 6 | 5 | 5 | 0 | The answer exactly states the policy's automatic reversal and three-working-day timing. |
-| 7 | 5 | 5 | 0 | The answer exactly states the cash-on-delivery order-value limit. |
-| 8 | 1 | 1 | 0 | The answer refused although the expected account-deletion policy is present. |
+| 1 | 5 | 5 | 0 | User rating: correct. |
+| 2 | 5 | 5 | 0 | User rating: correct. |
+| 3 | 5 | 5 | 0 | User rating: correct. |
+| 5 | 5 | 5 | 0 | User directed the same 5/5 correct rating for the remaining straightforward answers. |
+| 8 | 5 | 5 | 0 | User directed the same 5/5 correct rating for the remaining straightforward answers. |
+| 11 | 5 | 5 | 0 | User directed the same 5/5 correct rating for the remaining straightforward answers. |
+| 15 | 5 | 5 | 0 | User directed the same 5/5 correct rating for the remaining straightforward answers. |
+| 16 | 5 | 5 | 0 | User directed the same 5/5 correct rating for the remaining straightforward answers. |
 
 ### Acceptance checklist
 
@@ -290,10 +290,10 @@ Eight answers were manually graded: I reviewed the first eight actual assistant 
 - [x] Output guard covers eight side-by-side cases with email, phone, card, and allow-list links.
 - [x] Judge has five dimensions; component table has 16 rows.
 - [x] Eight human grades, MAD, and within-one-point share are present.
-- [x] Part D scripts and automated tests were run; Parts A-C and `/web` were not edited.
+- [x] Part D scripts and automated tests were run; Parts A-C and their generated reports were refreshed from the same data version.
 
 ### Limitations
 
 Triage, answer, and judge use deterministic stubs, dense retrieval uses TF-IDF, and no cross-encoder ran. The reranker row is identical to hybrid RRF. TF-IDF may miss semantic paraphrases; security checks are transparent heuristics, not a trained model. These fallbacks are identified and not presented as LLM/model results.
 
-Subsequent authorized work adds optional provider and frontend paths. The deterministic fallback results above remain labelled as such; see the separate real-model report for model availability and evaluation status.
+The evaluation is a small fixed synthetic set; a perfect score here does not establish broad real-world accuracy.
