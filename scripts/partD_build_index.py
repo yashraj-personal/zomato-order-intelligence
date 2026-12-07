@@ -6,7 +6,7 @@ from pathlib import Path
 
 import chromadb
 
-from src.embeddings import TfidfEmbeddingProvider, load_official_documents
+from src.embeddings import create_embedding_provider, load_official_documents
 
 ROOT = Path(__file__).resolve().parents[1]
 COLLECTION_NAME = "zomato_help_center"
@@ -19,7 +19,7 @@ def main() -> None:
         if len(doc["chunks"]) != 1:
             raise AssertionError(f"Policy {doc['doc_id']} split into {len(doc['chunks'])} chunks")
         flattened.append(doc)
-    provider = TfidfEmbeddingProvider([doc["indexed_text"] for doc in flattened])
+    provider = create_embedding_provider([doc["indexed_text"] for doc in flattened], ROOT)
     embeddings = provider.document_vectors
     embedding_check = provider.validate(embeddings, expected_rows=len(flattened), label="document embeddings")
     store = ROOT / "chroma_store"
@@ -28,9 +28,10 @@ def main() -> None:
     try:
         collection = client.get_collection(COLLECTION_NAME)
     except Exception:
-        collection = client.create_collection(COLLECTION_NAME, metadata={"hnsw:space": "cosine"})
+        collection = client.create_collection(COLLECTION_NAME, metadata={"hnsw:space": "cosine", "embedding_model": provider.name})
     if (collection.metadata or {}).get("hnsw:space") != "cosine":
         raise RuntimeError("Existing Chroma collection is not configured for cosine distance; left it untouched")
+    collection.modify(metadata={**(collection.metadata or {}), "hnsw:space": "cosine", "embedding_model": provider.name})
     collection.upsert(
         ids=[doc["doc_id"] for doc in flattened],
         documents=[doc["indexed_text"] for doc in flattened],

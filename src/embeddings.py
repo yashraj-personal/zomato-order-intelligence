@@ -126,6 +126,98 @@ class TfidfEmbeddingProvider:
                 "all_finite": True}
 
 
+class MiniLMEmbeddingProvider:
+    """CPU-only all-MiniLM-L6-v2 embeddings, loaded from cache or local folder."""
+    name = "sentence-transformers/all-MiniLM-L6-v2"
+    dimension = 384
+
+    def __init__(self, model_name: str, local_files_only: bool | None = None):
+        import os
+        import torch
+        from transformers import AutoModel, AutoTokenizer
+
+        torch.set_num_threads(max(1, min(4, os.cpu_count() or 1)))
+        use_local_only = _offline() if local_files_only is None else local_files_only
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name, local_files_only=use_local_only)
+        self.model = AutoModel.from_pretrained(model_name, local_files_only=use_local_only).to("cpu")
+        self.model.eval()
+        self.model_name = model_name
+
+    def encode(self, texts: Sequence[str]) -> np.ndarray:
+        import torch
+        rows = [texts] if isinstance(texts, str) else list(texts)
+        if any(not isinstance(row, str) for row in rows):
+            raise TypeError("embedding inputs must be strings")
+        batch = self.tokenizer(rows, padding=True, truncation=True, max_length=256, return_tensors="pt")
+        with torch.inference_mode():
+            hidden = self.model(**batch).last_hidden_state
+            mask = batch["attention_mask"].unsqueeze(-1).to(hidden.dtype)
+            pooled = (hidden * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1)
+            pooled = torch.nn.functional.normalize(pooled, p=2, dim=1)
+        return pooled.cpu().numpy().astype(np.float32, copy=False)
+
+    def validate(self, vectors: np.ndarray, expected_rows: int | None = None,
+                 label: str = "vectors", tolerance: float = 1e-6) -> dict:
+        array = np.asarray(vectors)
+        if array.ndim != 2 or array.shape[1] != 384:
+            raise ValueError(f"{label} have shape {array.shape}; expected (*, 384)")
+        if expected_rows is not None and array.shape[0] != expected_rows:
+            raise ValueError(f"{label} row count is {array.shape[0]}; expected {expected_rows}")
+        if not np.isfinite(array).all():
+            raise ValueError(f"{label} contain non-finite values")
+        norms = np.linalg.norm(array, axis=1)
+        if not np.allclose(norms, 1.0, atol=tolerance, rtol=0):
+            raise ValueError(f"{label} are not unit-normalized within {tolerance}: {norms.tolist()}")
+        return {"rows": int(array.shape[0]), "dimension": 384,
+                "min_norm": float(norms.min()), "max_norm": float(norms.max()), "all_finite": True}
+
+
+def _offline() -> bool:
+    import os
+    offline = os.getenv("ZOI_OFFLINE", "").strip() == "1"
+    if offline:
+        os.environ["HF_HUB_OFFLINE"] = "1"
+        os.environ["TRANSFORMERS_OFFLINE"] = "1"
+    return offline
+
+
+def _model_candidates(root: Path, env_name: str, local_folder: str, hub_name: str) -> list[tuple[str, bool]]:
+    """Return the prescribed local folder first, then an allowed hub fallback."""
+    import os
+    configured = os.getenv(env_name, "").strip()
+    candidates: list[tuple[str, bool]] = []
+    configured_path = Path(configured) if configured else None
+    if configured_path and configured_path.is_dir():
+        candidates.append((str(configured_path), True))
+    default_local = root / "models_local" / local_folder
+    if default_local.is_dir() and str(default_local) not in {name for name, _ in candidates}:
+        candidates.append((str(default_local), True))
+    if configured and ("/" in configured or configured.startswith("@")) and not configured_path.is_dir():
+        if not _offline():
+            candidates.append((configured, False))
+    elif not _offline():
+        candidates.append((hub_name, False))
+    return candidates
+
+
+def create_embedding_provider(documents: Iterable[str], root: Path):
+    """Prefer local MiniLM, then its hub id online, then the existing TF-IDF path."""
+    import os
+    texts = list(documents)
+    os.environ.setdefault("HF_HUB_ETAG_TIMEOUT", "5")
+    os.environ.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "5")
+    for model_name, local_only in _model_candidates(root, "LOCAL_EMBED_MODEL", "all-MiniLM-L6-v2", "sentence-transformers/all-MiniLM-L6-v2"):
+        try:
+            provider = MiniLMEmbeddingProvider(model_name, local_files_only=local_only)
+            provider.document_vectors = provider.encode(texts)
+            provider.validate(provider.document_vectors, expected_rows=len(texts), label="MiniLM documents")
+            return provider
+        except Exception:
+            if local_only and not _offline():
+                continue
+    return TfidfEmbeddingProvider(texts)
+
+
 def tokenizer(text: str) -> list[str]:
     """Required consistent letter-and-digit tokenizer for BM25."""
     return re.findall(r"[a-z0-9]+", text.lower())

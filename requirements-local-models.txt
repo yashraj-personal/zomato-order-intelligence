@@ -1,0 +1,8 @@
+# Optional local inference only; install after requirements-api.txt.
+# Torch remains pinned to the CPU-only wheel index, matching requirements.txt.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+transformers==4.57.1
+huggingface-hub==0.36.0
+safetensors==0.7.0
+sentencepiece==0.2.1

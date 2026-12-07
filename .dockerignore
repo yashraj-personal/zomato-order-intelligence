@@ -13,6 +13,7 @@ __pycache__/
 .ruff_cache/
 logs/
 chroma_store/
+models_local/
 tmp/
 temp/
 *.tmp

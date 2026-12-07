@@ -20,6 +20,7 @@ ENV/
 logs/
 logs/predictions.jsonl
 chroma_store/
+models_local/
 tmp/
 temp/
 *.tmp

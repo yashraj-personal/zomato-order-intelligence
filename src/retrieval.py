@@ -9,7 +9,8 @@ from typing import Optional
 import chromadb
 import numpy as np
 
-from src.embeddings import TfidfEmbeddingProvider, load_official_documents, tokenizer
+from src.embeddings import MiniLMEmbeddingProvider, TfidfEmbeddingProvider, load_official_documents, tokenizer
+from src.local_models import create_cross_encoder
 
 COLLECTION_NAME = "zomato_help_center"
 RRF_K = 60
@@ -68,11 +69,29 @@ class RetrievalStack:
     def __init__(self, root: Path, collection=None):
         self.root = root
         self.documents = load_official_documents(root)
-        self.embedding_provider = TfidfEmbeddingProvider([d["indexed_text"] for d in self.documents])
         if collection is None:
             self.client, self.collection = open_collection(root)
         else:
             self.client, self.collection = None, collection
+        embedding_model = (self.collection.metadata or {}).get("embedding_model", "tfidf")
+        if embedding_model == MiniLMEmbeddingProvider.name:
+            from src.embeddings import create_embedding_provider
+            self.embedding_provider = create_embedding_provider([d["indexed_text"] for d in self.documents], root)
+            if not isinstance(self.embedding_provider, MiniLMEmbeddingProvider):
+                # A persisted MiniLM index cannot be queried with TF-IDF vectors.
+                # Rebuild only the ignored local Chroma cache using the documented fallback.
+                self.embedding_provider = TfidfEmbeddingProvider([d["indexed_text"] for d in self.documents])
+                self.collection.modify(metadata={**(self.collection.metadata or {}),
+                                                 "hnsw:space": "cosine",
+                                                 "embedding_model": self.embedding_provider.name})
+                self.collection.upsert(
+                    ids=[doc["doc_id"] for doc in self.documents],
+                    documents=[doc["indexed_text"] for doc in self.documents],
+                    embeddings=self.embedding_provider.document_vectors.tolist(),
+                    metadatas=[{"doc_id": doc["doc_id"], "category": doc["category"]} for doc in self.documents],
+                )
+        else:
+            self.embedding_provider = TfidfEmbeddingProvider([d["indexed_text"] for d in self.documents])
         if self.collection.count() != len(self.documents):
             raise RuntimeError(f"Expected {len(self.documents)} indexed policies, found {self.collection.count()}")
         indexed_ids = set(self.collection.get(include=[])["ids"])
@@ -81,6 +100,8 @@ class RetrievalStack:
             raise RuntimeError("Chroma index IDs do not match the official help-centre corpus")
         self.doc_by_id = {d["doc_id"]: d for d in self.documents}
         self.bm25 = BM25Retriever(self.documents)
+        self.cross_encoder = create_cross_encoder(root)
+        self.cross_encoder_available = self.cross_encoder is not None
 
     def dense_search(self, query: str, top_k: int = TOP_N, where: Optional[dict] = None) -> list[dict]:
         if not isinstance(query, str) or not query.strip():
@@ -133,8 +154,14 @@ class RetrievalStack:
         ]
 
     def cross_encoder_search(self, query: str, top_k: int = TOP_N) -> list[dict]:
-        """Permitted fallback: return the hybrid ranking unchanged when unavailable."""
-        return self.hybrid_search(query, top_k=top_k)
+        """Rerank RRF candidates with MiniLM; keep the documented RRF fallback."""
+        candidates = self.hybrid_search(query, top_k=max(TOP_N, top_k))
+        if self.cross_encoder is None or not candidates:
+            return candidates[:top_k]
+        scores = self.cross_encoder.score(query, [row["text"] for row in candidates])
+        reranked = sorted(zip(candidates, scores), key=lambda item: (-item[1], item[0]["doc_id"]))
+        return [dict(row, rank=index + 1, score=float(score), rrf_score=row["score"])
+                for index, (row, score) in enumerate(reranked[:top_k])]
 
     def search(self, method: str, query: str, top_k: int = TOP_N) -> list[dict]:
         methods = {
