@@ -28,6 +28,7 @@ from guardrails.output_guard import REFUSAL, guard_output
 from mlops.monitoring import Monitoring
 from src.rag_pipeline import SupportAssistant
 from src.retrieval import RetrievalStack
+from src.llm import apply_offline_environment, provider_status
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,6 +50,7 @@ def _load_support_assistant(root: Path) -> SupportAssistant:
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     """Load essential models once; allow the documented safe Part D fallback."""
+    apply_offline_environment()
     application.state.models = load_models(ROOT)
     application.state.monitor = Monitoring(ROOT / "logs" / "predictions.jsonl")
     application.state.support_assistant = None
@@ -72,14 +74,16 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-allowed_origins = [
-    origin.strip().rstrip("/")
-    for origin in os.getenv(
-        "ZOI_CORS_ORIGINS",
-        "https://yashraj-personal.github.io,http://localhost:3000,http://127.0.0.1:3000",
-    ).split(",")
-    if origin.strip()
+DEFAULT_ALLOWED_ORIGINS = [
+    "https://yashraj-personal.github.io",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
 ]
+allowed_origins = list(dict.fromkeys(DEFAULT_ALLOWED_ORIGINS + [
+    origin.strip().rstrip("/")
+    for origin in os.getenv("ZOI_CORS_ORIGINS", "").split(",")
+    if origin.strip()
+]))
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
@@ -140,6 +144,12 @@ def health(request: Request) -> dict[str, str]:
     return {"status": "ok"}
 
 
+@app.get("/support/providers")
+def support_providers() -> dict:
+    """Report provider configuration only; never return credential values."""
+    return provider_status()
+
+
 @app.get("/info")
 def info(request: Request) -> dict:
     bundle = _bundle(request)
@@ -176,8 +186,8 @@ def predict_eta(payload: OrderPredictionRequest, request: Request) -> ETARespons
     request.state.inference_event = {
         "model_version": bundle.eta_version,
         "prediction": prediction,
-        # The fitted Lasso has no calibrated predictive interval.
-        "confidence": None,
+        # Simple uncertainty proxy: confidence declines linearly with ETA to zero at 120 minutes.
+        "confidence": max(0.0, 1.0 - min(prediction / 120.0, 1.0)),
     }
     return ETAResponse(eta_minutes=prediction, model_version=bundle.eta_version)
 
@@ -198,8 +208,8 @@ def predict_cancel_risk(payload: OrderPredictionRequest, request: Request) -> Ca
     request.state.inference_event = {
         "model_version": bundle.cancel_version,
         "prediction": {"cancellation_probability": probability, "flag": flagged, "threshold": bundle.threshold},
-        # This LogisticRegression probability was not calibrated in Part B.
-        "confidence": None,
+        # Confidence in the binary decision is max(p, 1-p), independent of calibration.
+        "confidence": max(probability, 1.0 - probability),
         "flagged": flagged,
     }
     return CancellationResponse(
@@ -214,10 +224,11 @@ def predict_cancel_risk(payload: OrderPredictionRequest, request: Request) -> Ca
 def support_ask(payload: SupportQuestionRequest, request: Request) -> SupportResponse:
     assistant = getattr(request.app.state, "support_assistant", None)
     support_version = "part-d-deterministic-extractive-stub" if assistant is not None else "unavailable"
+    requested_provider = payload.provider or "stub"
     guard = validate_input(payload.question)
     try:
         if assistant is not None:
-            result = assistant.answer(payload.question)
+            result = assistant.answer(payload.question, provider=requested_provider)
         else:
             output = guard_output(REFUSAL, [], [], allowed_source_ids=set())
             result = {
@@ -230,6 +241,10 @@ def support_ask(payload: SupportQuestionRequest, request: Request) -> SupportRes
                                   "reason": "retrieval_unavailable"},
                     "output_grounded": output["grounded"],
                 },
+                "provider_used": "stub",
+                "model": "unavailable-safe-refusal",
+                "fallback_used": requested_provider != "stub",
+                "latency_ms": 0.0,
             }
     except Exception:
         output = guard_output(REFUSAL, [], [], allowed_source_ids=set())
@@ -243,17 +258,21 @@ def support_ask(payload: SupportQuestionRequest, request: Request) -> SupportRes
                               "reason": "retrieval_runtime_error"},
                 "output_grounded": output["grounded"],
             },
+            "provider_used": "stub",
+            "model": "safe-refusal",
+            "fallback_used": requested_provider != "stub",
+            "latency_ms": 0.0,
         }
         request.state.inference_event = {
             "model_version": support_version,
             "prediction": {"refused": True, "source_count": 0},
-            "confidence": None,
+            "confidence": 0.0,
             "runtime_error": True,
         }
         return SupportResponse(**result)
     request.state.inference_event = {
         "model_version": support_version,
         "prediction": {"refused": bool(result["refused"]), "source_count": len(result["sources"])},
-        "confidence": None,
+        "confidence": 0.0 if result["refused"] else 1.0,
     }
     return SupportResponse(**result)

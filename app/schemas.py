@@ -50,6 +50,7 @@ class SupportQuestionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     question: str = Field(min_length=1, max_length=1200)
+    provider: Literal["auto", "local_qwen", "gemini", "cloudflare", "stub"] | None = None
 
 
 class ETAResponse(BaseModel):
@@ -69,3 +70,7 @@ class SupportResponse(BaseModel):
     refused: bool
     sources: list[str]
     guardrail_decisions: dict
+    provider_used: str = "stub"
+    model: str = "deterministic-extractive-stub"
+    fallback_used: bool = False
+    latency_ms: float = 0.0

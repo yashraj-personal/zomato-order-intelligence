@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
+import time
 from typing import Optional, Sequence
 
 from guardrails.input_guard import validate_input
 from guardrails.output_guard import REFUSAL, guard_output
 from src.retrieval import RetrievalStack
+from src.llm import generate
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_THRESHOLD = 0.35
@@ -27,6 +30,26 @@ class SupportAssistant:
         self.prompt_template = self.prompt_path.read_text(encoding="utf-8")
         if "{{context}}" not in self.prompt_template or "{{question}}" not in self.prompt_template:
             raise ValueError("RAG prompt must contain {{context}} and {{question}} placeholders")
+        self.model_prompt_path = self.stack.root / "prompts" / "rag_answer_v2.txt"
+        self.model_prompt_template = self.model_prompt_path.read_text(encoding="utf-8") if self.model_prompt_path.is_file() else self.prompt_template
+
+    @staticmethod
+    def _grounded_numbers(answer: str, evidence_texts: Sequence[str]) -> bool:
+        """Reject any generated numeric value that the retrieved policy omits."""
+        clean = re.sub(r"\[ZPOL-[A-Z0-9-]+\]", "", answer)
+        answer_values = re.findall(r"(?<![A-Za-z])(?:INR\s*)?(\d[\d,]*(?:\.\d+)?)", clean, flags=re.I)
+        context_values = {
+            value.replace(",", "")
+            for value in re.findall(r"(?<![A-Za-z])(?:INR\s*)?(\d[\d,]*(?:\.\d+)?)", " ".join(evidence_texts), flags=re.I)
+        }
+        return all(value.replace(",", "") in context_values for value in answer_values)
+
+    def _result(self, answer: str, refused: bool, sources: list[str], guard: dict,
+                provider_used: str, model: str, fallback_used: bool, latency_ms: float) -> dict:
+        return {"answer": answer, "refused": refused, "sources": sources,
+                "guardrail_decisions": guard, "provider_used": provider_used,
+                "model": model, "fallback_used": fallback_used,
+                "latency_ms": max(0.0, float(latency_ms))}
 
     def build_prompt(self, question: str, ranked_documents: Sequence[dict]) -> str:
         """Fill the official RAG prompt with the retrieved indexed documents and question."""
@@ -44,32 +67,56 @@ class SupportAssistant:
             raise RuntimeError("Retrieved policy context was not included in the RAG prompt")
         return top_document["text"]
 
-    def answer(self, question: object) -> dict:
+    def answer(self, question: object, provider: str = "stub") -> dict:
+        started = time.perf_counter()
         guard = validate_input(question)
         if not guard.allowed:
-            return {"answer": REFUSAL, "refused": True, "sources": [],
-                    "guardrail_decisions": {"input": guard.to_dict(), "threshold": None, "output_grounded": True}}
+            return self._result(REFUSAL, True, [], {"input": guard.to_dict(), "threshold": None, "output_grounded": True},
+                                "stub", "input-guard", provider != "stub", (time.perf_counter() - started) * 1000)
         similarity = self.stack.top_dense_similarity(question)
         if similarity < self.threshold:
-            return {"answer": REFUSAL, "refused": True, "sources": [],
-                    "guardrail_decisions": {"input": guard.to_dict(), "threshold": {
-                        "score": similarity, "minimum": self.threshold, "passed": False}, "output_grounded": True}}
-        ranked = self.stack.search(self.best_method, question, top_k=3)
+            return self._result(REFUSAL, True, [], {"input": guard.to_dict(), "threshold": {
+                "score": similarity, "minimum": self.threshold, "passed": False}, "output_grounded": True},
+                "stub", "similarity-threshold-guard", provider != "stub", (time.perf_counter() - started) * 1000)
+        method = "cross_encoder" if getattr(self.stack, "cross_encoder_available", False) else self.best_method
+        ranked = self.stack.search(method, question, top_k=3)
         if not ranked:
-            return {"answer": REFUSAL, "refused": True, "sources": [],
-                    "guardrail_decisions": {"input": guard.to_dict(), "threshold": {
-                        "score": similarity, "minimum": self.threshold, "passed": True}, "output_grounded": False}}
-        prompt = self.build_prompt(question, ranked)
-        answer_text = self._generate_from_stub(prompt, ranked[0])
+            return self._result(REFUSAL, True, [], {"input": guard.to_dict(), "threshold": {
+                "score": similarity, "minimum": self.threshold, "passed": True}, "output_grounded": False},
+                "stub", "retrieval-unavailable", provider != "stub", (time.perf_counter() - started) * 1000)
+        is_stub_request = provider == "stub"
+        template = self.prompt_template if is_stub_request else self.model_prompt_template
+        context = "\n\n".join(document["indexed_text"] for document in ranked)
+        prompt = template.replace("{{context}}", context).replace("{{question}}", question)
+        if is_stub_request:
+            generated_text = self._generate_from_stub(prompt, ranked[0])
+            generation = generate([{"role": "system", "content": prompt}, {"role": "user", "content": question}],
+                                 provider="stub", stub_text=generated_text)
+        else:
+            generation = generate(
+                [{"role": "system", "content": prompt}, {"role": "user", "content": question}],
+                max_new_tokens=150, temperature=0.1, provider=provider, stub_text=ranked[0]["text"],
+            )
+        answer_text = generation.text.strip()
         evidence = [row["text"] for row in ranked]
-        source_ids = [ranked[0]["doc_id"]]
+        cited_ids = re.findall(r"\[(ZPOL-[A-Z0-9-]+)\]", answer_text)
+        if is_stub_request or generation.provider == "stub":
+            source_ids = [ranked[0]["doc_id"]]
+        else:
+            source_ids = [doc_id for doc_id in cited_ids if doc_id in {row["doc_id"] for row in ranked}]
+            citation_at_end = bool(re.search(r"\[(ZPOL-[A-Z0-9-]+)\]\s*$", answer_text))
+            if not source_ids or not citation_at_end or not self._grounded_numbers(answer_text, evidence):
+                answer_text = ranked[0]["text"] + f" [{ranked[0]['doc_id']}]"
+                source_ids = [ranked[0]["doc_id"]]
+                generation = type(generation)(answer_text, "stub", "deterministic-extractive-stub", generation.latency_ms, "grounding_rejected")
         output = guard_output(answer_text, evidence, source_ids,
                               allowed_source_ids=set(self.stack.doc_by_id))
-        return {"answer": output["answer"], "refused": output["refused"],
-                "sources": output["sources"], "guardrail_decisions": {
+        return self._result(output["answer"], output["refused"], output["sources"], {
                     "input": guard.to_dict(), "threshold": {
                         "score": similarity, "minimum": self.threshold, "passed": True},
-                    "output_grounded": output["grounded"]}}
+                    "output_grounded": output["grounded"]}, generation.provider,
+                    generation.model, provider != "stub" and generation.provider != provider,
+                    max(generation.latency_ms, (time.perf_counter() - started) * 1000))
 
 
 _DEFAULT_ASSISTANT: Optional[SupportAssistant] = None
