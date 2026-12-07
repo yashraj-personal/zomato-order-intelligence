@@ -48,7 +48,7 @@ hour = rng.choice(np.arange(10, 24), N, p=np.array([2, 3, 5, 5, 3, 2, 2, 3, 6, 9
 pay = rng.choice(["upi", "card", "cod", "wallet"], N, p=[0.5, 0.2, 0.2, 0.1])
 promo = rng.binomial(1, 0.3, N)
 items = rng.integers(1, 7, N)
-value = np.round((items * rng.normal(190, 45, N)).clip(60) * (1 + 0.15 * (rest.set_index("restaurant_id").loc[rid, "price_tier"].values - 1)), 0)
+value = np.round(items * rng.normal(190, 45, N).clip(60) * (1 + 0.15 * (rest.set_index("restaurant_id").loc[rid, "price_tier"].values - 1)), 0)
 city = cust.set_index("customer_id").loc[cid, "city"].values
 peak = ((hour >= 19) & (hour <= 21)).astype(int)
 eta = (12 + 4.2 * dist + 0.9 * prep + 1.8 * load + 6 * (weather == "rain") + 14 * (weather == "heavy_rain")
