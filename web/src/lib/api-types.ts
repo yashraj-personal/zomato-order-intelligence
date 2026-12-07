@@ -51,6 +51,19 @@ export interface CancellationResponse {
 
 export interface SupportQuestionRequest {
   question: string;
+  provider?: "auto" | "local_qwen" | "gemini" | "cloudflare" | "stub";
+}
+
+export type SupportProvider = "auto" | "local_qwen" | "gemini" | "cloudflare" | "stub";
+
+export interface ProviderAvailability {
+  available: boolean;
+  reason: string;
+}
+
+export interface SupportProviderStatus {
+  offline: boolean;
+  providers: Record<SupportProvider, ProviderAvailability>;
 }
 
 export interface SupportResponse {
@@ -58,4 +71,8 @@ export interface SupportResponse {
   refused: boolean;
   sources: string[];
   guardrail_decisions: Record<string, unknown>;
+  provider_used: string;
+  model: string;
+  fallback_used: boolean;
+  latency_ms: number;
 }

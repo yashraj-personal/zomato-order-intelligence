@@ -33,7 +33,7 @@ jobs:
         run: npm ci
         working-directory: web
       - name: Build static frontend
-        run: npm run build
+        run: npm run build:static
         working-directory: web
         env:
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}

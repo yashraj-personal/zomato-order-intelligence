@@ -5,14 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "npm run icons:generate && next dev",
-    "build": "npm run icons:generate && next build",
+    "build": "npm run icons:generate && node --experimental-strip-types tools/parity-check.mjs && next build",
+    "build:static": "npm run icons:generate && node --experimental-strip-types tools/parity-check.mjs && node tools/build-static.mjs",
     "start": "node scripts/preview.mjs",
     "preview": "npm run start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/validation.test.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "icons:generate": "node scripts/generate-icons.mjs",
-    "cap:sync": "npm run build && cap sync"
+    "cap:sync": "npm run build:static && cap sync"
   },
   "dependencies": {
     "@capacitor/core": "9.0.0",

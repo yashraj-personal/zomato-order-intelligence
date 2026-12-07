@@ -6,6 +6,7 @@ import type {
   OrderPredictionRequest,
   RootResponse,
   SupportResponse,
+  SupportProviderStatus,
 } from "@/lib/api-types";
 import { normalizeApiBaseUrl } from "@/lib/api-config";
 
@@ -73,12 +74,13 @@ async function request<T>(
   baseUrl: string,
   validate: (body: unknown) => T,
   init?: RequestInit,
+  timeoutMs = REQUEST_TIMEOUT_MS,
 ): Promise<T> {
   const base = normalizeApiBaseUrl(baseUrl);
   if (!base) throw new ApiError("Add the FastAPI base URL in Settings before requesting live results.", 0, "unconfigured");
 
   const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort("timeout"), REQUEST_TIMEOUT_MS);
+  const timeout = window.setTimeout(() => controller.abort("timeout"), timeoutMs);
   const forwardAbort = () => controller.abort(init?.signal?.reason);
   if (init?.signal?.aborted) controller.abort(init.signal.reason);
   else init?.signal?.addEventListener("abort", forwardAbort, { once: true });
@@ -205,7 +207,22 @@ export function predictCancellation(
   );
 }
 
-export function askSupport(question: string, baseUrl: string, signal?: AbortSignal): Promise<SupportResponse> {
+export function getSupportProviders(baseUrl: string, signal?: AbortSignal): Promise<SupportProviderStatus> {
+  return request("/support/providers", baseUrl, (body) => {
+    const data = requireRecord(body, "support provider status");
+    const rawProviders = requireRecord(data.providers, "support provider list");
+    const names = ["auto", "local_qwen", "gemini", "cloudflare", "stub"] as const;
+    const providers = Object.fromEntries(names.map((name) => {
+      const provider = requireRecord(rawProviders[name], name + " status");
+      if (typeof provider.available !== "boolean") throw new ApiError("The backend returned an invalid provider status.", 0, "invalid_response");
+      return [name, { available: provider.available, reason: requireString(provider.reason, name + " reason") }];
+    })) as SupportProviderStatus["providers"];
+    if (typeof data.offline !== "boolean") throw new ApiError("The backend returned an invalid offline status.", 0, "invalid_response");
+    return { offline: data.offline, providers };
+  }, { signal }, 2_500);
+}
+
+export function askSupport(question: string, baseUrl: string, signal?: AbortSignal, provider: "auto" | "local_qwen" | "gemini" | "cloudflare" = "auto"): Promise<SupportResponse> {
   return request(
     "/support/ask",
     baseUrl,
@@ -214,13 +231,18 @@ export function askSupport(question: string, baseUrl: string, signal?: AbortSign
       if (typeof data.refused !== "boolean" || !isRecord(data.guardrail_decisions)) {
         throw new ApiError("The backend returned an incomplete support response.", 0, "invalid_response");
       }
+      if (typeof data.fallback_used !== "boolean") throw new ApiError("The backend returned an invalid provider fallback status.", 0, "invalid_response");
       return {
         answer: requireString(data.answer, "support answer"),
         refused: data.refused,
         sources: requireStringArray(data.sources, "support source list"),
         guardrail_decisions: data.guardrail_decisions,
+        provider_used: requireString(data.provider_used, "provider name"),
+        model: requireString(data.model, "model name"),
+        fallback_used: data.fallback_used,
+        latency_ms: requireNumber(data.latency_ms, "provider latency"),
       };
     },
-    { method: "POST", body: JSON.stringify({ question }), signal },
+    { method: "POST", body: JSON.stringify({ question, provider }), signal },
   );
 }

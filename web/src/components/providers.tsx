@@ -10,7 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { API_URL_STORAGE_KEY, ENV_API_BASE_URL, getInitialApiBaseUrl, normalizeApiBaseUrl } from "@/lib/api-config";
+import { API_URL_STORAGE_KEY, ENV_API_BASE_URL, LOCAL_API_URL_STORAGE_KEY, getInitialApiBaseUrl, getInitialLocalApiBaseUrl, normalizeApiBaseUrl } from "@/lib/api-config";
 import { getHealth, getInfo, getRoot } from "@/lib/api-client";
 import type { ApiInfo } from "@/lib/api-types";
 import { withBasePath } from "@/lib/paths";
@@ -26,6 +26,7 @@ interface ConnectionCheck {
 
 interface AppContextValue {
   apiBaseUrl: string;
+  localApiBaseUrl: string;
   connectionStatus: ConnectionStatus;
   rootMessage: string | null;
   info: ApiInfo | null;
@@ -35,6 +36,7 @@ interface AppContextValue {
   isIos: boolean;
   isStandalone: boolean;
   saveApiBaseUrl: (value: string) => void;
+  saveLocalApiBaseUrl: (value: string) => void;
   refreshConnection: (value?: string) => Promise<ConnectionCheck>;
   setTheme: (value: Theme) => void;
   installApp: () => Promise<void>;
@@ -56,6 +58,7 @@ export function useAppContext(): AppContextValue {
 export function AppProviders({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("light");
   const [apiBaseUrl, setApiBaseUrl] = useState(getInitialApiBaseUrl);
+  const [localApiBaseUrl, setLocalApiBaseUrl] = useState(getInitialLocalApiBaseUrl);
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>(
     getInitialApiBaseUrl() ? "connecting" : "unconfigured",
   );
@@ -115,9 +118,11 @@ export function AppProviders({ children }: { children: ReactNode }) {
   useEffect(() => {
     let storedTheme: string | null = null;
     let savedUrl: string | null = null;
+    let savedLocalUrl: string | null = null;
     try {
       storedTheme = localStorage.getItem("zoi.theme");
       savedUrl = localStorage.getItem(API_URL_STORAGE_KEY);
+      savedLocalUrl = localStorage.getItem(LOCAL_API_URL_STORAGE_KEY);
     } catch {
       // The app remains usable if browser storage is disabled.
     }
@@ -127,6 +132,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     document.documentElement.style.colorScheme = savedTheme;
 
     const savedApiUrl = savedUrl === null ? getInitialApiBaseUrl() : normalizeApiBaseUrl(savedUrl);
+    const savedLocalApiUrl = savedLocalUrl === null ? getInitialLocalApiBaseUrl() : normalizeApiBaseUrl(savedLocalUrl);
     const initialUrl = process.env.NODE_ENV === "production" && savedApiUrl === "/api" && ENV_API_BASE_URL
       ? ENV_API_BASE_URL
       : savedApiUrl;
@@ -139,6 +145,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     }
     apiUrlRef.current = initialUrl;
     setApiBaseUrl(initialUrl);
+    setLocalApiBaseUrl(savedLocalApiUrl);
     setIsOnline(navigator.onLine);
     const ua = navigator.userAgent;
     setIsIos(/iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
@@ -208,6 +215,16 @@ export function AppProviders({ children }: { children: ReactNode }) {
     setApiBaseUrl(normalized);
   }, []);
 
+  const saveLocalApiBaseUrl = useCallback((value: string) => {
+    const normalized = normalizeApiBaseUrl(value);
+    try {
+      localStorage.setItem(LOCAL_API_URL_STORAGE_KEY, normalized);
+    } catch {
+      // The local API address still applies for this page session.
+    }
+    setLocalApiBaseUrl(normalized);
+  }, []);
+
   const setTheme = useCallback((value: Theme) => {
     setThemeState(value);
     document.documentElement.dataset.theme = value;
@@ -228,6 +245,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   const value = useMemo<AppContextValue>(() => ({
     apiBaseUrl,
+    localApiBaseUrl,
     connectionStatus,
     rootMessage,
     info,
@@ -237,11 +255,13 @@ export function AppProviders({ children }: { children: ReactNode }) {
     isIos,
     isStandalone,
     saveApiBaseUrl,
+    saveLocalApiBaseUrl,
     refreshConnection,
     setTheme,
     installApp,
   }), [
     apiBaseUrl,
+    localApiBaseUrl,
     connectionStatus,
     rootMessage,
     info,
@@ -251,6 +271,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     isIos,
     isStandalone,
     saveApiBaseUrl,
+    saveLocalApiBaseUrl,
     refreshConnection,
     setTheme,
     installApp,

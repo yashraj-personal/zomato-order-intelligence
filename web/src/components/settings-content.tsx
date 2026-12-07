@@ -23,20 +23,24 @@ function validHttpUrl(value: string): boolean {
 export function SettingsContent() {
   const {
     apiBaseUrl,
+    localApiBaseUrl,
     connectionStatus,
     info,
     isOnline,
     rootMessage,
     refreshConnection,
     saveApiBaseUrl,
+    saveLocalApiBaseUrl,
   } = useAppContext();
   const [draft, setDraft] = useState(apiBaseUrl);
+  const [localDraft, setLocalDraft] = useState(localApiBaseUrl);
   const [testing, setTesting] = useState(false);
   const [testMessage, setTestMessage] = useState("");
   const [urlError, setUrlError] = useState("");
   const testingRef = useRef(false);
 
   useEffect(() => setDraft(apiBaseUrl), [apiBaseUrl]);
+  useEffect(() => setLocalDraft(localApiBaseUrl), [localApiBaseUrl]);
 
   async function saveAndTest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -115,6 +119,29 @@ export function SettingsContent() {
           <p>GitHub Pages hosts only the static frontend. For live requests on the hosted site, deploy FastAPI separately, enter its public base URL in Settings, and allow the Pages site origin through backend CORS.</p>
           <div className="status-footnote"><Icon name="wifi" size={16} />Connection status comes from actual backend responses.</div>
         </aside>
+      </section>
+
+      <section className="surface-card local-api-settings-card">
+        <div className="section-heading"><div><span className="eyebrow">On-device assistant</span><h2>Local FastAPI address</h2></div></div>
+        <p>This address is saved in this browser only. Local AI works only while FastAPI is running on your own computer.</p>
+        <form onSubmit={(event) => {
+          event.preventDefault();
+          const normalized = localDraft.trim().replace(/\/+$/, "");
+          if (!normalized || !validHttpUrl(normalized)) {
+            setUrlError("Enter a complete http:// or https:// address, such as http://127.0.0.1:8000.");
+            return;
+          }
+          setUrlError("");
+          saveLocalApiBaseUrl(normalized);
+        }}>
+          <label className="field">
+            <span>Local API URL</span>
+            <input type="text" inputMode="url" value={localDraft} onChange={(event) => setLocalDraft(event.target.value)} placeholder="http://127.0.0.1:8000" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+            <small>Default: http://127.0.0.1:8000. Cloud credentials are never stored in this browser.</small>
+            {urlError && <small className="field-error" role="alert">{urlError}</small>}
+          </label>
+          <div className="form-actions"><button className="button button-primary" type="submit">Save local address</button></div>
+        </form>
       </section>
 
       <section className="content-section">

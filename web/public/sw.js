@@ -1,14 +1,31 @@
 const CACHE_PREFIX = "zoi-order-intelligence-";
-const CACHE_NAME = CACHE_PREFIX + "shell-v3";
+const CACHE_NAME = CACHE_PREFIX + "shell-v4";
 const BASE_PATH = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const OFFLINE_URL = BASE_PATH + "/offline/";
 const APP_ROUTES = ["/", "/eta/", "/cancellation/", "/support/", "/insights/", "/settings/", "/offline/"]
   .map((route) => BASE_PATH + route);
 
+async function precacheAppShell(cache) {
+  await cache.addAll(APP_ROUTES);
+  const assets = new Set();
+  for (const route of APP_ROUTES) {
+    const page = await cache.match(route);
+    if (!page) continue;
+    const html = await page.text();
+    for (const match of html.matchAll(/(?:src|href)=["']([^"']+)["']/g)) {
+      const asset = new URL(match[1], self.registration.scope);
+      if (asset.origin === self.location.origin && asset.pathname.startsWith(`${BASE_PATH}/_next/static/`)) {
+        assets.add(asset.href);
+      }
+    }
+  }
+  if (assets.size) await cache.addAll([...assets]);
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_ROUTES))
+      .then(precacheAppShell)
       .then(() => self.skipWaiting()),
   );
 });

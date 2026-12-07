@@ -1,0 +1,4 @@
+{
+  "threshold": 0.16,
+  "selection_rule": "maximize total correct classifications across 16 golden and 8 out-of-scope questions; ties choose the lower threshold"
+}
