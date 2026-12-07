@@ -233,6 +233,6 @@ The following are the observed one-line results for the documented commands in o
 | Live Uvicorn `/health` and `/info` requests | Both returned HTTP 200; health body `{"status":"ok"}`; process stopped. |
 | Final docs regeneration after live-server check | Completed; exit status 0. |
 
-## Work status
+### Work status
 
 Parts A–E are implemented and verified against saved models and preserved data, with the limitations documented in `reports/final_project_audit.md`: the brief reference counts differ from the unchanged generator output, per-request confidence is null, Docker used the allowed local-Uvicorn fallback, clean-room dependencies were not isolated, and the official history requirement is unmet. The authorized audit commit leaves five commits dated 2026-12-02, still below 12 commits over eight days. The existing `web/` directory and `.venv` were preserved.
