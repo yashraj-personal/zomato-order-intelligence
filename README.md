@@ -241,7 +241,7 @@ The following are the observed one-line results for the documented commands in o
 | Live Uvicorn `/health` and `/info` requests | Both returned HTTP 200; health body `{"status":"ok"}`; process stopped. |
 | Final docs regeneration after live-server check | Completed; exit status 0. |
 
-## Work status
+### Work status
 
 Parts A–E remain available with their saved data and models. API responses now include confidence values, and optional local/cloud support providers and a Vercel server frontend are included. Deterministic fallbacks remain available when model files, keys, or network access are absent. Current validation results and limitations are recorded in `docs/verification_log.md` and the Part D reports.
 
