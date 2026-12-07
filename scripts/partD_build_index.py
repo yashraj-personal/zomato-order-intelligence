@@ -28,10 +28,13 @@ def main() -> None:
     try:
         collection = client.get_collection(COLLECTION_NAME)
     except Exception:
-        collection = client.create_collection(COLLECTION_NAME, metadata={"hnsw:space": "cosine", "embedding_model": provider.name})
-    if (collection.metadata or {}).get("hnsw:space") != "cosine":
+        collection = client.create_collection(COLLECTION_NAME, metadata={"hnsw:space": "cosine", "distance_space": "cosine", "embedding_model": provider.name})
+    metadata = collection.metadata or {}
+    if metadata.get("hnsw:space", metadata.get("distance_space")) != "cosine":
         raise RuntimeError("Existing Chroma collection is not configured for cosine distance; left it untouched")
-    collection.modify(metadata={**(collection.metadata or {}), "hnsw:space": "cosine", "embedding_model": provider.name})
+    updated_metadata = {key: value for key, value in metadata.items() if key != "hnsw:space"}
+    updated_metadata.update({"embedding_model": provider.name, "distance_space": "cosine"})
+    collection.modify(metadata=updated_metadata)
     collection.upsert(
         ids=[doc["doc_id"] for doc in flattened],
         documents=[doc["indexed_text"] for doc in flattened],
@@ -73,7 +76,7 @@ def main() -> None:
         raise AssertionError(f"Persistent reload has {reloaded.count()} rows instead of 18")
     result = {
         "collection": COLLECTION_NAME,
-        "distance_space": collection.metadata.get("hnsw:space"),
+        "distance_space": (collection.metadata or {}).get("hnsw:space", (collection.metadata or {}).get("distance_space")),
         "count": collection.count(),
         "indexed_chunks": sum(len(doc["chunks"]) for doc in flattened),
         "embedding_backend": provider.name,

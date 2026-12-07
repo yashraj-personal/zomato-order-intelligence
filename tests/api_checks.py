@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from pathlib import Path
 import re
 import sys
@@ -64,6 +65,16 @@ def run_endpoint_and_equality_checks() -> dict:
         assert "part_d_support_assistant" in info["available_components"]
         print(f"GET /info: HTTP {response.status_code}; models, versions, threshold and features present.")
 
+        providers_response = client.get("/support/providers")
+        providers = providers_response.json()
+        assert providers_response.status_code == 200 and providers["offline"] is True
+        assert providers["providers"]["gemini"] == {"available": False, "reason": "offline"}
+        assert providers["providers"]["cloudflare"] == {"available": False, "reason": "offline"}
+        assert providers["providers"]["local_qwen"]["available"] is False
+        assert all(set(row) == {"available", "reason"} for row in providers["providers"].values())
+        assert "GEMINI_API_KEY" not in json.dumps(providers) and "CLOUDFLARE_API_TOKEN" not in json.dumps(providers)
+        print("GET /support/providers: HTTP 200; offline providers disabled with reasons; no credential values.")
+
         row = complete.iloc[0]
         payload = payload_for(row)
         response = client.post("/predict/eta", json=payload)
@@ -92,11 +103,24 @@ def run_endpoint_and_equality_checks() -> dict:
         response = client.post("/support/ask", json={"question": normal_question})
         support_result = response.json()
         assert response.status_code == 200
-        assert {"answer", "refused", "sources", "guardrail_decisions"}.issubset(support_result)
+        assert {"answer", "refused", "sources", "guardrail_decisions", "provider_used", "model", "fallback_used", "latency_ms"}.issubset(support_result)
         assert isinstance(support_result["sources"], list) and isinstance(support_result["guardrail_decisions"], dict)
         if not support_result["refused"]:
             assert support_result["sources"]
         print(f"POST /support/ask (in-scope): HTTP {response.status_code}; refused={support_result['refused']}; source_count={len(support_result['sources'])}.")
+
+        invalid_provider = client.post("/support/ask", json={"question": normal_question, "provider": "unknown"})
+        assert invalid_provider.status_code == 422
+        print("Invalid support provider: HTTP 422 as required.")
+        for provider_name in ("auto", "local_qwen", "gemini", "cloudflare", "stub"):
+            provider_result = client.post("/support/ask", json={"question": normal_question, "provider": provider_name})
+            assert provider_result.status_code == 200
+            provider_body = provider_result.json()
+            assert provider_body["provider_used"] == "stub" and isinstance(provider_body["fallback_used"], bool)
+            assert isinstance(provider_body["model"], str) and provider_body["latency_ms"] >= 0
+            assert provider_body["fallback_used"] is (provider_name != "stub")
+            assert "GEMINI_API_KEY" not in json.dumps(provider_body) and "CLOUDFLARE_API_TOKEN" not in json.dumps(provider_body)
+        print("Provider requests: auto, local_qwen, Gemini, Cloudflare, and stub all returned the safe offline path.")
 
         invalid_response = client.post("/predict/eta", json={**payload, "items": 0})
         assert invalid_response.status_code == 422
@@ -189,16 +213,27 @@ def verify_log_privacy() -> list[str]:
         assert set(record) == expected_keys
         assert record["endpoint"] in {"/predict/eta", "/predict/cancel-risk", "/support/ask"}
         assert isinstance(record["latency_ms"], (int, float)) and math.isfinite(record["latency_ms"])
-        assert record["confidence"] is None
+        confidence = record["confidence"]
+        # Existing ignored JSONL logs may contain records from the pre-confidence
+        # implementation; the fresh records from this run are checked below.
+        assert confidence is None or (isinstance(confidence, (int, float)) and math.isfinite(confidence) and 0.0 <= confidence <= 1.0)
         assert "question" not in raw.lower() and "customer_id" not in raw.lower() and "order_id" not in raw.lower()
         prediction = record["prediction"]
         if isinstance(prediction, dict):
             assert set(prediction).issubset({"eta_minutes", "cancellation_probability", "flag", "threshold", "refused", "source_count"})
             assert all(not isinstance(value, str) for value in prediction.values())
+            if confidence is not None and "cancellation_probability" in prediction:
+                probability = prediction["cancellation_probability"]
+                assert abs(confidence - max(probability, 1.0 - probability)) <= 1e-12
+            elif confidence is not None and "refused" in prediction:
+                assert confidence == (0.0 if prediction["refused"] else 1.0)
         else:
             assert prediction is None or isinstance(prediction, (int, float, bool))
+            if confidence is not None and record["endpoint"] == "/predict/eta" and isinstance(prediction, (int, float)):
+                assert abs(confidence - max(0.0, 1.0 - min(prediction / 120.0, 1.0))) <= 1e-12
     samples = lines[-20:]
     assert len(samples) == 20
+    assert all(isinstance(json.loads(raw)["confidence"], (int, float)) for raw in samples), "Fresh inference logs must contain confidence values"
     print(f"Prediction JSONL privacy check: {len(lines)} real lines parsed; exact safe schema; no request body, identifiers or free-text.")
     print("--- 20 sanitized real JSONL samples ---")
     print("\n".join(samples))
@@ -217,9 +252,13 @@ def main() -> int:
         "support_unavailable_fallback": fallback,
         "sample_log_lines": samples,
     }
-    output = ROOT / "reports" / "partE_api_results.json"
+    output = Path(os.getenv("ZOI_API_RESULTS_PATH", str(ROOT / "reports" / "partE_api_results.json")))
     output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    print(f"API checks: PASS; max_eta_abs_diff={endpoint_results['max_eta_abs_difference']:.3e}; max_cancellation_abs_diff={endpoint_results['max_cancellation_abs_difference']:.3e}; report=reports/partE_api_results.json.")
+    try:
+        output_label = output.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        output_label = str(output)
+    print(f"API checks: PASS; max_eta_abs_diff={endpoint_results['max_eta_abs_difference']:.3e}; max_cancellation_abs_diff={endpoint_results['max_cancellation_abs_difference']:.3e}; report={output_label}.")
     return 0
 
 

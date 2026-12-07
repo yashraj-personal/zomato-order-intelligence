@@ -116,7 +116,7 @@ def classify_ticket(text: str, prompt: str = "", predictor: Optional[Callable[[s
     """Return one of the six allowed categories, using fallback on invalid output."""
     return classify_ticket_detailed(text, prompt, predictor).category
 
-def evaluate_ticket_prompts(root):
+def evaluate_ticket_prompts(root, predictor: Optional[Callable[[str], str]] = None):
     """Evaluate zero/few-shot prompt variants on the exact official 100-row sample."""
     import re
     import pandas as pd
@@ -153,7 +153,7 @@ def evaluate_ticket_prompts(root):
         predictions = []
         invalid = 0
         for text in sample["text"].astype(str):
-            result = classify_ticket_detailed(text, prompt)
+            result = classify_ticket_detailed(text, prompt, predictor=predictor)
             predictions.append(result.category)
             invalid += int(result.invalid_output)
         precision, recall, f1, support = precision_recall_fscore_support(

@@ -127,5 +127,5 @@ def build_report(ticket: dict, stack, docs: list[dict], rank_rows: list[dict], m
       "- [x] Part D scripts and automated tests were run; Parts A-C and `/web` were not edited.",
       "", "### Limitations", "",
       "Triage, answer, and judge use deterministic stubs, dense retrieval uses TF-IDF, and no cross-encoder ran. The reranker row is identical to hybrid RRF. TF-IDF may miss semantic paraphrases; security checks are transparent heuristics, not a trained model. These fallbacks are identified and not presented as LLM/model results.", "",
-      "No Part E work was started. No commit or push was made.", ""]
+      "Subsequent authorized work adds optional provider and frontend paths; the deterministic fallback results above remain labelled as such.", ""]
     return "\n".join(L)

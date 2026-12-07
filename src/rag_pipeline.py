@@ -35,14 +35,20 @@ class SupportAssistant:
 
     @staticmethod
     def _grounded_numbers(answer: str, evidence_texts: Sequence[str]) -> bool:
-        """Reject any generated numeric value that the retrieved policy omits."""
+        """Reject numeric, currency, percentage, or duration spans absent from context."""
         clean = re.sub(r"\[ZPOL-[A-Z0-9-]+\]", "", answer)
-        answer_values = re.findall(r"(?<![A-Za-z])(?:INR\s*)?(\d[\d,]*(?:\.\d+)?)", clean, flags=re.I)
-        context_values = {
-            value.replace(",", "")
-            for value in re.findall(r"(?<![A-Za-z])(?:INR\s*)?(\d[\d,]*(?:\.\d+)?)", " ".join(evidence_texts), flags=re.I)
-        }
-        return all(value.replace(",", "") in context_values for value in answer_values)
+        span_pattern = re.compile(
+            r"(?<![A-Za-z0-9.])(?:INR\s*|₹\s*)?\d[\d,]*(?:\.\d+)?"
+            r"(?:\s*(?:%|percent|seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?))?",
+            flags=re.I,
+        )
+        normalize = lambda value: re.sub(r"\s+", " ", value.replace(",", "").lower()).strip()
+        answer_values = [normalize(value) for value in span_pattern.findall(clean)]
+        normalized_context = normalize(" ".join(evidence_texts))
+        return all(
+            re.search(rf"(?<![A-Za-z0-9.]){re.escape(value)}(?![A-Za-z0-9]|\.\d)", normalized_context, flags=re.I)
+            for value in answer_values
+        )
 
     def _result(self, answer: str, refused: bool, sources: list[str], guard: dict,
                 provider_used: str, model: str, fallback_used: bool, latency_ms: float) -> dict:

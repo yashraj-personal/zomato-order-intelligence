@@ -27,7 +27,8 @@ def open_collection(root: Path):
         if "does not exist" not in str(exc).lower() and "not found" not in str(exc).lower():
             raise
         raise RuntimeError("Chroma collection is missing; run scripts/partD_build_index.py first") from exc
-    space = (collection.metadata or {}).get("hnsw:space")
+    metadata = collection.metadata or {}
+    space = metadata.get("hnsw:space", metadata.get("distance_space"))
     if space != "cosine":
         raise RuntimeError(f"Chroma collection must use cosine distance; found {space!r}")
     return client, collection
@@ -81,9 +82,11 @@ class RetrievalStack:
                 # A persisted MiniLM index cannot be queried with TF-IDF vectors.
                 # Rebuild only the ignored local Chroma cache using the documented fallback.
                 self.embedding_provider = TfidfEmbeddingProvider([d["indexed_text"] for d in self.documents])
-                self.collection.modify(metadata={**(self.collection.metadata or {}),
-                                                 "hnsw:space": "cosine",
-                                                 "embedding_model": self.embedding_provider.name})
+                updated_metadata = {key: value for key, value in (self.collection.metadata or {}).items()
+                                    if key != "hnsw:space"}
+                updated_metadata.update({"distance_space": "cosine",
+                                         "embedding_model": self.embedding_provider.name})
+                self.collection.modify(metadata=updated_metadata)
                 self.collection.upsert(
                     ids=[doc["doc_id"] for doc in self.documents],
                     documents=[doc["indexed_text"] for doc in self.documents],

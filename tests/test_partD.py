@@ -77,7 +77,7 @@ class PartDTests(unittest.TestCase):
 
     def test_chroma_cosine_metadata_persistence_and_upsert(self):
         self.assertEqual(self.collection.count(), 18)
-        self.assertEqual(self.collection.metadata["hnsw:space"], "cosine")
+        self.assertEqual(self.collection.metadata.get("hnsw:space", self.collection.metadata.get("distance_space")), "cosine")
         vector = self.provider.encode(["refund cancelled order"])
         result = self.collection.query(query_embeddings=vector.tolist(), n_results=3,
             where={"category": "RF"}, include=["documents", "metadatas", "distances"])
@@ -155,6 +155,14 @@ class PartDTests(unittest.TestCase):
         self.assertEqual(guard_output(None, [], [])["answer"], REFUSAL)
         self.assertEqual(guard_output(REFUSAL, [], [])["answer"], REFUSAL)
         self.assertEqual(sanitize_response(REFUSAL), REFUSAL)
+
+    def test_grounding_requires_exact_duration_and_currency_spans(self):
+        self.assertTrue(SupportAssistant._grounded_numbers("Refunds take 5 to 7 working days.", ["Refunds are completed within 5 to 7 working days."]))
+        self.assertFalse(SupportAssistant._grounded_numbers("Refunds take 5 hours.", ["Refunds are completed within 5 to 7 working days."]))
+        self.assertTrue(SupportAssistant._grounded_numbers("The maximum refund is INR 200.", ["The maximum refund is INR 200."]))
+        self.assertFalse(SupportAssistant._grounded_numbers("The maximum refund is INR 200.", ["The maximum refund is INR 20."]))
+        self.assertFalse(SupportAssistant._grounded_numbers("The maximum refund is INR 200.", ["The maximum refund is INR 2000."]))
+        self.assertFalse(SupportAssistant._grounded_numbers("The maximum refund is INR 200.", ["The maximum refund is INR 200.50."]))
 
     def test_rag_answer_and_injection_refusal(self):
         public_result = app_answer("What is the capital of France?")

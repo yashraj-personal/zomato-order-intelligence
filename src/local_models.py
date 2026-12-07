@@ -44,8 +44,9 @@ def create_cross_encoder(root: Path) -> CrossEncoderReranker | None:
     if local.is_dir() and str(local) not in {name for name, _ in candidates}:
         candidates.append((str(local), True))
     if os.getenv("ZOI_OFFLINE") != "1":
-        hub = configured if configured and ("/" in configured or configured.startswith("@")) else CrossEncoderReranker.name
-        if not Path(hub).is_dir():
+        configured_path = Path(configured) if configured else None
+        hub = configured if configured and configured_path and not configured_path.is_dir() and ("/" in configured or configured.startswith("@")) else CrossEncoderReranker.name
+        if hub not in {name for name, _ in candidates}:
             candidates.append((hub, False))
     for model_name, local_only in candidates:
         try:

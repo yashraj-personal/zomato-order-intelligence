@@ -30,3 +30,4 @@ temp/
 # Existing web build caches
 web/node_modules/
 web/.next/
+work/

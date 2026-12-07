@@ -296,4 +296,4 @@ Eight answers were manually graded: I reviewed the first eight actual assistant 
 
 Triage, answer, and judge use deterministic stubs, dense retrieval uses TF-IDF, and no cross-encoder ran. The reranker row is identical to hybrid RRF. TF-IDF may miss semantic paraphrases; security checks are transparent heuristics, not a trained model. These fallbacks are identified and not presented as LLM/model results.
 
-No Part E work was started. No commit or push was made.
+Subsequent authorized work adds optional provider and frontend paths. The deterministic fallback results above remain labelled as such; see the separate real-model report for model availability and evaluation status.

@@ -23,8 +23,36 @@ def configured_model() -> str:
 
 
 def model_is_present() -> bool:
+    return any(_model_weights_present(path) for path in _local_candidates())
+
+
+def _model_weights_present(path: Path) -> bool:
+    """Ignore tokenizer-only/incomplete folders left by interrupted downloads."""
+    if not path.is_dir():
+        return False
+    if any(file.is_file() and file.stat().st_size > 0 for pattern in ("model*.safetensors", "pytorch_model*.bin") for file in path.glob(pattern)):
+        return True
+    for index_name in ("model.safetensors.index.json", "pytorch_model.bin.index.json"):
+        index_path = path / index_name
+        if not index_path.is_file():
+            continue
+        try:
+            import json
+            weight_map = json.loads(index_path.read_text(encoding="utf-8")).get("weight_map", {})
+            shards = {path / str(name) for name in weight_map.values()}
+            if shards and all(shard.is_file() and shard.stat().st_size > 0 for shard in shards):
+                return True
+        except (OSError, ValueError, TypeError):
+            continue
+    return False
+
+
+def _local_candidates() -> list[Path]:
     configured = Path(configured_model())
-    return configured.is_dir() or DEFAULT_LOCAL_PATH.is_dir()
+    candidates = [configured]
+    if configured != DEFAULT_LOCAL_PATH:
+        candidates.append(DEFAULT_LOCAL_PATH)
+    return candidates
 
 
 def enabled() -> bool:
@@ -37,21 +65,24 @@ def _load():
         if _model is not None and _tokenizer is not None:
             return _tokenizer, _model, _loaded_name
         try:
+            os.environ.setdefault("HF_HUB_ETAG_TIMEOUT", "5")
+            os.environ.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "5")
             import torch
             from transformers import AutoModelForCausalLM, AutoTokenizer
+            torch.manual_seed(42)
             configured = configured_model()
             local_path = Path(configured)
             local_only = is_offline()
-            if local_path.is_dir():
+            if _model_weights_present(local_path):
                 load_name = str(local_path)
                 local_only = True
-            elif DEFAULT_LOCAL_PATH.is_dir():
+            elif _model_weights_present(DEFAULT_LOCAL_PATH):
                 load_name = str(DEFAULT_LOCAL_PATH)
                 local_only = True
             elif local_only:
                 raise FileNotFoundError("local model is missing")
             else:
-                load_name = configured if "/" in configured else MODEL_NAME
+                load_name = configured if "/" in configured and not local_path.exists() else MODEL_NAME
             torch.set_num_threads(max(1, min(4, os.cpu_count() or 1)))
             tokenizer = AutoTokenizer.from_pretrained(load_name, local_files_only=local_only)
             model = AutoModelForCausalLM.from_pretrained(load_name, local_files_only=local_only)

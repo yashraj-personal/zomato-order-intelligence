@@ -192,11 +192,10 @@ def _model_candidates(root: Path, env_name: str, local_folder: str, hub_name: st
     default_local = root / "models_local" / local_folder
     if default_local.is_dir() and str(default_local) not in {name for name, _ in candidates}:
         candidates.append((str(default_local), True))
-    if configured and ("/" in configured or configured.startswith("@")) and not configured_path.is_dir():
-        if not _offline():
-            candidates.append((configured, False))
-    elif not _offline():
-        candidates.append((hub_name, False))
+    if not _offline():
+        hub_candidate = configured if configured and not configured_path.is_dir() and ("/" in configured or configured.startswith("@")) else hub_name
+        if hub_candidate not in {name for name, _ in candidates}:
+            candidates.append((hub_candidate, False))
     return candidates
 
 
