@@ -2,11 +2,29 @@
 
 ## Running locally vs the live site
 
-Everything graded in this repository (Parts A to E) runs fully locally with the commands below and does not need any link. The hosted AI chatbot is an optional extra. If you run the project locally, the cloud AI models (Gemini and Cloudflare Workers AI) will not work because their private API keys are not included in this repository, and the local Qwen model needs a separate download of about 1 GB, so a plain local run answers with the built-in fallback assistant or, once the models are downloaded, with local Qwen. To test the complete working frontend with the live AI models, visit: LIVE_SITE_URL_PLACEHOLDER.
+Everything graded in this repository (Parts A to E) runs locally with the commands below and requires no hosted site or API key. The hosted AI chatbot is optional. On a plain local run, Gemini and Cloudflare Workers AI are unavailable without server-side credentials; the support assistant uses its built-in fallback, or local Qwen after the model files are downloaded.
+
+**Live working site:** ______________________________________________
 
 For the full offline local assistant, run `PYTHONPATH=. python scripts/setup_local_models.py` once while online (about 1 GB for the three model folders). Set `ZOI_OFFLINE=1` afterward; the FastAPI app, graded scripts, and web static export use only local files and deterministic fallbacks. The optional cross-encoder is `cross-encoder/ms-marco-MiniLM-L-6-v2`.
 
 Part A creates the official synthetic datasets, cleans and audits the orders, makes the shared stratified split, and records the required exploratory and statistical results. Part B trains the delivery-time regressor, cancellation-risk classifier, and neural challenger using that preserved split. Part C implements customer segmentation, anomaly detection, and recommendations. Part D adds support-ticket triage and a guarded retrieval-based policy assistant. Part E adds serving, release gates, monitoring, drift, responsible-AI analysis, documentation, and Docker packaging around Parts A–D.
+
+## Optional capabilities
+
+The core coursework runs without these add-ons. They extend the local project and web app:
+
+| Capability | What it provides | How to use it |
+| --- | --- | --- |
+| Local language models | Qwen2.5-0.5B-Instruct for answer generation, all-MiniLM-L6-v2 for embeddings, and `cross-encoder/ms-marco-MiniLM-L-6-v2` for reranking. The download is about 1 GB total. | Run `PYTHONPATH=. python scripts/setup_local_models.py` once while online. Set `LOCAL_QWEN_ENABLED=1` to select Qwen and `ZOI_OFFLINE=1` to require local files and disable cloud calls. |
+| Provider selection | The chat UI offers Auto, Gemini, Cloudflare Workers AI, and local Qwen; the FastAPI contract also accepts the deterministic extractive stub. The Auto chain tries configured cloud providers, then enabled local Qwen, then the fallback. Responses report provider, model, latency, and fallback status. | Start the FastAPI service and use the provider selector in the chat header. Check `GET /support/providers` for availability. |
+| Optional cloud generation | Gemini and Cloudflare Workers AI add hosted text generation. They are not required by scripts, tests, or release gates. | Set `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_API_TOKEN` only in the server environment. `GEMINI_MODEL` and `CLOUDFLARE_AI_MODEL` are optional. Without credentials, those providers are unavailable and the fallback remains active. |
+| Vercel server API | The Next.js server routes expose health, model info, predictions, and support without a separate Python service; model artifacts are exported from the saved Python pipelines and checked with a parity fixture. | Import with Root Directory `web`, configure server-only provider variables if desired, and redeploy. Re-export artifacts with `PYTHONPATH=. python web/tools/export_models.py`, then run the web parity tests. |
+| Static web export | A static build for GitHub Pages and Capacitor, with a service-worker app shell for offline page loading. | Use `npm run build:static` in `web/`; use the server build `npm run build` for Vercel. Local development proxies `/api/*` to FastAPI. |
+| Guarded policy assistant | Input and output checks, retrieval over policy documents, a relevance gate, grounding validation, source ids, and masking of sensitive values. Local deterministic retrieval and answer fallbacks remain available. | Build the local policy index with `PYTHONPATH=. python scripts/partD_build_index.py`; run the Part D tests and API checks described below. |
+| Operations and responsible AI | Release gates, API monitoring, drift and fairness checks, model cards, structured prediction logging, and Docker packaging. | See `mlops/`, `docs/`, and the Part E commands below. Offline Docker use can mount `models_local/` and set `ZOI_OFFLINE=1`. |
+
+Keep API credentials out of source control and out of every `NEXT_PUBLIC_*` variable. The frontend's optional local API address is `NEXT_PUBLIC_LOCAL_API_URL` (default `http://127.0.0.1:8000`) and can also be edited in Settings. `ZOI_CORS_ORIGINS` extends the backend's existing allowed origins; it does not replace them.
 
 ## Problem and system overview
 
@@ -25,7 +43,7 @@ Part B's selected saved models are a Lasso ETA regressor and Logistic Regression
 
 ## Part A scope
 
-The data generator is the script printed in the official capstone brief, preserved without logic or seed changes. It uses seed 2026. The Part A cleaner applies duplicate removal, string normalization, explicit type correction, and impossible-value removal in that order. Training and test data are split with seed 42 before outlier fences, imputation, EDA, or hypothesis testing. Fences and imputation values are learned from training rows only.
+The data generator uses seed 2026. Its order-value expression now matches the formula printed in the official capstone brief: clip the per-item price before multiplying by item count. A verification run of that formula still printed a 0.0528 cancellation rate, while the brief states 0.0653; the existing generated data, reports, and models were preserved, so that reference-rate discrepancy remains explicit rather than being tuned or presented as resolved. If intentionally regenerating data, rerun the downstream Part A–E pipeline before relying on saved results. The Part A cleaner applies duplicate removal, string normalization, explicit type correction, and impossible-value removal in that order. Training and test data are split with seed 42 before outlier fences, imputation, EDA, or hypothesis testing. Fences and imputation values are learned from training rows only.
 
 The existing local `.venv` was preserved in place. Part B dependencies were installed into it without changing NumPy 2.5.5 or pandas 3.1.2. Part A's statistical-test calculations use small self-contained implementations and the Python standard library.
 
@@ -102,7 +120,7 @@ $env:PYTHONPATH="."
 .\.venv\Scripts\python.exe scripts\partA_clean_and_audit.py
 ```
 
-The first command prints generated record counts. The second prints the cleaned row count, train/test sizes, outlier flags, imputation status, successful merge checks, maximum Pandas/NumPy difference, four statistical-test results, confidence interval, and the final assertion status. Exact measured results are in `reports/partA_data_audit.md` and are calculated at execution time rather than copied from reference values.
+The first command regenerates files under `data/`; preserve a copy of the current files before intentionally running it. The second prints the cleaned row count, train/test sizes, outlier flags, imputation status, successful merge checks, maximum Pandas/NumPy difference, four statistical-test results, confidence interval, and the final assertion status. Exact measured results for the committed dataset are in `reports/partA_data_audit.md` and are calculated at execution time rather than copied from reference values.
 
 ## Reproduce Part B
 
