@@ -64,6 +64,7 @@ export interface ProviderAvailability {
 export interface SupportProviderStatus {
   offline: boolean;
   providers: Record<SupportProvider, ProviderAvailability>;
+  models?: { gemini: string; cloudflare: string };
 }
 
 export interface SupportResponse {

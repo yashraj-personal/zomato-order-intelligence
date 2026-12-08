@@ -218,7 +218,12 @@ export function getSupportProviders(baseUrl: string, signal?: AbortSignal): Prom
       return [name, { available: provider.available, reason: requireString(provider.reason, name + " reason") }];
     })) as SupportProviderStatus["providers"];
     if (typeof data.offline !== "boolean") throw new ApiError("The backend returned an invalid offline status.", 0, "invalid_response");
-    return { offline: data.offline, providers };
+    const models = isRecord(data.models)
+      && typeof data.models.gemini === "string"
+      && typeof data.models.cloudflare === "string"
+      ? { gemini: data.models.gemini, cloudflare: data.models.cloudflare }
+      : undefined;
+    return { offline: data.offline, providers, ...(models ? { models } : {}) };
   }, { signal }, 2_500);
 }
 

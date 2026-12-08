@@ -3,6 +3,7 @@ import { getPolicies } from "./prediction.ts";
 import { supportSuggestions } from "../lib/support-suggestions.ts";
 
 export const SUPPORT_REFUSAL = "I don't have information about that. Please contact support.";
+const DEFAULT_CLOUDFLARE_MODEL = "@cf/zai-org/glm-4.7-flash";
 function configuredGeminiModel(value: string | undefined): string {
   const model = value?.trim();
   if (!model) return "gemini-3.5-flash-lite";
@@ -14,10 +15,7 @@ function configuredGeminiModel(value: string | undefined): string {
   return model;
 }
 function configuredCloudflareModel(value: string | undefined): string {
-  const model = value?.trim();
-  if (!model) return "xai/grok-4.7";
-  if (/^(?:grok\s*4(?:\.7)?|xai\/grok-4\.7)$/i.test(model)) return "xai/grok-4.7";
-  return model;
+  return value?.trim() || DEFAULT_CLOUDFLARE_MODEL;
 }
 function cloudflareRunModelPath(model: string): string {
   return model.split("/").map((part) => encodeURIComponent(part).replace(/%40/gi, "@")).join("/");
@@ -57,9 +55,11 @@ function providerAvailable(name: "gemini" | "cloudflare"): ProviderAvailability 
   if (name === "gemini") return process.env.GEMINI_API_KEY
     ? { available: true, reason: "configured; response unverified" }
     : { available: false, reason: "key not set" };
-  return process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN
-    ? { available: true, reason: "configured; response unverified" }
-    : { available: false, reason: "key not set" };
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim() ?? "";
+  const apiToken = process.env.CLOUDFLARE_API_TOKEN?.trim() ?? "";
+  if (!accountId || !apiToken) return { available: false, reason: "key not set" };
+  if (!/^[a-f\d]{32}$/i.test(accountId)) return { available: false, reason: "invalid account ID format" };
+  return { available: true, reason: "configured; response unverified" };
 }
 
 export function supportProviderStatus() {
@@ -67,6 +67,7 @@ export function supportProviderStatus() {
   const cloudflare = providerAvailable("cloudflare");
   return {
     offline: process.env.ZOI_OFFLINE === "1",
+    models: { gemini: GEMINI_MODEL, cloudflare: CLOUDFLARE_MODEL },
     providers: {
       auto: { available: true, reason: "automatic provider chain enabled" },
       local_qwen: { available: false, reason: "server mode" },
@@ -262,15 +263,19 @@ async function fetchWithProvider(provider: "gemini" | "cloudflare", prompt: stri
     headers = { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY! };
     body = { contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, maxOutputTokens: 150 } };
   } else {
-    const account = process.env.CLOUDFLARE_ACCOUNT_ID!;
-    const usesChatCompletions = CLOUDFLARE_MODEL.startsWith("xai/");
-    url = usesChatCompletions
-      ? `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account)}/ai/v1/chat/completions`
-      : `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account)}/ai/run/${cloudflareRunModelPath(CLOUDFLARE_MODEL)}`;
-    headers = { "Content-Type": "application/json", Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN!}` };
-    body = usesChatCompletions
-      ? { model: CLOUDFLARE_MODEL, messages: [{ role: "user", content: prompt }], max_tokens: 150, temperature: 0.1 }
-      : { messages: [{ role: "user", content: prompt }], max_tokens: 150, temperature: 0.1 };
+    const account = process.env.CLOUDFLARE_ACCOUNT_ID!.trim();
+    const apiToken = process.env.CLOUDFLARE_API_TOKEN!.trim();
+    const usesWorkersAIRun = CLOUDFLARE_MODEL.startsWith("@cf/") || CLOUDFLARE_MODEL.startsWith("@hf/");
+    url = usesWorkersAIRun
+      ? `https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${cloudflareRunModelPath(CLOUDFLARE_MODEL)}`
+      : `https://api.cloudflare.com/client/v4/accounts/${account}/ai/v1/chat/completions`;
+    headers = { "Content-Type": "application/json", Authorization: `Bearer ${apiToken}` };
+    body = {
+      ...(!usesWorkersAIRun ? { model: CLOUDFLARE_MODEL } : {}),
+      messages: [{ role: "user", content: prompt }],
+      max_tokens: 150,
+      temperature: 0.1,
+    };
   }
   try {
     let response: Response | null = null;

@@ -14,9 +14,6 @@ DEFAULT_MODEL = "@cf/zai-org/glm-4.7-flash"
 
 def model_name() -> str:
     configured_model = os.getenv("CLOUDFLARE_AI_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL
-    normalized = configured_model.casefold().replace(" ", "")
-    if normalized in {"grok4.7", "xai/grok-4.7"}:
-        return "xai/grok-4.7"
     return configured_model
 
 
@@ -33,18 +30,17 @@ def generate(messages, max_new_tokens: int, temperature: float) -> GenResult:
         return GenResult("", "cloudflare", model, 0.0, "offline")
     if not account or not token:
         return GenResult("", "cloudflare", model, 0.0, "credentials_missing")
-    uses_chat_completions = model.startswith("xai/")
+    uses_workers_ai_run = model.startswith(("@cf/", "@hf/"))
     payload = {
         "messages": messages,
         "max_tokens": min(150, max(1, int(max_new_tokens))),
         "temperature": min(0.2, max(0.0, float(temperature))),
     }
-    if uses_chat_completions:
+    if uses_workers_ai_run:
+        url = "https://api.cloudflare.com/client/v4/accounts/" + quote(account, safe="") + "/ai/run/" + quote(model, safe="@/")
+    else:
         payload["model"] = model
         url = "https://api.cloudflare.com/client/v4/accounts/" + quote(account, safe="") + "/ai/v1/chat/completions"
-    else:
-        payload["seed"] = 42
-        url = "https://api.cloudflare.com/client/v4/accounts/" + quote(account, safe="") + "/ai/run/" + quote(model, safe="@/")
     result, error = post_json(url, payload, {"Authorization": "Bearer " + token})
     text = ""
     if isinstance(result, dict):

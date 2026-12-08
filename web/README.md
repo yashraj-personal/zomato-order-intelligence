@@ -10,7 +10,7 @@ The frontend is a Next.js app that calls the repository's FastAPI backend for li
 
 ## Vercel environment variables
 
-Deploy the `web/` directory as the Vercel project root. Keep `NEXT_PUBLIC_API_BASE_URL=/api`; the app's server routes handle hosted requests. Set provider credentials only as server environment variables (never prefix them with `NEXT_PUBLIC_`): `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_API_TOKEN`. The supported model IDs are `GEMINI_MODEL=gemini-3.5-flash-lite` and `CLOUDFLARE_AI_MODEL=xai/grok-4.7`. Google lists Gemini 3.6 Flash and Gemini 3.5 Flash-Lite as separate models; there is no `gemini-3.6-flash-lite` model ID.
+Deploy the `web/` directory as the Vercel project root. Keep `NEXT_PUBLIC_API_BASE_URL=/api`; the app's server routes handle hosted requests. Set provider credentials only as server environment variables (never prefix them with `NEXT_PUBLIC_`): `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_API_TOKEN`. The default model IDs are `GEMINI_MODEL=gemini-3.5-flash-lite` and `CLOUDFLARE_AI_MODEL=@cf/zai-org/glm-4.7-flash`. Google lists Gemini 3.6 Flash and Gemini 3.5 Flash-Lite as separate models; there is no `gemini-3.6-flash-lite` model ID.
 
 ## Run the frontend and backend locally
 

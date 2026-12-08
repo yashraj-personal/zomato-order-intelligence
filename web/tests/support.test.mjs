@@ -187,14 +187,16 @@ test("invalid provider is a validation error and status contains no credential v
   const checked = validateSupportBody({ question: "Refund status", provider: "not-a-provider" });
   assert.equal(checked.data, undefined);
   assert.equal(checked.details[0].loc.join("."), "body.provider");
-  const status = JSON.stringify(supportProviderStatus());
+  const providerStatus = supportProviderStatus();
+  assert.equal(typeof providerStatus.models?.cloudflare, "string");
+  const status = JSON.stringify(providerStatus);
   assert.doesNotMatch(status, /api[_-]?key|bearer|token\s*:/i);
 });
 
-test("Cloudflare Grok uses the chat-completions endpoint and parses the answer", async (t) => {
+test("Cloudflare status rejects malformed account ID without exposing credentials", (t) => {
   const previousAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
   const previousToken = process.env.CLOUDFLARE_API_TOKEN;
-  process.env.CLOUDFLARE_ACCOUNT_ID = "test-account";
+  process.env.CLOUDFLARE_ACCOUNT_ID = "not-an-account-id";
   process.env.CLOUDFLARE_API_TOKEN = "test-token";
   t.after(() => {
     if (previousAccount === undefined) delete process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -202,11 +204,34 @@ test("Cloudflare Grok uses the chat-completions endpoint and parses the answer",
     if (previousToken === undefined) delete process.env.CLOUDFLARE_API_TOKEN;
     else process.env.CLOUDFLARE_API_TOKEN = previousToken;
   });
+  assert.deepEqual(supportProviderStatus().providers.cloudflare, {
+    available: false,
+    reason: "invalid account ID format",
+  });
+  assert.doesNotMatch(JSON.stringify(supportProviderStatus()), /test-token/);
+});
 
+test("Cloudflare xAI model uses the chat-completions endpoint and parses the answer", async (t) => {
+  const previousAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const previousToken = process.env.CLOUDFLARE_API_TOKEN;
+  const previousModel = process.env.CLOUDFLARE_AI_MODEL;
+  process.env.CLOUDFLARE_ACCOUNT_ID = "0123456789abcdef0123456789abcdef";
+  process.env.CLOUDFLARE_API_TOKEN = "test-token";
+  process.env.CLOUDFLARE_AI_MODEL = "xai/grok-4.7";
+  t.after(() => {
+    if (previousAccount === undefined) delete process.env.CLOUDFLARE_ACCOUNT_ID;
+    else process.env.CLOUDFLARE_ACCOUNT_ID = previousAccount;
+    if (previousToken === undefined) delete process.env.CLOUDFLARE_API_TOKEN;
+    else process.env.CLOUDFLARE_API_TOKEN = previousToken;
+    if (previousModel === undefined) delete process.env.CLOUDFLARE_AI_MODEL;
+    else process.env.CLOUDFLARE_AI_MODEL = previousModel;
+  });
+
+  const { answerSupport: answerWithXai } = await import(`../src/server/support.ts?xai-model-test=${Date.now()}`);
   const question = "How long will a full refund take for an order cancelled before acceptance?";
   const deterministic = await answerSupport(question, "stub");
   t.mock.method(globalThis, "fetch", async (input, init) => {
-    assert.equal(String(input), "https://api.cloudflare.com/client/v4/accounts/test-account/ai/v1/chat/completions");
+    assert.equal(String(input), "https://api.cloudflare.com/client/v4/accounts/0123456789abcdef0123456789abcdef/ai/v1/chat/completions");
     const body = JSON.parse(String(init?.body));
     assert.equal(body.model, "xai/grok-4.7");
     assert.equal(body.messages[0].role, "user");
@@ -216,18 +241,18 @@ test("Cloudflare Grok uses the chat-completions endpoint and parses the answer",
     });
   });
 
-  const result = await answerSupport(question, "cloudflare");
+  const result = await answerWithXai(question, "cloudflare");
   assert.equal(result.provider_used, "cloudflare");
   assert.equal(result.model, "xai/grok-4.7");
   assert.equal(result.fallback_used, false);
   assert.equal(result.answer, deterministic.answer);
 });
 
-test("Cloudflare Workers AI model IDs keep slashes as URL path separators", async (t) => {
+test("Cloudflare Workers AI calls the direct run endpoint with the configured model", async (t) => {
   const previousAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
   const previousToken = process.env.CLOUDFLARE_API_TOKEN;
   const previousModel = process.env.CLOUDFLARE_AI_MODEL;
-  process.env.CLOUDFLARE_ACCOUNT_ID = "test-account";
+  process.env.CLOUDFLARE_ACCOUNT_ID = "0123456789abcdef0123456789abcdef";
   process.env.CLOUDFLARE_API_TOKEN = "test-token";
   process.env.CLOUDFLARE_AI_MODEL = "@cf/zai-org/glm-4.7-flash";
   t.after(() => {
@@ -242,8 +267,12 @@ test("Cloudflare Workers AI model IDs keep slashes as URL path separators", asyn
   const { answerSupport: answerWithWorkersAI } = await import(`../src/server/support.ts?workers-ai-path-test=${Date.now()}`);
   const question = "How can I get a refund for a wrong or missing item?";
   const deterministic = await answerSupport(question, "stub");
-  t.mock.method(globalThis, "fetch", async (input) => {
-    assert.equal(String(input), "https://api.cloudflare.com/client/v4/accounts/test-account/ai/run/@cf/zai-org/glm-4.7-flash");
+  t.mock.method(globalThis, "fetch", async (input, init) => {
+    assert.equal(String(input), "https://api.cloudflare.com/client/v4/accounts/0123456789abcdef0123456789abcdef/ai/run/@cf/zai-org/glm-4.7-flash");
+    const body = JSON.parse(String(init?.body));
+    assert.equal(body.messages[0].content.includes(question), true);
+    assert.equal(body.messages[0].role, "user");
+    assert.equal(body.stream, undefined);
     return new Response(JSON.stringify({ result: { response: deterministic.answer } }), {
       status: 200,
       headers: { "Content-Type": "application/json" },
@@ -260,7 +289,7 @@ test("Cloudflare Workers AI model IDs keep slashes as URL path separators", asyn
 test("provider fallback reports an HTTP status without exposing credentials", async (t) => {
   const previousAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
   const previousToken = process.env.CLOUDFLARE_API_TOKEN;
-  process.env.CLOUDFLARE_ACCOUNT_ID = "test-account";
+  process.env.CLOUDFLARE_ACCOUNT_ID = "0123456789abcdef0123456789abcdef";
   process.env.CLOUDFLARE_API_TOKEN = "test-token";
   t.after(() => {
     if (previousAccount === undefined) delete process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -279,7 +308,7 @@ test("provider fallback reports an HTTP status without exposing credentials", as
 test("Cloudflare non-payment errors preserve only the numeric provider code", async (t) => {
   const previousAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
   const previousToken = process.env.CLOUDFLARE_API_TOKEN;
-  process.env.CLOUDFLARE_ACCOUNT_ID = "test-account";
+  process.env.CLOUDFLARE_ACCOUNT_ID = "0123456789abcdef0123456789abcdef";
   process.env.CLOUDFLARE_API_TOKEN = "test-token";
   t.after(() => {
     if (previousAccount === undefined) delete process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -299,7 +328,7 @@ test("Cloudflare non-payment errors preserve only the numeric provider code", as
 test("Cloudflare HTTP 402 is identified as a billing or payment failure", async (t) => {
   const previousAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
   const previousToken = process.env.CLOUDFLARE_API_TOKEN;
-  process.env.CLOUDFLARE_ACCOUNT_ID = "test-account";
+  process.env.CLOUDFLARE_ACCOUNT_ID = "0123456789abcdef0123456789abcdef";
   process.env.CLOUDFLARE_API_TOKEN = "test-token";
   t.after(() => {
     if (previousAccount === undefined) delete process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -318,7 +347,7 @@ test("Cloudflare HTTP 402 is identified as a billing or payment failure", async 
 test("Cloudflare HTTP 402 code 2021 is preserved for payment troubleshooting", async (t) => {
   const previousAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
   const previousToken = process.env.CLOUDFLARE_API_TOKEN;
-  process.env.CLOUDFLARE_ACCOUNT_ID = "test-account";
+  process.env.CLOUDFLARE_ACCOUNT_ID = "0123456789abcdef0123456789abcdef";
   process.env.CLOUDFLARE_API_TOKEN = "test-token";
   t.after(() => {
     if (previousAccount === undefined) delete process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -340,7 +369,7 @@ test("a cloud refusal for a verified preset uses its tested extractive answer", 
   const previousToken = process.env.CLOUDFLARE_API_TOKEN;
   process.env.GEMINI_API_KEY = "test-key";
   process.env.ZOI_OFFLINE = "0";
-  process.env.CLOUDFLARE_ACCOUNT_ID = "test-account";
+  process.env.CLOUDFLARE_ACCOUNT_ID = "0123456789abcdef0123456789abcdef";
   process.env.CLOUDFLARE_API_TOKEN = "test-token";
   assert.equal(supportProviderStatus().providers.gemini.available, true);
   t.after(() => {

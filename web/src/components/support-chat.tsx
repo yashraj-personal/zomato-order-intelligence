@@ -46,6 +46,9 @@ function shortProviderReason(status: ProviderAvailability): string {
 
 function fallbackReasonLabel(reason: string): string {
   const cloudflareRequest = reason.match(/^cloudflare_http_(\d{3})_(\d{1,8})$/);
+  if (cloudflareRequest?.[2] === "7000") {
+    return "Cloudflare could not route this request (error 7000). Check the active Cloudflare Account ID and model ID.";
+  }
   if (cloudflareRequest?.[2] === "5007") {
     return "Cloudflare does not recognize this model ID (error 5007). Check CLOUDFLARE_AI_MODEL.";
   }
@@ -236,7 +239,10 @@ export function SupportChat() {
         : status.available
         ? status.reason.startsWith("configured;") ? option.value === "cloudflare" ? "Keys set · unverified" : "Configured" : "Ready"
           : option.value === "local_qwen" && status.reason === "server not running" ? "Start local API" : "Unavailable";
-    return { ...option, status, available, state };
+    const description = option.value === "cloudflare" && providers.models?.cloudflare
+      ? `Workers AI · ${providers.models.cloudflare}`
+      : option.description;
+    return { ...option, description, status, available, state };
   });
 
   return (
