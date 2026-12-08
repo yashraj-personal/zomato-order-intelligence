@@ -80,6 +80,8 @@ export function SupportChat() {
   const [providerChoice, setProviderChoice] = useState<Exclude<SupportProvider, "stub">>("auto");
   const [providers, setProviders] = useState<SupportProviderStatus>(UNAVAILABLE_STATUS);
   const [localProviders, setLocalProviders] = useState<SupportProviderStatus>(UNAVAILABLE_STATUS);
+  const [providersLoaded, setProvidersLoaded] = useState(false);
+  const [localProvidersLoaded, setLocalProvidersLoaded] = useState(false);
   const savedChoiceLoaded = useRef(false);
   const lastMessage = useRef<HTMLDivElement | null>(null);
   const requestController = useRef<AbortController | null>(null);
@@ -111,14 +113,22 @@ export function SupportChat() {
 
   useEffect(() => {
     let active = true;
-    async function loadProviderStatus() {
-      const [onlineResult, localResult] = await Promise.all([
-        apiBaseUrl ? getSupportProviders(apiBaseUrl).catch(() => null) : Promise.resolve(null),
-        localApiBaseUrl ? getSupportProviders(localApiBaseUrl).catch(() => null) : Promise.resolve(null),
-      ]);
+    setProvidersLoaded(false);
+    setLocalProvidersLoaded(false);
+    const onlineRequest = apiBaseUrl ? getSupportProviders(apiBaseUrl).catch(() => null) : Promise.resolve(null);
+    const localRequest = localApiBaseUrl ? getSupportProviders(localApiBaseUrl).catch(() => null) : Promise.resolve(null);
+    void onlineRequest.then((result) => {
       if (!active) return;
-      setProviders(onlineResult ?? UNAVAILABLE_STATUS);
-      setLocalProviders(localResult ?? UNAVAILABLE_STATUS);
+      setProviders(result ?? UNAVAILABLE_STATUS);
+      setProvidersLoaded(true);
+    });
+    void localRequest.then((result) => {
+      if (!active) return;
+      setLocalProviders(result ?? UNAVAILABLE_STATUS);
+      setLocalProvidersLoaded(true);
+    });
+    void Promise.all([onlineRequest, localRequest]).then(([onlineResult, localResult]) => {
+      if (!active) return;
       if (!savedChoiceLoaded.current) {
         const offlineMode = !isOnline || onlineResult?.offline === true || localResult?.offline === true;
         const defaultChoice = offlineMode ? "local_qwen" : "auto";
@@ -126,8 +136,7 @@ export function SupportChat() {
         savedChoiceLoaded.current = true;
         try { localStorage.setItem(PROVIDER_STORAGE_KEY, defaultChoice); } catch { /* Session preference remains active. */ }
       }
-    }
-    void loadProviderStatus();
+    });
     return () => { active = false; };
   }, [apiBaseUrl, localApiBaseUrl, isOnline]);
 
@@ -139,6 +148,11 @@ export function SupportChat() {
     setFailedRequest(null);
     if ([...text].length > 1200) {
       setError("Keep your question under 1,200 characters.");
+      return;
+    }
+    const selectedProviderLoading = providerChoice === "local_qwen" ? !localProvidersLoaded : providerChoice !== "auto" && !providersLoaded;
+    if (selectedProviderLoading) {
+      setError("Checking the selected support provider. Try again in a moment.");
       return;
     }
     const useLocal = providerChoice === "local_qwen";
@@ -220,6 +234,7 @@ export function SupportChat() {
   }
 
   const latestResponse = [...messages].reverse().find((message) => message.role === "assistant" && message.response)?.response;
+  const selectedProviderLoading = providerChoice === "local_qwen" ? !localProvidersLoaded : providerChoice !== "auto" && !providersLoaded;
 
   function chooseProvider(value: Exclude<SupportProvider, "stub">) {
     setProviderChoice(value);
@@ -227,15 +242,18 @@ export function SupportChat() {
   }
 
   const providerChoices = providerOptions.map((option) => {
+    const loading = option.value === "local_qwen" ? !localProvidersLoaded : option.value !== "auto" && !providersLoaded;
     const status = option.value === "local_qwen"
       ? localProviders.providers.local_qwen
       : providers.providers[option.value];
     const cloudUnavailable = (option.value === "gemini" || option.value === "cloudflare") && !isOnline;
-    const available = option.value === "auto" || (status.available && !cloudUnavailable);
+    const available = option.value === "auto" || (!loading && status.available && !cloudUnavailable);
     const state = option.value === "auto"
       ? "Smart routing"
       : cloudUnavailable
         ? "Needs internet"
+        : loading
+          ? "Checking"
         : status.available
         ? status.reason.startsWith("configured;") ? option.value === "cloudflare" ? "Keys set · unverified" : "Configured" : "Ready"
           : option.value === "local_qwen" && status.reason === "server not running" ? "Start local API" : "Unavailable";
@@ -305,13 +323,13 @@ export function SupportChat() {
             <h2>What can we help with?</h2>
           <p>Ask a general question or get help with delivery, refunds, payments, and saved support policies.</p>
             <div className="suggestion-list">
-              {supportSuggestions.map((suggestion) => <button className="suggestion-chip" key={suggestion} type="button" onClick={() => void send(undefined, suggestion)}>{suggestion}<Icon name="arrowUp" size={14} /></button>)}
+              {supportSuggestions.map((suggestion) => <button className="suggestion-chip" key={suggestion} type="button" disabled={selectedProviderLoading} onClick={() => void send(undefined, suggestion)}>{suggestion}<Icon name="arrowUp" size={14} /></button>)}
             </div>
           </div>
         )}
         {messages.map((message) => (
           <article className={"chat-message chat-message-" + message.role + (message.response?.refused ? " chat-message-refused" : "")} key={message.id}>
-            <div className="chat-avatar" aria-hidden="true">{message.role === "user" ? <Icon name="user" size={14} /> : <Image src={withBasePath("/mascots/support-4.webp")} alt="" width={28} height={28} />}</div>
+            <div className="chat-avatar" aria-hidden="true">{message.role === "user" ? <Image src={withBasePath("/brand/yash-avatar.webp")} alt="" width={28} height={28} /> : <Image src={withBasePath("/mascots/support-4.webp")} alt="" width={28} height={28} />}</div>
             <div className="chat-bubble">
               <span className="chat-sender">{message.role === "user" ? "You" : "Zomato Order Intelligence"}</span>
               <p>{message.text}</p>
@@ -354,7 +372,7 @@ export function SupportChat() {
         <textarea id="support-question" value={question} placeholder="Ask a general or order-support question…" onChange={(event) => setQuestion(Array.from(event.target.value).slice(0, 1200).join(""))} onKeyDown={enterToSend} rows={2} />
         <div className="compose-footer">
           <span>{Array.from(question).length}/1,200 <span className="keyboard-hint">· Enter to send, Shift+Enter for a new line</span></span>
-          <button className="button button-primary send-button" type="submit" disabled={pending || !question.trim() || !(providerChoice === "local_qwen" ? localApiBaseUrl : apiBaseUrl) || (providerChoice !== "auto" && !(providerChoice === "local_qwen" ? localProviders.providers.local_qwen.available : providers.providers[providerChoice].available && isOnline))} aria-label="Send support question">
+          <button className="button button-primary send-button" type="submit" disabled={pending || selectedProviderLoading || !question.trim() || !(providerChoice === "local_qwen" ? localApiBaseUrl : apiBaseUrl) || (providerChoice !== "auto" && !(providerChoice === "local_qwen" ? localProviders.providers.local_qwen.available : providers.providers[providerChoice].available && isOnline))} aria-label="Send support question">
             <span>Send</span><Icon name="send" size={16} />
           </button>
         </div>

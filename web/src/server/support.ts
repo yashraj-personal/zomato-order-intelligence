@@ -147,8 +147,14 @@ function bm25Search(question: string): RankedPolicy[] {
 }
 
 export function retrievePolicies(question: string): { similarity: number; ranked: RankedPolicy[] } {
-  const dense = denseSearch(question);
-  const sparse = bm25Search(question);
+  const beforeAcceptance = /\bpre[-\s]?acceptance\b|\bbefore\s+(?:(?:the\s+)?restaurant\s+)?accept(?:ance|ed|s)\b|\bprior\s+to\s+(?:the\s+)?acceptance\b/i.test(question);
+  const asksAboutRefund = /\b(?:refund|money\s+back|return\s+my\s+money)\b/i.test(question);
+  const concernsOrder = /\b(?:order|restaurant|cancellation|cancelled|canceled)\b/i.test(question);
+  const searchQuestion = beforeAcceptance && asksAboutRefund && concernsOrder
+    ? `${question} order cancelled before restaurant accepts it full refund original payment method`
+    : question;
+  const dense = denseSearch(searchQuestion);
+  const sparse = bm25Search(searchQuestion);
   const scores = new Map<string, number>();
   for (const row of dense) scores.set(row.doc_id, (scores.get(row.doc_id) ?? 0) + 1 / (RRF_K + row.rank));
   for (const row of sparse) scores.set(row.doc_id, (scores.get(row.doc_id) ?? 0) + 1 / (RRF_K + row.rank));

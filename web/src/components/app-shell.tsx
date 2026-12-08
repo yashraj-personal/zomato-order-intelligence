@@ -251,6 +251,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         )}
         <main id="main-content" className="main-content">{children}</main>
+        <footer className="app-footer">Made by Yash</footer>
       </div>
 
       <nav className="mobile-navigation" aria-label="Mobile navigation">
