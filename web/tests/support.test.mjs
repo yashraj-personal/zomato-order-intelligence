@@ -82,3 +82,22 @@ test("Cloudflare Grok uses the chat-completions endpoint and parses the answer",
   assert.equal(result.fallback_used, false);
   assert.equal(result.answer, deterministic.answer);
 });
+
+test("provider fallback reports an HTTP status without exposing credentials", async (t) => {
+  const previousAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const previousToken = process.env.CLOUDFLARE_API_TOKEN;
+  process.env.CLOUDFLARE_ACCOUNT_ID = "test-account";
+  process.env.CLOUDFLARE_API_TOKEN = "test-token";
+  t.after(() => {
+    if (previousAccount === undefined) delete process.env.CLOUDFLARE_ACCOUNT_ID;
+    else process.env.CLOUDFLARE_ACCOUNT_ID = previousAccount;
+    if (previousToken === undefined) delete process.env.CLOUDFLARE_API_TOKEN;
+    else process.env.CLOUDFLARE_API_TOKEN = previousToken;
+  });
+  t.mock.method(globalThis, "fetch", async () => new Response("", { status: 403 }));
+
+  const result = await answerSupport("How long will a full refund take after cancellation?", "cloudflare");
+  assert.equal(result.fallback_used, true);
+  assert.equal(result.fallback_reason, "provider_http_403");
+  assert.doesNotMatch(JSON.stringify(result), /test-token/);
+});

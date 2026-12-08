@@ -240,6 +240,7 @@ export function askSupport(question: string, baseUrl: string, signal?: AbortSign
         provider_used: requireString(data.provider_used, "provider name"),
         model: requireString(data.model, "model name"),
         fallback_used: data.fallback_used,
+        ...(typeof data.fallback_reason === "string" ? { fallback_reason: data.fallback_reason } : {}),
         latency_ms: requireNumber(data.latency_ms, "provider latency"),
       };
     },

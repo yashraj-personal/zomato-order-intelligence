@@ -294,6 +294,7 @@ export function SupportChat() {
                     <span>{message.response.latency_ms.toFixed(0)} ms</span>
                     {message.response.sources.map((source) => <span className="source-chip" key={source}>{source}</span>)}
                     {message.response.fallback_used && <span className="fallback-badge">fallback used</span>}
+                    {message.response.fallback_reason && <span className="fallback-badge">{message.response.fallback_reason}</span>}
                   </div>
                   {message.response.refused && <div className="refusal-note"><Image src={withBasePath("/mascots/support-3.webp")} alt="" width={22} height={24} /><span>The assistant declined this question.</span></div>}
                   <button className="details-toggle" type="button" aria-expanded={expanded === message.id} onClick={() => setExpanded((current) => current === message.id ? null : message.id)}>

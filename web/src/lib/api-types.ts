@@ -74,5 +74,6 @@ export interface SupportResponse {
   provider_used: string;
   model: string;
   fallback_used: boolean;
+  fallback_reason?: string;
   latency_ms: number;
 }

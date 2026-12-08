@@ -212,7 +212,7 @@ async function fetchWithProvider(provider: "gemini" | "cloudflare", prompt: stri
       response = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
       if (!(attempt === 0 && (response.status === 429 || response.status >= 500))) break;
     }
-    if (!response?.ok) return { text: "", provider, model: provider === "gemini" ? GEMINI_MODEL : CLOUDFLARE_MODEL, latency_ms: Date.now() - started, error: "provider_request_failed" };
+    if (!response?.ok) return { text: "", provider, model: provider === "gemini" ? GEMINI_MODEL : CLOUDFLARE_MODEL, latency_ms: Date.now() - started, error: `provider_http_${response?.status ?? 0}` };
     const data = await response.json() as Record<string, unknown>;
     let text = "";
     if (provider === "gemini") {
@@ -225,8 +225,9 @@ async function fetchWithProvider(provider: "gemini" | "cloudflare", prompt: stri
       text = typeof result?.response === "string" ? result.response : choices?.[0]?.message?.content ?? "";
     }
     return { text: text.trim(), provider, model: provider === "gemini" ? GEMINI_MODEL : CLOUDFLARE_MODEL, latency_ms: Date.now() - started, ...(text.trim() ? {} : { error: "empty_response" }) };
-  } catch {
-    return { text: "", provider, model: provider === "gemini" ? GEMINI_MODEL : CLOUDFLARE_MODEL, latency_ms: Date.now() - started, error: "provider_request_failed" };
+  } catch (error) {
+    const reason = error instanceof Error && error.name === "TimeoutError" ? "provider_timeout" : "provider_request_failed";
+    return { text: "", provider, model: provider === "gemini" ? GEMINI_MODEL : CLOUDFLARE_MODEL, latency_ms: Date.now() - started, error: reason };
   }
 }
 
@@ -271,8 +272,8 @@ export function sanitizeAndGround(answer: string, evidence: string[], sourceIds:
   return outputGuard(answer, evidence.join(" "), sourceIds, new Set(allowedIds));
 }
 
-function response(answer: string, refused: boolean, sources: string[], guard: Record<string, unknown>, provider: string, model: string, fallback: boolean, latency: number) {
-  return { answer, refused, sources, guardrail_decisions: guard, provider_used: provider, model, fallback_used: fallback, latency_ms: Math.max(0, latency) };
+function response(answer: string, refused: boolean, sources: string[], guard: Record<string, unknown>, provider: string, model: string, fallback: boolean, latency: number, fallbackReason?: string) {
+  return { answer, refused, sources, guardrail_decisions: guard, provider_used: provider, model, fallback_used: fallback, latency_ms: Math.max(0, latency), ...(fallback && fallbackReason ? { fallback_reason: fallbackReason } : {}) };
 }
 
 export async function answerSupport(question: string, requestedProvider: string) {
@@ -300,9 +301,11 @@ export async function answerSupport(question: string, requestedProvider: string)
   const chain: Array<"gemini" | "cloudflare"> = requestedProvider === "cloudflare" ? ["cloudflare"]
     : requestedProvider === "stub" || requestedProvider === "local_qwen" ? [] : ["gemini", "cloudflare"];
   let generation: GenResult = { text: ranked[0].text + ` [${ranked[0].doc_id}]`, provider: "extractive", model: "deterministic-extractive-stub", latency_ms: 0 };
+  let providerFailure: string | undefined;
   for (const provider of chain) {
     const result = await fetchWithProvider(provider, prompt);
     if (result.text && !result.error) { generation = result; break; }
+    providerFailure = result.error ?? "provider_request_failed";
     generation = { ...generation, latency_ms: generation.latency_ms + result.latency_ms };
   }
   const isExtractive = generation.provider === "extractive";
@@ -314,6 +317,7 @@ export async function answerSupport(question: string, requestedProvider: string)
     text: ranked[0].text + ` [${ranked[0].doc_id}]`, provider: "extractive", model: "deterministic-extractive-stub",
     latency_ms: generation.latency_ms, error: "grounding_rejected",
   };
+  if (generation.error === "grounding_rejected") providerFailure = generation.error;
   const finalCitations = generation.text.match(/\[(ZPOL-[A-Z0-9-]+)\]/g)?.map((item) => item.slice(1, -1)) ?? [];
   const finalSources = generation.text === SUPPORT_REFUSAL ? [] : generation.provider === "extractive"
     ? [ranked[0].doc_id]
@@ -323,5 +327,5 @@ export async function answerSupport(question: string, requestedProvider: string)
     input: { allowed: true, reason: "allowed", level1_flag: injection.level1, level2_flag: injection.level2, combined_flag: false, matches: [] },
     threshold: { score: similarity, minimum: GATE_THRESHOLD, passed: true }, output_grounded: output.grounded,
   }, generation.provider, generation.model, requestedProvider !== "stub" && generation.provider !== requestedProvider,
-  Math.max(generation.latency_ms, Date.now() - started));
+  Math.max(generation.latency_ms, Date.now() - started), providerFailure);
 }
