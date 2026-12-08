@@ -254,7 +254,8 @@ test("Cloudflare Workers AI calls the direct run endpoint with the configured mo
   const previousModel = process.env.CLOUDFLARE_AI_MODEL;
   process.env.CLOUDFLARE_ACCOUNT_ID = "0123456789abcdef0123456789abcdef";
   process.env.CLOUDFLARE_API_TOKEN = "test-token";
-  process.env.CLOUDFLARE_AI_MODEL = "@cf/zai-org/glm-4.7-flash";
+  // Also cover the short alias currently shown by production provider status.
+  process.env.CLOUDFLARE_AI_MODEL = "glm-4.7-flash";
   t.after(() => {
     if (previousAccount === undefined) delete process.env.CLOUDFLARE_ACCOUNT_ID;
     else process.env.CLOUDFLARE_ACCOUNT_ID = previousAccount;

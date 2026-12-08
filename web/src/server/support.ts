@@ -15,7 +15,12 @@ function configuredGeminiModel(value: string | undefined): string {
   return model;
 }
 function configuredCloudflareModel(value: string | undefined): string {
-  return value?.trim() || DEFAULT_CLOUDFLARE_MODEL;
+  const model = value?.trim();
+  if (!model) return DEFAULT_CLOUDFLARE_MODEL;
+  // Vercel was configured with this short display name; map it to the actual
+  // Workers AI model ID so it uses /ai/run rather than the compatibility API.
+  if (model.toLowerCase() === "glm-4.7-flash") return DEFAULT_CLOUDFLARE_MODEL;
+  return model;
 }
 function cloudflareRunModelPath(model: string): string {
   return model.split("/").map((part) => encodeURIComponent(part).replace(/%40/gi, "@")).join("/");
