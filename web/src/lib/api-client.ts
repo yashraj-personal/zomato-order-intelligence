@@ -244,5 +244,6 @@ export function askSupport(question: string, baseUrl: string, signal?: AbortSign
       };
     },
     { method: "POST", body: JSON.stringify({ question, provider }), signal },
+    30_000,
   );
 }

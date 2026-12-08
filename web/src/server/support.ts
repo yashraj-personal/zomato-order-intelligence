@@ -21,7 +21,7 @@ function configuredCloudflareModel(value: string | undefined): string {
 export const GEMINI_MODEL = configuredGeminiModel(process.env.GEMINI_MODEL);
 export const CLOUDFLARE_MODEL = configuredCloudflareModel(process.env.CLOUDFLARE_AI_MODEL);
 const GATE_THRESHOLD = (gateRaw as { threshold: number }).threshold;
-const REQUEST_TIMEOUT_MS = 18_000;
+const REQUEST_TIMEOUT_MS = 25_000;
 const RRF_K = 60;
 const TOP_N = 10;
 const OUTPUT_EMAIL = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
