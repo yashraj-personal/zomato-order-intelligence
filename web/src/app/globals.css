@@ -338,7 +338,7 @@ tbody td { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .chat-toolbar-copy strong { font-size: 12px; }
 .chat-toolbar-copy span { color: var(--ink-faint); font-size: 9px; }
 .chat-window { display: flex; min-height: 390px; max-height: 620px; flex-direction: column; gap: 14px; overflow-y: auto; padding: 19px; background: color-mix(in srgb, var(--surface-muted) 50%, var(--surface)); }
-.chat-empty { display: flex; min-height: 365px; flex-direction: column; align-items: center; justify-content: center; padding: 10px 12px; text-align: center; }
+.chat-empty { display: flex; min-height: 365px; flex-direction: column; align-items: center; justify-content: flex-start; padding: 10px 12px; text-align: center; }
 .support-welcome-sticker { position: relative; display: grid; width: 112px; height: 124px; place-items: center; margin-bottom: 2px; border-radius: 24px; background: var(--brand-soft); color: var(--brand); }
 .support-welcome-sticker img { width: 88px; height: 116px; object-fit: contain; }
 .support-welcome-sticker svg { position: absolute; margin: 57px 0 0 55px; padding: 4px; border-radius: 50%; background: var(--surface); }
