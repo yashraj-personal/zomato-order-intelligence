@@ -1,7 +1,10 @@
 test_binary_psi_uses_both_categories_and_detects_prevalence_shift (test_calibration_and_drift.CalibrationAndDriftTests.test_binary_psi_uses_both_categories_and_detects_prevalence_shift) ... ok
 test_empirical_oof_interval_uses_requested_finite_sample_rank (test_calibration_and_drift.CalibrationAndDriftTests.test_empirical_oof_interval_uses_requested_finite_sample_rank) ... ok
 test_isotonic_calibration_is_monotonic_and_bounded (test_calibration_and_drift.CalibrationAndDriftTests.test_isotonic_calibration_is_monotonic_and_bounded) ... ok
+test_cloudflare_workers_ai_model_uses_run_endpoint (test_llm.ProviderChainTests.test_cloudflare_workers_ai_model_uses_run_endpoint) ... ok
+test_cloudflare_xai_model_uses_chat_completions (test_llm.ProviderChainTests.test_cloudflare_xai_model_uses_chat_completions) ... ok
 test_explicit_stub_is_deterministic (test_llm.ProviderChainTests.test_explicit_stub_is_deterministic) ... ok
+test_illegal_instructions_are_blocked_but_legal_questions_are_allowed (test_llm.ProviderChainTests.test_illegal_instructions_are_blocked_but_legal_questions_are_allowed) ... ok
 test_offline_auto_uses_extract_fallback_without_cloud_status (test_llm.ProviderChainTests.test_offline_auto_uses_extract_fallback_without_cloud_status) ... ok
 test_incomplete_qwen_folder_is_not_reported_as_present (test_local_models.LocalModelFallbackTests.test_incomplete_qwen_folder_is_not_reported_as_present) ... ok
 test_offline_missing_models_select_normalized_tfidf (test_local_models.LocalModelFallbackTests.test_offline_missing_models_select_normalized_tfidf) ... ok
@@ -24,6 +27,6 @@ test_ticket_schema_and_exact_sample (test_partD.PartDTests.test_ticket_schema_an
 test_generator_is_deterministic_in_clean_directories (test_reproducibility.GeneratorReproducibilityTests.test_generator_is_deterministic_in_clean_directories) ... ok
 
 ----------------------------------------------------------------------
-Ran 24 tests in 6.534s
+Ran 27 tests in 2.539s
 
 OK

@@ -140,7 +140,8 @@ def build_report(ticket: dict, triage: dict, ranks: list[dict], metrics: dict, b
               "| Dimension | Mean score (1–5) |", "|---|---:|"]
     lines.extend(f"| {dimension} | {judge_means[dimension]:.3f} |" for dimension in JUDGE_DIMS)
     lines += ["", f"Overlap fallback used for {judge_fallback_count}/16 judge outputs.", "",
-              "## Human review", "", "No human grades were added. `data/partD_human_review.json` was not changed; the blank mixed-question template is `data/partD_human_review_template.json`.", ""]
+              "## Human review", "",
+              "This fallback-path report does not add human scores. The canonical Part D evaluation applies user-assigned ratings only when the question, expected policy, answer, and cited sources exactly match a current answer snapshot. See `reports/partD_support_assistant.md` for the eight matched ratings and summary statistics. The legacy review file is not treated as current evidence unless its full snapshot matches.", ""]
     return "\n".join(lines)
 
 
@@ -153,12 +154,12 @@ def main() -> None:
     os.environ["LOCAL_EMBED_MODEL"] = str(ROOT / "models_local" / "all-MiniLM-L6-v2")
     os.environ["LOCAL_RERANK_MODEL"] = str(ROOT / "models_local" / "cross-encoder")
     import numpy as np
-    import torch
     np.random.seed(42)
-    torch.manual_seed(42)
-    torch.set_num_threads(max(1, min(4, os.cpu_count() or 1)))
     qwen_available = model_is_present()
     if qwen_available:
+        import torch
+        torch.manual_seed(42)
+        torch.set_num_threads(max(1, min(4, os.cpu_count() or 1)))
         warmup = qwen_generate([{"role": "user", "content": "Return only the JSON object {\"ready\": true}."}], max_new_tokens=16, temperature=0.0)
         if warmup.error or not warmup.text.strip():
             raise SystemExit("Qwen files are present but local CPU generation failed; no real-model results were written.")

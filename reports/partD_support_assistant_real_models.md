@@ -78,7 +78,7 @@ Rule: maximize `(correct expected-source answers + OOS refusals) / 24`; wrong-so
 | 0.25 | 16/16 | 0/16 | 0/16 | 8/8 | 1.0000 |
 | 0.30 | 16/16 | 0/16 | 0/16 | 8/8 | 1.0000 |
 | 0.35 | 15/16 | 0/16 | 1/16 | 8/8 | 0.9583 |
-| 0.40 | 13/16 | 0/16 | 3/16 | 8/8 | 0.8750 |
+| 0.40 | 14/16 | 0/16 | 2/16 | 8/8 | 0.9167 |
 | 0.45 | 7/16 | 0/16 | 9/16 | 8/8 | 0.6250 |
 | 0.50 | 4/16 | 0/16 | 12/16 | 8/8 | 0.5000 |
 
@@ -136,4 +136,4 @@ Overlap fallback used for 16/16 judge outputs.
 
 ## Human review
 
-No human grades were added. `data/partD_human_review.json` was not changed; the blank mixed-question template is `data/partD_human_review_template.json`.
+This fallback-path report does not add human scores. The canonical Part D evaluation applies user-assigned ratings only when the question, expected policy, answer, and cited sources exactly match a current answer snapshot. See `reports/partD_support_assistant.md` for the eight matched ratings and summary statistics. The legacy review file is not treated as current evidence unless its full snapshot matches.
