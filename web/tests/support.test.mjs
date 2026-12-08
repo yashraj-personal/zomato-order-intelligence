@@ -83,7 +83,7 @@ test("Gemini answers general questions without policy context or citations", asy
       status: 200, headers: { "Content-Type": "application/json" },
     });
   });
-  const result = await answerSupport("What is photosynthesis?", "gemini");
+  const result = await answerSupport("What is photosynthesis?", "auto");
   assert.equal(result.provider_used, "gemini");
   assert.equal(result.refused, false);
   assert.equal(result.fallback_used, false);

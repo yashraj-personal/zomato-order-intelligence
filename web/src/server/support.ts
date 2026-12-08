@@ -346,14 +346,15 @@ async function answerGeneral(question: string, requestedProvider: string, inject
     : requestedProvider === "cloudflare" ? ["cloudflare"] : ["gemini", "cloudflare"];
   let failure = "provider_unavailable";
   let elapsed = 0;
-  for (const provider of chain) {
+  for (const [providerIndex, provider] of chain.entries()) {
     const result = await fetchWithProvider(provider, GENERAL_CHAT_PROMPT.replace("{{question}}", question));
     elapsed += result.latency_ms;
     const answer = sanitizeGeneralAnswer(result.text);
     if (answer && !result.error) {
+      const usedFallback = providerIndex > 0;
       return response(answer, false, [], {
         input: inputDecision(injection), scope: "general_chat", output_grounded: null,
-      }, provider, result.model, false, Math.max(elapsed, Date.now() - started));
+      }, provider, result.model, usedFallback, Math.max(elapsed, Date.now() - started), usedFallback ? failure : undefined);
     }
     failure = result.error ?? (result.text ? "general_output_rejected" : "empty_response");
   }
@@ -423,6 +424,9 @@ export async function answerSupport(question: string, requestedProvider: string)
   return response(output.answer, output.refused, output.sources, {
     input: { allowed: true, reason: "allowed", level1_flag: injection.level1, level2_flag: injection.level2, combined_flag: false, matches: [] },
     threshold: { score: similarity, minimum: GATE_THRESHOLD, passed: true }, output_grounded: output.grounded,
-  }, generation.provider, generation.model, requestedProvider !== "stub" && requestedProvider !== "local_qwen" && generation.provider !== requestedProvider,
+  }, generation.provider, generation.model,
+  requestedProvider === "auto"
+    ? generation.provider !== "gemini" || Boolean(providerFailure)
+    : requestedProvider !== "stub" && requestedProvider !== "local_qwen" && generation.provider !== requestedProvider,
   Math.max(generation.latency_ms, Date.now() - started), providerFailure);
 }
