@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { Icon } from "@/components/icons";
 import { SegmentDistribution } from "@/components/segment-distribution";
+import { ChartFrame } from "@/components/chart-frame";
+import { InsightsReportExport } from "@/components/insights-report-export";
 import { anomalyEvaluation, anomalyResults, customerSegments, driftResults, recommenderResults } from "@/lib/insights-data";
 import { formatPercent } from "@/lib/format";
 import { withBasePath } from "@/lib/paths";
@@ -15,7 +17,7 @@ export function InsightsContent() {
           <h1>Customer intelligence</h1>
           <p>Verified results from the saved project reports. These findings are historical analysis, not live API predictions.</p>
         </div>
-        <span className="offline-label"><span className="status-dot status-offline" />Offline analysis</span>
+        <div className="insights-intro-actions"><span className="offline-label"><span className="status-dot status-offline" />Offline analysis</span><InsightsReportExport /></div>
       </section>
 
       <nav className="insights-tabs" aria-label="Customer intelligence sections">
@@ -79,6 +81,7 @@ export function InsightsContent() {
           </div>
           <div className="method-note"><strong>Recommended review queue</strong><span>Z-score flags {anomalyResults[0].flagged} of {anomalyEvaluation.totalOrders.toLocaleString("en-IN")} rows ({formatPercent(anomalyResults[0].flagged / anomalyEvaluation.totalOrders)}). The report also notes that strong right skew can make a mean-and-standard-deviation threshold less reliable on other data.</span></div>
         </div>
+        <ChartFrame title="Anomaly metric comparison">
         <div className="surface-card anomaly-chart-card" aria-label="Anomaly metric comparison">
           <div className="anomaly-chart-heading"><div><span className="eyebrow">Model comparison</span><h3>Precision, recall and F1</h3></div><small>Offline · synthetic labelled set</small></div>
           <div className="anomaly-chart-grid">
@@ -94,6 +97,7 @@ export function InsightsContent() {
             ))}
           </div>
         </div>
+        </ChartFrame>
       </section>
 
       <section id="recommendations" className="content-section recommender-section">
@@ -107,6 +111,7 @@ export function InsightsContent() {
             <strong>of possible user–restaurant ratings were unobserved</strong>
             <p>The recommender mean-centres ratings by user, then uses up to ten positively similar restaurants. The report tested 3,939 held-out ratings and found lower RMSE than the global-mean baseline.</p>
           </article>
+          <ChartFrame title="Recommendation model RMSE comparison">
           <article className="surface-card rmse-card">
             <div className="rmse-row"><span>Global training mean</span><strong>{recommenderResults.globalMeanRmse.toFixed(6)}</strong></div>
             <div className="rmse-row rmse-row-active"><span>Item-based model</span><strong>{recommenderResults.itemBasedRmse.toFixed(6)}</strong></div>
@@ -116,6 +121,7 @@ export function InsightsContent() {
             </div>
             <small>Test RMSE; lower is better. Historical project result, not a live recommendation.</small>
           </article>
+          </ChartFrame>
         </div>
       </section>
 

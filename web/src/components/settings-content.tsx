@@ -38,6 +38,7 @@ export function SettingsContent() {
   const [testing, setTesting] = useState(false);
   const [testMessage, setTestMessage] = useState("");
   const [urlError, setUrlError] = useState("");
+  const [routeQuery, setRouteQuery] = useState("");
   const testingRef = useRef(false);
 
   useEffect(() => setDraft(apiBaseUrl), [apiBaseUrl]);
@@ -75,6 +76,36 @@ export function SettingsContent() {
     }
   }
 
+  async function refreshStatus() {
+    if (testingRef.current || !apiBaseUrl) return;
+    testingRef.current = true;
+    setTesting(true);
+    setTestMessage("");
+    const startedAt = Date.now();
+    try {
+      const result = await refreshConnection();
+      await waitForMinimumLoadingTime(startedAt);
+      setTestMessage(result.status === "connected"
+        ? "The root, health, and model information routes responded."
+        : result.status === "offline"
+          ? "The device is offline. Reconnect to refresh the backend status."
+          : "The root, health, and model information routes did not all respond successfully. Check the backend and CORS settings.");
+    } finally {
+      testingRef.current = false;
+      setTesting(false);
+    }
+  }
+
+  const routes = [
+    { path: "/", method: "GET" as const, label: "Welcome" },
+    { path: "/health", method: "GET" as const, label: "Health" },
+    { path: "/info", method: "GET" as const, label: "Model information" },
+    { path: "/predict/eta", method: "POST" as const, label: "ETA prediction" },
+    { path: "/predict/cancel-risk", method: "POST" as const, label: "Cancellation prediction" },
+    { path: "/support/ask", method: "POST" as const, label: "Support answer" },
+    { path: "/support/providers", method: "GET" as const, label: "Support provider availability" },
+  ].filter((route) => `${route.method} ${route.path} ${route.label}`.toLowerCase().includes(routeQuery.trim().toLowerCase()));
+
   return (
     <div className="page-stack">
       <section className="page-intro">
@@ -107,6 +138,9 @@ export function SettingsContent() {
               </button>
             </div>
           </form>
+          {apiBaseUrl && <button className="button button-outline button-small settings-refresh" type="button" onClick={() => void refreshStatus()} disabled={testing}>
+            <Icon name="refresh" size={15} />{testing ? "Refreshing…" : "Refresh backend status"}
+          </button>}
           {testing && <MascotLoader compact label="Checking the API routes" />}
           {testMessage && <div className={connectionStatus === "connected" || (connectionStatus === "unconfigured" && !apiBaseUrl) ? "inline-success" : "inline-error"} role="status"><Icon name={connectionStatus === "connected" || (connectionStatus === "unconfigured" && !apiBaseUrl) ? "check" : "wifi"} /><span>{testMessage}</span></div>}
           {rootMessage && <div className="root-response"><span>GET /</span><p>{rootMessage}</p></div>}
@@ -173,14 +207,12 @@ export function SettingsContent() {
       </section>
 
       <section className="surface-card route-card">
-        <div className="section-heading"><div><span className="eyebrow">Routes checked by this app</span><h2>Current API surface</h2></div></div>
+        <div className="section-heading"><div><span className="eyebrow">Routes checked by this app</span><h2>Current API surface</h2></div>
+          <label className="route-search"><span className="sr-only">Search API routes</span><Icon name="search" size={15} /><input type="search" value={routeQuery} onChange={(event) => setRouteQuery(event.target.value)} placeholder="Search routes" /></label>
+        </div>
         <div className="route-list">
-          <Route path="/" method="GET" label="Welcome" />
-          <Route path="/health" method="GET" label="Health" />
-          <Route path="/info" method="GET" label="Model information" />
-          <Route path="/predict/eta" method="POST" label="ETA prediction" />
-          <Route path="/predict/cancel-risk" method="POST" label="Cancellation prediction" />
-          <Route path="/support/ask" method="POST" label="Support answer" />
+          {routes.map((route) => <Route path={route.path} method={route.method} label={route.label} key={route.path} />)}
+          {!routes.length && <p className="route-empty">No routes match that search.</p>}
         </div>
         <div className="status-footnote"><Icon name="wifi" size={16} />The current backend does not expose anomaly, restaurant recommendation, or live drift endpoints.</div>
       </section>
@@ -210,5 +242,15 @@ function ModelInfoCard({ title, name, version, features, threshold }: {
 }
 
 function Route({ method, path, label }: { method: "GET" | "POST"; path: string; label: string }) {
-  return <div className="route-row"><span className={"method method-" + method.toLowerCase()}>{method}</span><code>{path}</code><span>{label}</span></div>;
+  const [copied, setCopied] = useState(false);
+  async function copyPath() {
+    try {
+      await navigator.clipboard.writeText(path);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1_800);
+    } catch {
+      setCopied(false);
+    }
+  }
+  return <div className="route-row"><span className={"method method-" + method.toLowerCase()}>{method}</span><code>{path}</code><span>{label}</span><button className="icon-button route-copy" type="button" onClick={() => void copyPath()} aria-label={copied ? `Copied ${path}` : `Copy ${path}`} title={copied ? "Copied" : "Copy route path"}><Icon name={copied ? "check" : "copy"} size={15} /></button></div>;
 }

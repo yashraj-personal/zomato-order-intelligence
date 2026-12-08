@@ -6,12 +6,13 @@ import { Icon } from "@/components/icons";
 import { MascotLoader } from "@/components/mascot-loader";
 import { useAppContext } from "@/components/providers";
 import { predictCancellation, predictETA } from "@/lib/api-client";
-import type { CancellationResponse, ETAResponse } from "@/lib/api-types";
+import type { CancellationResponse, ETAResponse, OrderPredictionRequest } from "@/lib/api-types";
 import { localDateTimeValue, shortVersion, waitForMinimumLoadingTime } from "@/lib/format";
 import { createDefaultOrderValues, validateOrder, type FormErrors, type OrderFormValues } from "@/lib/validation";
 import restaurantData from "@/lib/restaurants.json" with { type: "json" };
 
 type Mode = "eta" | "cancellation";
+type PredictionHistoryItem = { createdAt: string; request: OrderPredictionRequest; result: ETAResponse | CancellationResponse };
 type SampleRestaurant = { restaurant_id: number; cuisine: string; rating: number; avg_prep_min: number; price_tier: number };
 const sampleRestaurants = restaurantData as SampleRestaurant[];
 const restaurantGroups = [...new Set(sampleRestaurants.map((restaurant) => restaurant.cuisine))].sort();
@@ -27,6 +28,8 @@ export function PredictionForm({ mode }: { mode: Mode }) {
   const [restaurantQuery, setRestaurantQuery] = useState("");
   const [requestError, setRequestError] = useState("");
   const [result, setResult] = useState<ETAResponse | CancellationResponse | null>(null);
+  const [resultRequest, setResultRequest] = useState<OrderPredictionRequest | null>(null);
+  const [history, setHistory] = useState<PredictionHistoryItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const requestController = useRef<AbortController | null>(null);
@@ -47,6 +50,7 @@ export function PredictionForm({ mode }: { mode: Mode }) {
     setFieldErrors((current) => ({ ...current, [key]: undefined }));
     setRequestError("");
     setResult(null);
+    setResultRequest(null);
     setCopied(false);
   }
 
@@ -57,8 +61,10 @@ export function PredictionForm({ mode }: { mode: Mode }) {
     setFieldErrors(checked.errors);
     setRequestError("");
     setResult(null);
+    setResultRequest(null);
     setCopied(false);
     if (!checked.payload) return;
+    const requestPayload = checked.payload;
     if (!apiBaseUrl) {
       setRequestError("Add the FastAPI base URL in Settings before requesting a live prediction.");
       return;
@@ -74,10 +80,14 @@ export function PredictionForm({ mode }: { mode: Mode }) {
     requestController.current = controller;
     try {
       const response = mode === "eta"
-        ? await predictETA(checked.payload, apiBaseUrl, controller.signal)
-        : await predictCancellation(checked.payload, apiBaseUrl, controller.signal);
+        ? await predictETA(requestPayload, apiBaseUrl, controller.signal)
+        : await predictCancellation(requestPayload, apiBaseUrl, controller.signal);
       await waitForMinimumLoadingTime(startedAt);
-      if (requestController.current === controller && !controller.signal.aborted) setResult(response);
+      if (requestController.current === controller && !controller.signal.aborted) {
+        setResult(response);
+        setResultRequest(requestPayload);
+        setHistory((current) => [{ createdAt: new Date().toISOString(), request: requestPayload, result: response }, ...current].slice(0, 5));
+      }
     } catch (error) {
       if (requestController.current === controller && !controller.signal.aborted) {
         await waitForMinimumLoadingTime(startedAt);
@@ -102,6 +112,7 @@ export function PredictionForm({ mode }: { mode: Mode }) {
     setFieldErrors({});
     setRequestError("");
     setResult(null);
+    setResultRequest(null);
     setCopied(false);
   }
 
@@ -117,6 +128,25 @@ export function PredictionForm({ mode }: { mode: Mode }) {
     } catch {
       setRequestError("This browser did not allow copying. Select the result text to copy it.");
     }
+  }
+
+  function downloadResult() {
+    if (!result || !resultRequest) return;
+    const report = {
+      title: isEta ? "Delivery time prediction" : "Cancellation risk prediction",
+      source: "Existing FastAPI model response; no values were recalculated by this export.",
+      generatedAt: new Date().toISOString(),
+      request: resultRequest,
+      result,
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: "application/json;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `zoi-${mode}-prediction-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
   }
 
   const isEta = mode === "eta";
@@ -248,7 +278,10 @@ export function PredictionForm({ mode }: { mode: Mode }) {
             <h2>Estimated delivery time</h2>
             <p>This is the saved model's estimate for the inputs above. It is not a guaranteed arrival time.</p>
             <ModelStamp version={etaResult.model_version} />
-            <button className="button button-soft copy-result" type="button" onClick={() => void copyResult()}><Icon name={copied ? "check" : "copy"} size={16} />{copied ? "Copied" : "Copy result"}</button>
+            <div className="result-actions">
+              <button className="button button-soft" type="button" onClick={() => void copyResult()}><Icon name={copied ? "check" : "copy"} size={16} />{copied ? "Copied" : "Copy result"}</button>
+              <button className="button button-outline" type="button" onClick={downloadResult}><Icon name="download" size={16} />Download JSON</button>
+            </div>
           </section>
         )}
         {cancellationResult && (
@@ -263,7 +296,10 @@ export function PredictionForm({ mode }: { mode: Mode }) {
             <p>The returned flag is the model's threshold decision. A prediction is not proof that an order will be cancelled; review any action with a person.</p>
             <div className="risk-flag"><span className={cancellationResult.flag ? "risk-indicator risk-indicator-warning" : "risk-indicator"} />{cancellationResult.flag ? "Flagged by model" : "Not flagged by model"}</div>
             <ModelStamp version={cancellationResult.model_version} />
-            <button className="button button-soft copy-result" type="button" onClick={() => void copyResult()}><Icon name={copied ? "check" : "copy"} size={16} />{copied ? "Copied" : "Copy result"}</button>
+            <div className="result-actions">
+              <button className="button button-soft" type="button" onClick={() => void copyResult()}><Icon name={copied ? "check" : "copy"} size={16} />{copied ? "Copied" : "Copy result"}</button>
+              <button className="button button-outline" type="button" onClick={downloadResult}><Icon name="download" size={16} />Download JSON</button>
+            </div>
           </section>
         )}
         {!result && !loading && (
@@ -273,6 +309,22 @@ export function PredictionForm({ mode }: { mode: Mode }) {
             <h2>{isEta ? "Your estimate will appear here." : "Your risk result will appear here."}</h2>
             <p>Submit the order details to receive a result from the connected FastAPI model. Nothing is predicted until you send a request.</p>
             <div className="placeholder-note"><Icon name="check" size={15} /> Actual model output only</div>
+          </section>
+        )}
+        {history.length > 0 && (
+          <section className="prediction-history" aria-label="Recent prediction history">
+            <div className="prediction-history-heading"><span className="eyebrow">This page visit</span><h2>Recent assessments</h2><small>Last five successful API responses · clears on refresh</small></div>
+            <ol>
+              {history.map((item, index) => {
+                const historyResult = isEta ? item.result as ETAResponse : item.result as CancellationResponse;
+                return (
+                  <li key={item.createdAt + index}>
+                    <span className="prediction-history-mark"><Icon name={isEta ? "clock" : "shield"} size={15} /></span>
+                    <span><strong>{isEta ? `${(historyResult as ETAResponse).eta_minutes.toFixed(1)} min` : `${(((historyResult as CancellationResponse).cancellation_probability) * 100).toFixed(1)}% risk`}</strong><small>{new Date(item.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · {shortVersion(item.result.model_version)}</small></span>
+                  </li>
+                );
+              })}
+            </ol>
           </section>
         )}
       </aside>

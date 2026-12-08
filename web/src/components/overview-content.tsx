@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/icons";
 import { MascotLoader } from "@/components/mascot-loader";
 import { useAppContext } from "@/components/providers";
@@ -28,8 +29,70 @@ const overviewMetrics = [
   { label: "Restaurant profiles", value: recommenderResults.restaurants.toLocaleString("en-IN"), detail: "Offline ratings data", icon: "home" as const },
 ];
 
+type DashboardWidgetId = "metrics" | "segments";
+const dashboardWidgetIds: DashboardWidgetId[] = ["metrics", "segments"];
+const dashboardWidgetLabels: Record<DashboardWidgetId, string> = {
+  metrics: "Historical KPI cards",
+  segments: "Customer segment chart",
+};
+const dashboardPreferencesKey = "zoi.dashboard-layout.v1";
+
+function validDashboardOrder(value: unknown): DashboardWidgetId[] {
+  const supplied = Array.isArray(value) ? value : [];
+  const ordered = supplied.filter((id): id is DashboardWidgetId => dashboardWidgetIds.includes(id));
+  return [...new Set(ordered), ...dashboardWidgetIds.filter((id) => !ordered.includes(id))];
+}
+
 export function OverviewContent() {
   const { apiBaseUrl, connectionStatus, info } = useAppContext();
+  const [dashboardOrder, setDashboardOrder] = useState<DashboardWidgetId[]>(dashboardWidgetIds);
+  const [visibleWidgets, setVisibleWidgets] = useState<DashboardWidgetId[]>(dashboardWidgetIds);
+  const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const [preferencesReady, setPreferencesReady] = useState(false);
+  const [draggedWidget, setDraggedWidget] = useState<DashboardWidgetId | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(dashboardPreferencesKey);
+      if (saved) {
+        const parsed: unknown = JSON.parse(saved);
+        if (parsed && typeof parsed === "object") {
+          const value = parsed as { order?: unknown; visible?: unknown };
+          setDashboardOrder(validDashboardOrder(value.order));
+          if (Array.isArray(value.visible)) {
+            setVisibleWidgets([...new Set(value.visible.filter((id): id is DashboardWidgetId => dashboardWidgetIds.includes(id)))]);
+          }
+        }
+      }
+    } catch {
+      // A malformed or unavailable preference must not affect dashboard data.
+    } finally {
+      setPreferencesReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!preferencesReady) return;
+    try {
+      localStorage.setItem(dashboardPreferencesKey, JSON.stringify({ order: dashboardOrder, visible: visibleWidgets }));
+    } catch {
+      // Layout preferences remain usable for this page view when storage is disabled.
+    }
+  }, [dashboardOrder, preferencesReady, visibleWidgets]);
+
+  function moveWidget(dragged: DashboardWidgetId, target: DashboardWidgetId) {
+    if (dragged === target) return;
+    setDashboardOrder((current) => {
+      const next = current.filter((id) => id !== dragged);
+      next.splice(next.indexOf(target), 0, dragged);
+      return next;
+    });
+  }
+
+  function toggleWidget(id: DashboardWidgetId) {
+    setVisibleWidgets((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+  }
+
   const serviceStatus = (key: string) => info?.available_components.includes(key);
   return (
     <div className="page-stack">
@@ -62,17 +125,57 @@ export function OverviewContent() {
       {connectionStatus === "connecting" && <MascotLoader compact label="Checking backend health and model information" />}
 
       <section className="overview-snapshot" aria-label="Historical customer intelligence snapshot">
-        <div className="overview-metric-grid">
-          {overviewMetrics.map((metric) => (
-            <article className="overview-metric-card" key={metric.label}>
-              <span className="overview-metric-icon"><Icon name={metric.icon} size={17} /></span>
-              <span className="overview-metric-label">{metric.label}</span>
-              <strong>{metric.value}</strong>
-              <small>{metric.detail}</small>
-            </article>
-          ))}
+        <div className="section-heading dashboard-snapshot-heading">
+          <div><span className="eyebrow">Executive snapshot</span><h2>Project signals at a glance</h2></div>
+          <button className="button button-outline button-small" type="button" aria-expanded={preferencesOpen} aria-controls="dashboard-preferences" onClick={() => setPreferencesOpen((open) => !open)}>
+            <Icon name="settings" size={15} />{preferencesOpen ? "Close layout" : "Customize dashboard"}
+          </button>
         </div>
-        <SegmentDistribution compact />
+        {preferencesOpen && (
+          <div className="dashboard-preferences" id="dashboard-preferences">
+            <div><strong>Optional dashboard widgets</strong><p>Drag to reorder, use the arrows with a keyboard, or hide and restore a widget. Your choice is saved in this browser.</p></div>
+            <div className="dashboard-preference-list" aria-label="Dashboard widget layout">
+              {dashboardOrder.map((id, index) => (
+                <div
+                  className={"dashboard-preference-row" + (draggedWidget === id ? " dashboard-preference-dragging" : "")}
+                  key={id}
+                  draggable
+                  onDragStart={(event) => { setDraggedWidget(id); event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", id); }}
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={(event) => { event.preventDefault(); const source = event.dataTransfer.getData("text/plain") as DashboardWidgetId; if (dashboardWidgetIds.includes(source)) moveWidget(source, id); setDraggedWidget(null); }}
+                  onDragEnd={() => setDraggedWidget(null)}
+                >
+                  <Icon name="grip" size={16} />
+                  <span>{dashboardWidgetLabels[id]} <small>{visibleWidgets.includes(id) ? "Shown" : "Hidden"}</small></span>
+                  <button className="icon-button dashboard-move-button" type="button" aria-label={`Move ${dashboardWidgetLabels[id]} up`} disabled={index === 0} onClick={() => moveWidget(id, dashboardOrder[index - 1])}>↑</button>
+                  <button className="icon-button dashboard-move-button" type="button" aria-label={`Move ${dashboardWidgetLabels[id]} down`} disabled={index === dashboardOrder.length - 1} onClick={() => moveWidget(id, dashboardOrder[index + 1])}>↓</button>
+                  <button className="button button-quiet button-small" type="button" onClick={() => toggleWidget(id)}>{visibleWidgets.includes(id) ? "Hide" : "Show"}</button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        <div className="overview-snapshot-widgets">
+          {dashboardOrder.map((id) => visibleWidgets.includes(id) && (
+            <div className={"overview-widget overview-widget-" + id} key={id}>
+              {id === "metrics" ? (
+                <div className="overview-metric-grid">
+                  {overviewMetrics.map((metric) => (
+                    <article className="overview-metric-card" key={metric.label}>
+                      <span className="overview-metric-icon"><Icon name={metric.icon} size={17} /></span>
+                      <span className="overview-metric-label">{metric.label}</span>
+                      <strong>{metric.value}</strong>
+                      <small>{metric.detail}</small>
+                    </article>
+                  ))}
+                </div>
+              ) : <SegmentDistribution compact />}
+            </div>
+          ))}
+          {!visibleWidgets.length && (
+            <div className="dashboard-widgets-empty" role="status"><strong>All optional widgets are hidden.</strong><span>Your metrics remain available in Customer Intelligence.</span><button className="button button-soft button-small" type="button" onClick={() => setVisibleWidgets(dashboardWidgetIds)}>Restore dashboard widgets</button></div>
+          )}
+        </div>
       </section>
 
       <section className="content-section feature-section">

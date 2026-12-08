@@ -77,6 +77,7 @@ export function SupportChat() {
   const [error, setError] = useState("");
   const [failedRequest, setFailedRequest] = useState<{ text: string; messageId: number } | null>(null);
   const [expanded, setExpanded] = useState<number | null>(null);
+  const [copiedMessageId, setCopiedMessageId] = useState<number | null>(null);
   const [providerChoice, setProviderChoice] = useState<Exclude<SupportProvider, "stub">>("auto");
   const [providers, setProviders] = useState<SupportProviderStatus>(UNAVAILABLE_STATUS);
   const [localProviders, setLocalProviders] = useState<SupportProviderStatus>(UNAVAILABLE_STATUS);
@@ -224,6 +225,17 @@ export function SupportChat() {
     setFailedRequest(null);
     setPending(false);
     setExpanded(null);
+    setCopiedMessageId(null);
+  }
+
+  async function copyMessage(message: ChatMessage) {
+    try {
+      await navigator.clipboard.writeText(message.text);
+      setCopiedMessageId(message.id);
+      window.setTimeout(() => setCopiedMessageId((current) => current === message.id ? null : current), 1_800);
+    } catch {
+      setError("This browser did not allow copying. Select the message text to copy it.");
+    }
   }
 
   function enterToSend(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -333,6 +345,9 @@ export function SupportChat() {
             <div className="chat-bubble">
               <span className="chat-sender">{message.role === "user" ? "You" : "Zomato Order Intelligence"}</span>
               <p>{message.text}</p>
+              <button className="chat-copy-message" type="button" onClick={() => void copyMessage(message)} aria-label={copiedMessageId === message.id ? "Message copied" : "Copy message text"}>
+                <Icon name={copiedMessageId === message.id ? "check" : "copy"} size={13} />{copiedMessageId === message.id ? "Copied" : "Copy"}
+              </button>
               {message.response && (
                 <div className="response-details">
                   <div className="response-badges" aria-label="Response provider details">
