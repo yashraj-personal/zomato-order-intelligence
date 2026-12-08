@@ -278,14 +278,20 @@ async function fetchWithProvider(provider: "gemini" | "cloudflare", prompt: stri
       response = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
       if (!(attempt === 0 && (response.status === 429 || response.status >= 500))) break;
     }
-    if (!response?.ok) {
-      let error = "provider_http_" + (response?.status ?? 0);
-      if (provider === "cloudflare" && response?.status === 402) {
-        error = "cloudflare_payment_required";
+    if (!response) {
+      return { text: "", provider, model: provider === "gemini" ? GEMINI_MODEL : CLOUDFLARE_MODEL, latency_ms: Date.now() - started, error: "provider_http_0" };
+    }
+    if (!response.ok) {
+      let error = "provider_http_" + response.status;
+      if (provider === "cloudflare") {
         try {
           const data = await response.json() as { errors?: Array<{ code?: number | string }> };
           const code = String(data.errors?.[0]?.code ?? "");
-          if (/^\d{1,8}$/.test(code)) error += "_" + code;
+          if (response.status === 402) {
+            error = "cloudflare_payment_required" + (/^\d{1,8}$/.test(code) ? "_" + code : "");
+          } else if (/^\d{1,8}$/.test(code)) {
+            error = `cloudflare_http_${response.status}_${code}`;
+          }
         } catch { /* Keep the safe HTTP-status diagnosis if Cloudflare returned no JSON body. */ }
       }
       return { text: "", provider, model: provider === "gemini" ? GEMINI_MODEL : CLOUDFLARE_MODEL, latency_ms: Date.now() - started, error };

@@ -276,6 +276,26 @@ test("provider fallback reports an HTTP status without exposing credentials", as
   assert.doesNotMatch(JSON.stringify(result), /test-token/);
 });
 
+test("Cloudflare non-payment errors preserve only the numeric provider code", async (t) => {
+  const previousAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const previousToken = process.env.CLOUDFLARE_API_TOKEN;
+  process.env.CLOUDFLARE_ACCOUNT_ID = "test-account";
+  process.env.CLOUDFLARE_API_TOKEN = "test-token";
+  t.after(() => {
+    if (previousAccount === undefined) delete process.env.CLOUDFLARE_ACCOUNT_ID;
+    else process.env.CLOUDFLARE_ACCOUNT_ID = previousAccount;
+    if (previousToken === undefined) delete process.env.CLOUDFLARE_API_TOKEN;
+    else process.env.CLOUDFLARE_API_TOKEN = previousToken;
+  });
+  t.mock.method(globalThis, "fetch", async () => new Response(JSON.stringify({
+    errors: [{ code: 5007, message: "No such model" }],
+  }), { status: 400, headers: { "Content-Type": "application/json" } }));
+
+  const result = await answerSupport("Tell me a clean joke.", "cloudflare");
+  assert.equal(result.fallback_reason, "cloudflare_http_400_5007");
+  assert.doesNotMatch(JSON.stringify(result), /No such model|test-token/);
+});
+
 test("Cloudflare HTTP 402 is identified as a billing or payment failure", async (t) => {
   const previousAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
   const previousToken = process.env.CLOUDFLARE_API_TOKEN;

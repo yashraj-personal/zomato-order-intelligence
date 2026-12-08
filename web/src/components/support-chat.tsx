@@ -45,6 +45,13 @@ function shortProviderReason(status: ProviderAvailability): string {
 }
 
 function fallbackReasonLabel(reason: string): string {
+  const cloudflareRequest = reason.match(/^cloudflare_http_(\d{3})_(\d{1,8})$/);
+  if (cloudflareRequest?.[2] === "5007") {
+    return "Cloudflare does not recognize this model ID (error 5007). Check CLOUDFLARE_AI_MODEL.";
+  }
+  if (cloudflareRequest) {
+    return `Cloudflare rejected the request (HTTP ${cloudflareRequest[1]}, error ${cloudflareRequest[2]}). Check the model ID and request format.`;
+  }
   const cloudflareBilling = reason.match(/^cloudflare_payment_required(?:_(\d+))?$/);
   if (cloudflareBilling) {
     if (cloudflareBilling[1] === "2021") {
