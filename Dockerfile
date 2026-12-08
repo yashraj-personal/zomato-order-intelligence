@@ -24,7 +24,10 @@ COPY scripts/ ./scripts/
 
 # Rebuild the small policy retrieval index from the committed corpus so the
 # hosted support endpoint works even though local Chroma files are gitignored.
-RUN python scripts/partD_build_index.py
+# Keep the image's retrieval index reproducible and avoid model downloads at
+# build time. Runtime provider settings remain available to the API container.
+RUN ZOI_OFFLINE=1 python scripts/partD_build_index.py
 
 EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=3s --start-period=60s --retries=3 CMD python -c "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:'+os.getenv('PORT','8000')+'/health', timeout=2)"
 CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
