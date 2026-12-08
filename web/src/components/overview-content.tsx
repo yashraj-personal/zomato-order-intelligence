@@ -89,6 +89,17 @@ export function OverviewContent() {
     });
   }
 
+  function shiftWidget(id: DashboardWidgetId, direction: -1 | 1) {
+    setDashboardOrder((current) => {
+      const sourceIndex = current.indexOf(id);
+      const targetIndex = sourceIndex + direction;
+      if (sourceIndex < 0 || targetIndex < 0 || targetIndex >= current.length) return current;
+      const next = [...current];
+      [next[sourceIndex], next[targetIndex]] = [next[targetIndex], next[sourceIndex]];
+      return next;
+    });
+  }
+
   function toggleWidget(id: DashboardWidgetId) {
     setVisibleWidgets((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   }
@@ -147,8 +158,8 @@ export function OverviewContent() {
                 >
                   <Icon name="grip" size={16} />
                   <span>{dashboardWidgetLabels[id]} <small>{visibleWidgets.includes(id) ? "Shown" : "Hidden"}</small></span>
-                  <button className="icon-button dashboard-move-button" type="button" aria-label={`Move ${dashboardWidgetLabels[id]} up`} disabled={index === 0} onClick={() => moveWidget(id, dashboardOrder[index - 1])}>↑</button>
-                  <button className="icon-button dashboard-move-button" type="button" aria-label={`Move ${dashboardWidgetLabels[id]} down`} disabled={index === dashboardOrder.length - 1} onClick={() => moveWidget(id, dashboardOrder[index + 1])}>↓</button>
+                  <button className="icon-button dashboard-move-button" type="button" aria-label={`Move ${dashboardWidgetLabels[id]} up`} disabled={index === 0} onClick={() => shiftWidget(id, -1)}>↑</button>
+                  <button className="icon-button dashboard-move-button" type="button" aria-label={`Move ${dashboardWidgetLabels[id]} down`} disabled={index === dashboardOrder.length - 1} onClick={() => shiftWidget(id, 1)}>↓</button>
                   <button className="button button-quiet button-small" type="button" onClick={() => toggleWidget(id)}>{visibleWidgets.includes(id) ? "Hide" : "Show"}</button>
                 </div>
               ))}
