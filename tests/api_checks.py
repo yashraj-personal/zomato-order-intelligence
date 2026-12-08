@@ -71,7 +71,7 @@ def run_endpoint_and_equality_checks() -> dict:
         assert providers_response.status_code == 200 and providers["offline"] is True
         assert providers["providers"]["gemini"] == {"available": False, "reason": "offline"}
         assert providers["providers"]["cloudflare"] == {"available": False, "reason": "offline"}
-        assert providers["providers"]["local_qwen"]["available"] is False
+        assert providers["providers"]["local_qwen"] == {"available": True, "reason": "saved responses only"}
         assert all(set(row) == {"available", "reason"} for row in providers["providers"].values())
         assert "GEMINI_API_KEY" not in json.dumps(providers) and "CLOUDFLARE_API_TOKEN" not in json.dumps(providers)
         print("GET /support/providers: HTTP 200; offline providers disabled with reasons; no credential values.")
@@ -127,11 +127,12 @@ def run_endpoint_and_equality_checks() -> dict:
             provider_result = client.post("/support/ask", json={"question": normal_question, "provider": provider_name})
             assert provider_result.status_code == 200
             provider_body = provider_result.json()
-            assert provider_body["provider_used"] == "stub" and isinstance(provider_body["fallback_used"], bool)
+            expected_provider = "local_saved" if provider_name == "local_qwen" else "stub"
+            assert provider_body["provider_used"] == expected_provider and isinstance(provider_body["fallback_used"], bool)
             assert isinstance(provider_body["model"], str) and provider_body["latency_ms"] >= 0
-            assert provider_body["fallback_used"] is (provider_name != "stub")
+            assert provider_body["fallback_used"] is (provider_name not in {"stub", "local_qwen"})
             assert "GEMINI_API_KEY" not in json.dumps(provider_body) and "CLOUDFLARE_API_TOKEN" not in json.dumps(provider_body)
-        print("Provider requests: auto, local_qwen, Gemini, Cloudflare, and stub all returned the safe offline path.")
+        print("Provider requests: auto, saved-reply Local AI, Gemini, Cloudflare, and stub all returned their offline-safe paths.")
 
         invalid_response = client.post("/predict/eta", json={**payload, "items": 0})
         assert invalid_response.status_code == 422

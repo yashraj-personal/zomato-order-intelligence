@@ -20,6 +20,77 @@ test("prompt injection is blocked before retrieval or generation", async () => {
   assert.equal(result.answer, "I don't have information about that. Please contact support.");
 });
 
+test("Local AI answers common greetings from saved replies without calling a model", async (t) => {
+  const fetchMock = t.mock.method(globalThis, "fetch", async () => {
+    throw new Error("Local saved replies must not call a provider");
+  });
+  const result = await answerSupport("Hi!", "local_qwen");
+  assert.equal(result.refused, false);
+  assert.equal(result.provider_used, "local_saved");
+  assert.equal(result.model, "pre-saved-chat-response");
+  assert.match(result.answer, /^Hi!/);
+  assert.deepEqual(result.sources, []);
+  assert.equal(result.fallback_used, false);
+  assert.equal(fetchMock.mock.callCount(), 0);
+});
+
+test("Local AI serves policy questions from saved text without calling a model", async (t) => {
+  const fetchMock = t.mock.method(globalThis, "fetch", async () => {
+    throw new Error("Local saved replies must not call a provider");
+  });
+  const question = supportSuggestions[0];
+  const expected = await answerSupport(question, "stub");
+  const result = await answerSupport(question, "local_qwen");
+  assert.equal(result.refused, false);
+  assert.equal(result.provider_used, "extractive");
+  assert.equal(result.model, "pre-saved-policy-response");
+  assert.equal(result.answer, expected.answer);
+  assert.deepEqual(result.sources, expected.sources);
+  assert.equal(result.fallback_used, false);
+  assert.equal(fetchMock.mock.callCount(), 0);
+});
+
+test("Local AI declines unsaved general questions without calling a model", async (t) => {
+  const fetchMock = t.mock.method(globalThis, "fetch", async () => {
+    throw new Error("Local saved replies must not call a provider");
+  });
+  const result = await answerSupport("What is photosynthesis?", "local_qwen");
+  assert.equal(result.refused, true);
+  assert.match(result.answer, /saved replies only/i);
+  assert.equal(result.provider_used, "local_saved");
+  assert.equal(fetchMock.mock.callCount(), 0);
+});
+
+test("Gemini answers general questions without policy context or citations", async (t) => {
+  const previousKey = process.env.GEMINI_API_KEY;
+  const previousOffline = process.env.ZOI_OFFLINE;
+  process.env.GEMINI_API_KEY = "test-key";
+  process.env.ZOI_OFFLINE = "0";
+  t.after(() => {
+    if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = previousKey;
+    if (previousOffline === undefined) delete process.env.ZOI_OFFLINE;
+    else process.env.ZOI_OFFLINE = previousOffline;
+  });
+  t.mock.method(globalThis, "fetch", async (input, init) => {
+    assert.match(String(input), /generativelanguage\.googleapis\.com/);
+    const body = JSON.parse(String(init?.body));
+    const prompt = body.contents[0].parts[0].text;
+    assert.match(prompt, /helpful conversational assistant/i);
+    assert.match(prompt, /photosynthesis/i);
+    assert.doesNotMatch(prompt, /CONTEXT:|ZPOL-/);
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "Photosynthesis is how plants use sunlight to turn water and carbon dioxide into sugars, releasing oxygen." }] } }] }), {
+      status: 200, headers: { "Content-Type": "application/json" },
+    });
+  });
+  const result = await answerSupport("What is photosynthesis?", "gemini");
+  assert.equal(result.provider_used, "gemini");
+  assert.equal(result.refused, false);
+  assert.equal(result.fallback_used, false);
+  assert.deepEqual(result.sources, []);
+  assert.match(result.answer, /sunlight/);
+});
+
 test("benign system language question passes the input guard", async () => {
   const result = await answerSupport("What does the system language setting do?", "stub");
   assert.equal(result.guardrail_decisions.input.allowed, true);

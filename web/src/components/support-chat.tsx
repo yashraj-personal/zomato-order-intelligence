@@ -23,7 +23,7 @@ const PROVIDER_STORAGE_KEY = "zoi.supportProvider";
 const SERVER_NOT_RUNNING: ProviderAvailability = { available: false, reason: "server not running" };
 const providerOptions = [
   { value: "auto", label: "Auto", description: "Choose a ready route", icon: "spark" },
-  { value: "local_qwen", label: "Local AI", description: "Runs on this computer", icon: "home" },
+  { value: "local_qwen", label: "Local AI", description: "Pre-saved answers only", icon: "home" },
   { value: "gemini", label: "Gemini Flash-Lite", description: "Google · gemini-3.5-flash-lite", icon: "spark" },
   { value: "cloudflare", label: "Grok 4.7", description: "Cloudflare Workers AI", icon: "wifi" },
 ] as const;
@@ -95,9 +95,8 @@ export function SupportChat() {
       setProviders(onlineResult ?? UNAVAILABLE_STATUS);
       setLocalProviders(localResult ?? UNAVAILABLE_STATUS);
       if (!savedChoiceLoaded.current) {
-        const localServerDetected = localResult !== null;
         const offlineMode = !isOnline || onlineResult?.offline === true || localResult?.offline === true;
-        const defaultChoice = offlineMode || localServerDetected ? "local_qwen" : "auto";
+        const defaultChoice = offlineMode ? "local_qwen" : "auto";
         setProviderChoice(defaultChoice);
         savedChoiceLoaded.current = true;
         try { localStorage.setItem(PROVIDER_STORAGE_KEY, defaultChoice); } catch { /* Session preference remains active. */ }
@@ -222,7 +221,7 @@ export function SupportChat() {
     <section className="surface-card chat-card">
       <div className="chat-toolbar">
         <div className="chat-assistant-mark"><Image src={withBasePath("/brand/icon.webp")} alt="" width={30} height={30} /><span className="assistant-online" /></div>
-        <div className="chat-toolbar-copy"><strong>Zomato Order Intelligence Support</strong><span>Answers grounded in the support policies</span></div>
+        <div className="chat-toolbar-copy"><strong>Zomato Order Intelligence Support</strong><span>Cloud AI chats generally; Local AI uses saved replies</span></div>
         <button className="button button-quiet button-small" type="button" onClick={clearConversation} disabled={!messages.length && !pending}>Clear conversation</button>
       </div>
 
@@ -255,7 +254,7 @@ export function SupportChat() {
           {providerChoice === "auto"
             ? "Auto selects an available configured provider; every reply identifies the model that answered."
             : providerChoice === "local_qwen"
-              ? "Local AI needs the FastAPI service and model running on this computer."
+              ? "Local AI uses only pre-saved chat replies and saved policy text. It does not generate new answers."
               : "Cloud providers need an internet connection and valid server configuration."}
         </p>
       </fieldset>
@@ -274,7 +273,7 @@ export function SupportChat() {
             <div className="support-welcome-sticker"><Image src={withBasePath("/mascots/support-1.webp")} alt="Support agent ready to help" width={88} height={116} /><Icon name="chat" size={22} /></div>
             <span className="eyebrow">Welcome to support</span>
             <h2>What can we help with?</h2>
-            <p>Ask about delivery, refunds, payment, or the policies available to this assistant.</p>
+          <p>Ask a general question or get help with delivery, refunds, payments, and saved support policies.</p>
             <div className="suggestion-list">
               {supportSuggestions.map((suggestion) => <button className="suggestion-chip" key={suggestion} type="button" onClick={() => void send(undefined, suggestion)}>{suggestion}<Icon name="arrowUp" size={14} /></button>)}
             </div>
@@ -322,7 +321,7 @@ export function SupportChat() {
       {error && <div className="inline-error chat-error" role="alert"><Icon name="wifi" /><span>{error}</span>{!(providerChoice === "local_qwen" ? localApiBaseUrl : apiBaseUrl) && <Link href="/settings">Settings</Link>}{failedRequest && <button className="button button-quiet button-small" type="button" onClick={() => void send(undefined, undefined, failedRequest)} disabled={pending}>Retry</button>}</div>}
       <form className="chat-compose" onSubmit={(event) => void send(event)}>
         <label className="sr-only" htmlFor="support-question">Your support question</label>
-        <textarea id="support-question" value={question} placeholder="Ask about a delivery, refund, or payment policy…" onChange={(event) => setQuestion(Array.from(event.target.value).slice(0, 1200).join(""))} onKeyDown={enterToSend} rows={2} />
+        <textarea id="support-question" value={question} placeholder="Ask a general or order-support question…" onChange={(event) => setQuestion(Array.from(event.target.value).slice(0, 1200).join(""))} onKeyDown={enterToSend} rows={2} />
         <div className="compose-footer">
           <span>{Array.from(question).length}/1,200 <span className="keyboard-hint">· Enter to send, Shift+Enter for a new line</span></span>
           <button className="button button-primary send-button" type="submit" disabled={pending || !question.trim() || !(providerChoice === "local_qwen" ? localApiBaseUrl : apiBaseUrl) || (providerChoice !== "auto" && !(providerChoice === "local_qwen" ? localProviders.providers.local_qwen.available : providers.providers[providerChoice].available && isOnline))} aria-label="Send support question">
@@ -333,7 +332,7 @@ export function SupportChat() {
       <p className="chat-privacy">Questions stay in this browser session and are not saved by the frontend.</p>
       <p className="provider-footer">{latestResponse
         ? "Last answer came from " + latestResponse.provider_used + " (" + latestResponse.model + ")."
-        : "Selected provider: " + (providerChoice === "local_qwen" ? "Local AI (Qwen)" : providerChoice === "cloudflare" ? "Grok 4.7 (Cloudflare)" : providerChoice === "gemini" ? "Gemini 3.5 Flash-Lite" : "Auto") + ". Each answer shows the provider that responded."}</p>
+        : "Selected provider: " + (providerChoice === "local_qwen" ? "Local AI (saved replies)" : providerChoice === "cloudflare" ? "Grok 4.7 (Cloudflare)" : providerChoice === "gemini" ? "Gemini 3.5 Flash-Lite" : "Auto") + ". Each answer shows the provider that responded."}</p>
     </section>
   );
 }
