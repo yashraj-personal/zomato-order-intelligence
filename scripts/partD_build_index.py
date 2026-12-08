@@ -33,6 +33,20 @@ def main() -> None:
     metadata = collection.metadata or {}
     if metadata.get("hnsw:space", metadata.get("distance_space")) != "cosine":
         raise RuntimeError("Existing Chroma collection is not configured for cosine distance; left it untouched")
+    stored_dimension = None
+    if collection.count():
+        stored_vectors = collection.get(include=["embeddings"], limit=1)["embeddings"]
+        if stored_vectors is not None and len(stored_vectors):
+            stored_dimension = int(stored_vectors[0].shape[0])
+    if metadata.get("embedding_model") != provider.name or stored_dimension not in (None, provider.dimension):
+        # The ignored local cache is a rebuildable index. Recreate it when its
+        # embedding model changes because Chroma cannot upsert a new vector size.
+        client.delete_collection(COLLECTION_NAME)
+        collection = client.create_collection(
+            COLLECTION_NAME,
+            metadata={"hnsw:space": "cosine", "distance_space": "cosine", "embedding_model": provider.name},
+        )
+        metadata = collection.metadata or {}
     updated_metadata = {key: value for key, value in metadata.items() if key != "hnsw:space"}
     updated_metadata.update({"embedding_model": provider.name, "distance_space": "cosine"})
     collection.modify(metadata=updated_metadata)

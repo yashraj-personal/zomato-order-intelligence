@@ -1,20 +1,25 @@
-=== Passing run: all three gates on the preserved project data ===
+=== Passing run: all five gates on the preserved project data ===
 [DATA GATE] PASS
   [PASS] expected schema and column count: expected 17 documented columns; observed 17; exact_order_match=True
   [PASS] binary cancelled target: observed target values=['0', '1']
   [PASS] no constant model predictor: constant=[]; missing=[]
   [PASS] minority-class share threshold: observed=0.052885; configured_minimum=0.050000
   [PASS] saved-pipeline imputation removes missing transformed values: ETA transformed shape=(9568, 33); finite=True; cancellation transformed shape=(9568, 33); finite=True
-[MODEL GATE] PASS
+[ETA GATE] PASS
   [PASS] ETA test RMSE is at least 30% below training-mean baseline: baseline_rmse=12.580524; model_rmse=5.776488; improvement=54.08%
+  [PASS] ETA predictions and metric are finite: finite=True; rows=2392
+[CANCEL GATE] PASS
   [PASS] cancellation AP is at least twice positive-class rate: average_precision=0.205183; positive_rate=0.053094; required=0.106187
   [PASS] cancellation probabilities are finite: finite=True; rows=2392
-  [PASS] all model predictions are finite: ETA finite=True; cancellation finite=True
+[FAIRNESS GATE] PASS
+  [REVIEW] Fairness disparity is flagged; inspect the five-city analysis before operational use.
+  [PASS] all five city fairness rates are computable: cities=5/5; min_positive_cases=21; selection_rate_ratio=0.596446
+  [PASS] selection-rate disparity status is explicit: below_0_80=True; human_review_required=True
 [OUTPUT GATE] PASS
   [PASS] cancellation labels are binary: observed=[0, 1]
   [PASS] ETA outputs are positive: rows=2392; minimum_eta=24.215978
   [PASS] no non-finite model outputs: ETA finite=True; probability finite=True
-Release gates: PASS (3/3 gates passed).
+Release gates: PASS (5/5 gates passed).
 PASS_RUN_EXIT_STATUS=0
 
 === Deliberately failing run: temporary copy with constant items ===
@@ -26,5 +31,14 @@ PASS_RUN_EXIT_STATUS=0
   [PASS] saved-pipeline imputation removes missing transformed values: ETA transformed shape=(9568, 33); finite=True; cancellation transformed shape=(9568, 33); finite=True
 Release gates: FAIL (0/1 gates passed).
 FAIL_RUN_EXIT_STATUS=1
-Gate verification: PASS; normal gates pass and the isolated constant-feature case fails with a named reason.
+
+=== Deliberately failing fairness run: temporary test copy with city labels replaced ===
+[FAIRNESS GATE] FAIL
+  [REVIEW] Fairness disparity is flagged; inspect the five-city analysis before operational use.
+  [FAIL] five-city fairness inputs and calculations are valid: ValueError: Unexpected or missing test cities: ['Unrecognized test city']
+Release gates: FAIL (0/1 gates passed).
+C:\Users\LENOVO\Documents\Codex\2026-12-09\repo-link-https-github-com-yashraj\work\zomato-order-intelligence\work\.venv-cleanroom\Lib\site-packages\sklearn\preprocessing\_encoders.py:262: UserWarning: Found unknown categories in columns [0] during transform. These unknown categories will be encoded as all zeros
+  warnings.warn(msg, UserWarning)
+FAIL_FAIRNESS_RUN_EXIT_STATUS=1
+Gate verification: PASS; all five normal gates pass and both isolated invalid-data cases fail with named reasons.
 Gate run evidence written to reports/partE_gate_runs.json.

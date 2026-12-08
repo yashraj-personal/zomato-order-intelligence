@@ -1,4 +1,4 @@
-INFO:     Started server process [33160]
+INFO:     Started server process [3564]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
-INFO:     Uvicorn running on http://127.0.0.1:59870 (Press CTRL+C to quit)
+INFO:     Uvicorn running on http://127.0.0.1:49357 (Press CTRL+C to quit)

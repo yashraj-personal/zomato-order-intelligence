@@ -1,0 +1,16 @@
+Available physical memory: 10.04 GiB; Qwen requires at least 4 GiB.
+The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+Qwen local CPU warmup: PASS
+Evaluating zero-shot/few-shot ticket prompts on the same 100-ticket sample.
+Qwen ticket classification: 20/200 model calls
+Qwen ticket classification: 40/200 model calls
+Qwen ticket classification: 60/200 model calls
+Qwen ticket classification: 80/200 model calls
+Qwen ticket classification: 100/200 model calls
+Qwen ticket classification: 120/200 model calls
+Qwen ticket classification: 140/200 model calls
+Qwen ticket classification: 160/200 model calls
+Qwen ticket classification: 180/200 model calls
+Qwen ticket classification: 200/200 model calls
+Ticket prompt evaluation complete.
+Local ticket confusion matrices captured to JSON; report merge can run after the full evaluation.

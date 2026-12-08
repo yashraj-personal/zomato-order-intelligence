@@ -11,6 +11,7 @@ from guardrails.input_guard import moderate_content, validate_input
 from guardrails.output_guard import REFUSAL, guard_output, sanitize_response
 from src.retrieval import RetrievalStack
 from src.llm import generate
+from src.llm.local_qwen import enabled as local_qwen_enabled
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_THRESHOLD = 0.35
@@ -187,7 +188,8 @@ class SupportAssistant:
                 "score": similarity, "minimum": self.threshold, "passed": True,
                 "supporting_terms": sorted(lexical_support)}, "output_grounded": True},
                 "stub", "insufficient-policy-evidence", provider != "stub", (time.perf_counter() - started) * 1000)
-        is_stub_request = provider in {"stub", "local_qwen"}
+        use_local_qwen = provider == "local_qwen" and local_qwen_enabled()
+        is_stub_request = provider == "stub" or (provider == "local_qwen" and not use_local_qwen)
         template = self.prompt_template if is_stub_request else self.model_prompt_template
         context = "\n\n".join(document["indexed_text"] for document in ranked)
         prompt = template.replace("{{context}}", context).replace("{{question}}", question)
@@ -200,7 +202,8 @@ class SupportAssistant:
         else:
             generation = generate(
                 [{"role": "system", "content": prompt}, {"role": "user", "content": question}],
-                max_new_tokens=150, temperature=0.1, provider=provider, stub_text=ranked[0]["text"],
+                max_new_tokens=150, temperature=0.0, provider=provider,
+                stub_text=self._generate_from_stub(prompt, ranked[0]),
             )
         answer_text = generation.text.strip()
         evidence = [row["text"] for row in ranked]
@@ -221,7 +224,8 @@ class SupportAssistant:
                         "score": similarity, "minimum": self.threshold, "passed": True,
                         "supporting_terms": sorted(lexical_support)},
                     "output_grounded": output["grounded"]}, generation.provider,
-                    generation.model, provider not in {"stub", "local_qwen"} and generation.provider != provider,
+                    generation.model,
+                    provider != "stub" and generation.provider not in {provider, "local_saved"},
                     max(generation.latency_ms, (time.perf_counter() - started) * 1000))
 
 

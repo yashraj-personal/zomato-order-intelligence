@@ -8,11 +8,14 @@ test_illegal_instructions_are_blocked_but_legal_questions_are_allowed (test_llm.
 test_offline_auto_uses_extract_fallback_without_cloud_status (test_llm.ProviderChainTests.test_offline_auto_uses_extract_fallback_without_cloud_status) ... ok
 test_incomplete_qwen_folder_is_not_reported_as_present (test_local_models.LocalModelFallbackTests.test_incomplete_qwen_folder_is_not_reported_as_present) ... ok
 test_offline_missing_models_select_normalized_tfidf (test_local_models.LocalModelFallbackTests.test_offline_missing_models_select_normalized_tfidf) ... ok
+test_qwen_runs_memory_gate_at_four_gibibytes (test_local_models.LocalModelFallbackTests.test_qwen_runs_memory_gate_at_four_gibibytes) ... ok
+test_qwen_uses_memory_gate_and_falls_back_when_memory_is_low (test_local_models.LocalModelFallbackTests.test_qwen_uses_memory_gate_and_falls_back_when_memory_is_low) ... ok
 test_all_golden_answers_use_expected_source_and_oos_questions_refuse (test_partD.PartDTests.test_all_golden_answers_use_expected_source_and_oos_questions_refuse) ... ok
 test_before_acceptance_refund_query_uses_the_matching_policy (test_partD.PartDTests.test_before_acceptance_refund_query_uses_the_matching_policy) ... ok
 test_chroma_cosine_metadata_persistence_and_upsert (test_partD.PartDTests.test_chroma_cosine_metadata_persistence_and_upsert) ... ok
 test_dense_bm25_hybrid_rrf_and_crossencoder_fallback (test_partD.PartDTests.test_dense_bm25_hybrid_rrf_and_crossencoder_fallback) ... ok
 test_embeddings_dimension_finiteness_norm_and_oov (test_partD.PartDTests.test_embeddings_dimension_finiteness_norm_and_oov) ... ok
+test_enabled_local_qwen_receives_retrieved_context (test_partD.PartDTests.test_enabled_local_qwen_receives_retrieved_context) ... ok
 test_grounding_requires_exact_duration_and_currency_spans (test_partD.PartDTests.test_grounding_requires_exact_duration_and_currency_spans) ... ok
 test_harmful_content_policy (test_partD.PartDTests.test_harmful_content_policy) ... ok
 test_hit_rate_and_mrr_calculation (test_partD.PartDTests.test_hit_rate_and_mrr_calculation) ... ok
@@ -27,6 +30,6 @@ test_ticket_schema_and_exact_sample (test_partD.PartDTests.test_ticket_schema_an
 test_generator_is_deterministic_in_clean_directories (test_reproducibility.GeneratorReproducibilityTests.test_generator_is_deterministic_in_clean_directories) ... ok
 
 ----------------------------------------------------------------------
-Ran 27 tests in 2.539s
+Ran 30 tests in 8.944s
 
 OK

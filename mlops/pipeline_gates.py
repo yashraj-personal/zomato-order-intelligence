@@ -1,4 +1,4 @@
-"""Reproducible data, model, and output release gates for Parts A and B."""
+"""Reproducible data, model, fairness, and output release gates."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from scipy import sparse
 from sklearn.metrics import average_precision_score, mean_squared_error
 
 from app.model_registry import load_models
+from mlops.responsible_ai import CITIES, _fairness_rows
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +34,12 @@ RAW_MODEL_PREDICTORS = (
 
 def _check(name: str, passed: bool, detail: str, **values: Any) -> dict[str, Any]:
     return {"check": name, "passed": bool(passed), "detail": detail, **values}
+
+
+def _gate(name: str, checks: list[dict[str, Any]], **values: Any) -> dict[str, Any]:
+    passed = all(check["passed"] for check in checks)
+    return {"gate": name, "status": "PASS" if passed else "FAIL", "passed": passed,
+            "checks": checks, **values}
 
 
 def _finite_transformed(pipeline: Any, frame: pd.DataFrame) -> tuple[bool, str]:
@@ -76,13 +83,13 @@ def evaluate_data_gate(train_path: Path, min_minority_share: float = 0.05) -> di
         _check("saved-pipeline imputation removes missing transformed values", imputation_ok,
                imputation_detail),
     ]
-    return {"gate": "data", "passed": all(c["passed"] for c in checks), "checks": checks}
+    return _gate("data", checks)
 
 
-def evaluate_model_gate() -> dict[str, Any]:
-    """Compute held-out metrics from the saved models and unmodified split."""
+def evaluate_eta_gate(test_path: Path | None = None) -> dict[str, Any]:
+    """Check the held-out ETA model against its training-mean baseline."""
     train = pd.read_csv(ROOT / "data" / "train.csv")
-    test = pd.read_csv(ROOT / "data" / "test.csv")
+    test = pd.read_csv(test_path or ROOT / "data" / "test.csv")
     bundle = load_models(ROOT)
     eta_truth = test["delivery_time_min"].to_numpy(dtype=float)
     eta_prediction = np.asarray(bundle.eta.predict(test), dtype=float).reshape(-1)
@@ -90,30 +97,86 @@ def evaluate_model_gate() -> dict[str, Any]:
     eta_rmse = float(mean_squared_error(eta_truth, eta_prediction) ** 0.5)
     baseline_rmse = float(mean_squared_error(eta_truth, baseline) ** 0.5)
     eta_improvement = 1.0 - eta_rmse / baseline_rmse if baseline_rmse else float("nan")
+    finite_eta = bool(np.isfinite(eta_prediction).all() and np.isfinite(eta_rmse))
+    checks = [
+        _check("ETA test RMSE is at least 30% below training-mean baseline", eta_improvement >= 0.30,
+               f"baseline_rmse={baseline_rmse:.6f}; model_rmse={eta_rmse:.6f}; improvement={eta_improvement:.2%}",
+               baseline_rmse=baseline_rmse, eta_rmse=eta_rmse, improvement=eta_improvement),
+        _check("ETA predictions and metric are finite", finite_eta,
+               f"finite={finite_eta}; rows={len(eta_prediction)}"),
+    ]
+    return _gate("eta", checks)
+
+
+def evaluate_cancel_gate(test_path: Path | None = None) -> dict[str, Any]:
+    """Check the held-out cancellation classifier and probability outputs."""
+    test = pd.read_csv(test_path or ROOT / "data" / "test.csv")
+    bundle = load_models(ROOT)
     y_true = test["cancelled"].to_numpy(dtype=int)
     probability = np.asarray(bundle.cancel.predict_proba(test)[:, 1], dtype=float)
     positive_rate = float(y_true.mean())
     pr_auc = float(average_precision_score(y_true, probability))
     finite_probabilities = bool(np.isfinite(probability).all())
-    predictions_finite = bool(np.isfinite(eta_prediction).all() and np.isfinite(probability).all())
     checks = [
-        _check("ETA test RMSE is at least 30% below training-mean baseline", eta_improvement >= 0.30,
-               f"baseline_rmse={baseline_rmse:.6f}; model_rmse={eta_rmse:.6f}; improvement={eta_improvement:.2%}",
-               baseline_rmse=baseline_rmse, eta_rmse=eta_rmse, improvement=eta_improvement),
         _check("cancellation AP is at least twice positive-class rate", pr_auc >= 2 * positive_rate,
                f"average_precision={pr_auc:.6f}; positive_rate={positive_rate:.6f}; required={2*positive_rate:.6f}",
                average_precision=pr_auc, positive_rate=positive_rate),
         _check("cancellation probabilities are finite", finite_probabilities,
                f"finite={finite_probabilities}; rows={len(probability)}"),
-        _check("all model predictions are finite", predictions_finite,
-               f"ETA finite={bool(np.isfinite(eta_prediction).all())}; cancellation finite={finite_probabilities}"),
     ]
-    return {"gate": "model", "passed": all(c["passed"] for c in checks), "checks": checks}
+    return _gate("cancel", checks)
 
 
-def evaluate_output_gate() -> dict[str, Any]:
+def evaluate_model_gate(test_path: Path | None = None) -> dict[str, Any]:
+    """Backward-compatible combined view of the ETA and cancellation gates."""
+    eta = evaluate_eta_gate(test_path)
+    cancel = evaluate_cancel_gate(test_path)
+    checks = eta["checks"] + cancel["checks"]
+    return _gate("model", checks)
+
+
+def evaluate_fairness_gate(test_path: Path | None = None) -> dict[str, Any]:
+    """Require complete five-city fairness measurements and disclose disparities."""
+    try:
+        test = pd.read_csv(test_path or ROOT / "data" / "test.csv")
+        bundle = load_models(ROOT)
+        probability = np.asarray(bundle.cancel.predict_proba(test)[:, 1], dtype=float)
+        rows, fairness = _fairness_rows(test, probability, bundle.threshold)
+        expected_cities = set(CITIES)
+        observed_cities = {row["city"] for row in rows}
+        metrics = ("selection_rate", "true_positive_rate", "false_positive_rate", "precision")
+        complete = observed_cities == expected_cities and len(rows) == len(CITIES) and all(
+            row["positive_cases"] > 0 and all(
+                row[name] is not None and np.isfinite(float(row[name])) for name in metrics
+            )
+            for row in rows
+        )
+        minimum_positive_cases = min((int(row["positive_cases"]) for row in rows), default=0)
+        ratio = fairness["selection_rate_ratio"]
+        ratio_finite = ratio is not None and np.isfinite(float(ratio))
+        detail = (
+            f"cities={len(observed_cities)}/{len(CITIES)}; min_positive_cases={minimum_positive_cases}; "
+            f"selection_rate_ratio={float(ratio):.6f}" if ratio_finite
+            else f"cities={len(observed_cities)}/{len(CITIES)}; min_positive_cases={minimum_positive_cases}; selection_rate_ratio=undefined"
+        )
+        checks = [
+            _check("all five city fairness rates are computable", complete, detail,
+                   minimum_positive_cases=minimum_positive_cases),
+            _check("selection-rate disparity status is explicit", isinstance(
+                fairness["selection_rate_ratio_flagged_below_0_80"], bool
+            ), f"below_0_80={fairness['selection_rate_ratio_flagged_below_0_80']}; human_review_required={fairness['selection_rate_ratio_flagged_below_0_80']}"),
+        ]
+        return _gate("fairness", checks,
+                    review_required=bool(fairness["selection_rate_ratio_flagged_below_0_80"]))
+    except Exception as exc:
+        checks = [_check("five-city fairness inputs and calculations are valid", False,
+                         f"{type(exc).__name__}: {exc}")]
+        return _gate("fairness", checks, review_required=True)
+
+
+def evaluate_output_gate(test_path: Path | None = None) -> dict[str, Any]:
     """Validate actual held-out output domains before a release."""
-    test = pd.read_csv(ROOT / "data" / "test.csv")
+    test = pd.read_csv(test_path or ROOT / "data" / "test.csv")
     bundle = load_models(ROOT)
     eta = np.asarray(bundle.eta.predict(test), dtype=float).reshape(-1)
     probability = np.asarray(bundle.cancel.predict_proba(test)[:, 1], dtype=float)
@@ -128,22 +191,29 @@ def evaluate_output_gate() -> dict[str, Any]:
         _check("no non-finite model outputs", finite,
                f"ETA finite={bool(np.isfinite(eta).all())}; probability finite={bool(np.isfinite(probability).all())}"),
     ]
-    return {"gate": "output", "passed": all(c["passed"] for c in checks), "checks": checks}
+    return _gate("output", checks)
 
 
 def run_gates(
-    gates: tuple[str, ...] = ("data", "model", "output"),
+    gates: tuple[str, ...] = ("data", "eta", "cancel", "fairness", "output"),
     train_path: Path | None = None,
     min_minority_share: float = 0.05,
+    test_path: Path | None = None,
 ) -> list[dict[str, Any]]:
     results = []
     for gate in gates:
         if gate == "data":
             results.append(evaluate_data_gate(train_path or ROOT / "data" / "train.csv", min_minority_share))
         elif gate == "model":
-            results.append(evaluate_model_gate())
+            results.append(evaluate_model_gate(test_path))
+        elif gate == "eta":
+            results.append(evaluate_eta_gate(test_path))
+        elif gate == "cancel":
+            results.append(evaluate_cancel_gate(test_path))
+        elif gate == "fairness":
+            results.append(evaluate_fairness_gate(test_path))
         elif gate == "output":
-            results.append(evaluate_output_gate())
+            results.append(evaluate_output_gate(test_path))
         else:
             raise ValueError(f"Unknown gate: {gate}")
     return results
@@ -151,10 +221,12 @@ def run_gates(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--gates", default="data,model,output",
-                        help="comma-separated subset: data,model,output (default: all)")
+    parser.add_argument("--gates", default="data,eta,cancel,fairness,output",
+                        help="comma-separated subset: data,eta,cancel,fairness,output (model remains a combined alias)")
     parser.add_argument("--train-csv", type=Path, default=ROOT / "data" / "train.csv",
                         help="training CSV used by the data gate")
+    parser.add_argument("--test-csv", type=Path, default=ROOT / "data" / "test.csv",
+                        help="held-out CSV used by model, fairness, and output gates")
     parser.add_argument("--min-minority-share", type=float,
                         default=float(os.environ.get("PART_E_MINORITY_SHARE", "0.05")))
     args = parser.parse_args()
@@ -162,12 +234,14 @@ def main() -> int:
     if not 0.0 <= args.min_minority_share < 0.5:
         parser.error("--min-minority-share must be at least 0 and below 0.5")
     try:
-        results = run_gates(selected, args.train_csv, args.min_minority_share)
+        results = run_gates(selected, args.train_csv, args.min_minority_share, args.test_csv)
     except Exception as exc:
         print(json.dumps({"gate_run": "ERROR", "type": type(exc).__name__, "reason": str(exc)}, indent=2))
         return 1
     for result in results:
         print(f"[{result['gate'].upper()} GATE] {'PASS' if result['passed'] else 'FAIL'}")
+        if result.get("review_required"):
+            print("  [REVIEW] Fairness disparity is flagged; inspect the five-city analysis before operational use.")
         for check in result["checks"]:
             print(f"  [{'PASS' if check['passed'] else 'FAIL'}] {check['check']}: {check['detail']}")
     passed = all(result["passed"] for result in results)

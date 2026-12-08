@@ -60,7 +60,7 @@ The saved pipeline starts with the same src.features.build_features function as 
 {seg}
 
 ## Limitations and ethical considerations
-Evaluation uses synthetic data only; scores do not establish live, geographic, or future-period performance. City slices are descriptive and not causal. The API returns a nominal {calibration['target_coverage']:.0%} interval with a global half-width of {calibration['interval_half_width_minutes']:.3f} minutes, estimated from {calibration['calibration_rows']:,} training-only out-of-fold residuals; observed OOF coverage was {calibration['observed_oof_coverage']:.2%}. This empirical cross-validation interval is not a formal split-conformal guarantee or per-order confidence score. Logs leave ETA confidence null.
+Evaluation uses synthetic data only; scores do not establish live, geographic, or future-period performance. City slices are descriptive and not causal. The API returns a nominal {calibration['target_coverage']:.0%} interval with a global half-width of {calibration['interval_half_width_minutes']:.3f} minutes, estimated from {calibration['calibration_rows']:,} training-only out-of-fold residuals; observed OOF coverage was {calibration['observed_oof_coverage']:.2%}. This empirical cross-validation interval is not a formal split-conformal guarantee or per-order confidence score. Prediction logs carry the observed OOF coverage as a global calibration statistic, not a per-order correctness probability.
 """
 
 def cancel_card(ai, api):
@@ -135,8 +135,8 @@ def decisions():
 
 ## D-E-04 — Minimize inference logs
 - **Context:** requests may contain transaction details or free-text support questions.
-- **Decision:** log timestamp, model version, endpoint, allowlisted prediction summary, nullable confidence and latency only.
-- **Consequence:** no request body, IDs, personal data, or keys are stored. ETA logs leave per-request confidence null; cancellation decision confidence uses the OOF-trained isotonic calibration.
+- **Decision:** log timestamp, generated request ID, model version, endpoint, transformed-feature hash, allowlisted prediction summary, confidence and its basis, and latency.
+- **Consequence:** request bodies, source identifiers, personal data, and keys are not stored. ETA confidence is the observed training-only OOF interval coverage (a global statistic); cancellation confidence is the OOF-isotonic probability of the selected class. Support-response and error records are explicitly typed and do not claim a prediction confidence.
 
 ## D-E-05 — Review drift and fairness before changes
 - **Context:** data are synthetic and the city selection-rate ratio is below 0.80.
@@ -158,6 +158,7 @@ def decisions():
 
 def report(ai, drift, gates, api):
     fair=ai["fairness"]; ov=ai["oversight"]; eta=ai["models"]["eta"]; can=ai["models"]["cancellation"]
+    eta_observed_coverage = json.loads((ROOT/"models"/"eta_calibration.json").read_text(encoding="utf-8"))["observed_oof_coverage"]
     p=drift["part_a_reference_count_note"]; sh=drift["controlled_shift"]
     ftable=tbl(["City","Orders","Actual positive","Selection rate","TPR","FPR","Precision"],
       [[x["city"],x["orders"],x["positive_cases"],x["selection_rate"],x["true_positive_rate"],x["false_positive_rate"],x["precision"]] for x in fair["by_city"]])
@@ -198,10 +199,12 @@ Both pipelines start with the same src.features.build_features FunctionTransform
 | Gate | Contract | Result |
 |---|---|---|
 | Data | Exact 17-column schema; binary target; no constant model input; minority at least 5%; finite fitted imputation | PASS |
-| Model | ETA RMSE at least 30% below train-mean baseline; average precision at least 2x positive rate; finite outputs | PASS |
-| Output | Binary thresholded labels; positive ETA; finite predictions | PASS |
+| ETA | Test RMSE at least 30% below train-mean baseline; finite predictions | PASS |
+| Cancellation | Average precision at least 2x positive rate; finite probabilities | PASS |
+| Fairness | Five-city selection rate, TPR, FPR and precision are computable; any ratio below 0.80 is explicitly flagged for human review | PASS WITH REVIEW FLAG |
+| Output safety | Binary thresholded labels; positive ETA; finite predictions | PASS |
 
-The test positive share is {can['positive_rate']:.4%}. The gate minimum is configurable so naturally rare events can use a lower, explicitly reviewed value without treating rare positives as a data defect.
+The test positive share is {can['positive_rate']:.4%}. The data-gate minimum is configurable so naturally rare events can use a lower, explicitly reviewed value without treating rare positives as a data defect. The fairness gate checks whether all required rates can be measured; it does not introduce an unstated parity threshold. This run reports the observed disparity and requires human review when the existing 0.80 selection-ratio flag is raised.
 
 Passing run, exit {passing['exit_status']}:
 {F}text
@@ -213,10 +216,15 @@ Deliberate failure, exit {failing['exit_status']}, used only a temporary trainin
 {failing['stdout'].rstrip()}
 {F}
 
-## Structured logging and monitoring
-Each inference POST appends timestamp, model version, endpoint, allowlisted output summary, confidence and latency. No request bodies, IDs, support text, personal data or keys are persisted. ETA confidence is null because interval coverage is global, not per-order; cancellation decision confidence uses the OOF-trained isotonic map. JSONL logs are local and gitignored; production still needs a retention and access policy.
+Deliberate fairness failure, exit {gates['deliberately_failing_fairness']['exit_status']}, used only a temporary test copy with city labels replaced:
+{F}text
+{gates['deliberately_failing_fairness']['stdout'].rstrip()}
+{F}
 
-The monitor tracks request/error counters, the share flagged in the latest 100 successful cancellation predictions, and a bounded latency distribution. In a 200-request TestClient simulation, errors={api['simulation']['total_errors']}:
+## Structured logging and monitoring
+Successful ETA and cancellation prediction records append timestamp, generated request ID, model version, endpoint, a SHA-256 hash of the transformed model-feature vector, allowlisted output summary, confidence with its basis, and latency. No request body, source ID, support text, personal data or key is persisted. ETA confidence is the observed training-only OOF interval coverage ({eta_observed_coverage:.4f}), a global interval statistic rather than a probability that a particular point estimate is correct. Cancellation confidence is the OOF-isotonic probability of the selected class. Support-response and request-error lines are separately typed and may have null confidence because they are not successful model predictions. JSONL logs are local and gitignored; production still needs a retention and access policy.
+
+The monitor tracks request and error totals, prediction and error counts by endpoint, the share flagged in the latest 100 successful cancellation predictions, and a bounded latency distribution. In a 200-request TestClient simulation, errors={api['simulation']['total_errors']} and prediction counts={json.dumps(api['simulation']['prediction_counts_by_endpoint'], sort_keys=True)}:
 
 {tbl(["Requests","Errors","P50 ms","P95 ms","P99 ms","Last-100 flag share"],[[api['simulation']['total_predictions'],api['simulation']['total_errors'],api['simulation']['p50_ms'],api['simulation']['p95_ms'],api['simulation']['p99_ms'],api['simulation']['cancellation_flag_share_last_100']]])}
 
@@ -271,8 +279,8 @@ ETA and cancellation model cards are in docs/model_card_eta.md and docs/model_ca
 |---|---|---|
 | API, saved models, threshold, Part D fallback | Verified | TestClient and live Uvicorn smoke |
 | Five-row API/offline equality and validation | Verified | <=1e-9; invalid requests 422 |
-| Three gates and deliberately failing gate | Verified | exit 0 / named failure exit 1 |
-| Logs, metrics and 200-request latency | Verified | JSONL privacy audit; 200 requests; per-order ETA confidence left null |
+| Five release gates and deliberate failures | Verified | all five pass; isolated constant-feature and city-label cases exit 1 |
+| Logs, metrics and 200-request latency | Verified | generated request IDs, transformed-feature hashes, non-null prediction confidence and endpoint counts |
 | Drift tables and controlled shift | Verified | normal PSI below 0.1; shifted distance PSI above 0.2 |
 | Fairness, privacy, oversight, cards, decisions | Verified | five-city and field-level reports |
 | Docker packaging | Dockerfile inspected; image not run | CLI unavailable; local Uvicorn fallback |
@@ -286,7 +294,16 @@ def verification(ai, drift, gates, api):
     a=ROOT/"models"/"eta_pipeline.joblib"; c=ROOT/"models"/"cancel_pipeline.joblib"
     uv=txt("partE_uvicorn_smoke.json"); docker=txt("partE_docker_probe.txt")
     packages = ("numpy", "pandas", "scikit-learn", "fastapi", "starlette", "uvicorn", "pydantic", "torch", "chromadb")
+    optional_packages = ("transformers", "huggingface-hub", "safetensors", "sentencepiece")
     package_versions = "; ".join(f"{name} {importlib.metadata.version(name)}" for name in packages)
+    optional_versions = []
+    for name in optional_packages:
+        try:
+            optional_versions.append(f"{name} {importlib.metadata.version(name)}")
+        except importlib.metadata.PackageNotFoundError:
+            continue
+    if optional_versions:
+        package_versions += "; optional local models: " + ", ".join(optional_versions)
     try:
         commit_dates = subprocess.run(["git", "log", "--format=%ad", "--date=short"], cwd=ROOT,
                                       capture_output=True, text=True, check=True).stdout.splitlines()
@@ -325,6 +342,11 @@ Deliberately failing isolated data-gate run, exit {gates['deliberately_failing']
 {gates['deliberately_failing']['stdout'].rstrip()}
 {F}
 
+Deliberately failing isolated fairness-gate run, exit {gates['deliberately_failing_fairness']['exit_status']}; only a temporary test CSV copy has city labels replaced:
+{F}text
+{gates['deliberately_failing_fairness']['stdout'].rstrip()}
+{F}
+
 ## Drift command and output
 {F}powershell
 $env:PYTHONPATH = "."
@@ -355,7 +377,7 @@ python tests\api_checks.py 2>&1 | Tee-Object -FilePath reports\partE_api_test_ou
 The test used TestClient as a context manager, checked all seven application endpoints, invalid 422 cases, injection refusal, five unrounded offline comparisons, model-once loading, 200 requests, safe Part D fallback, and JSONL privacy. Maximum absolute equality errors: ETA {api['offline_api_equality']['max_eta_abs_difference']:.3e}; cancellation {api['offline_api_equality']['max_cancellation_abs_difference']:.3e}.
 
 ### Sample-line privacy
-The actual API output above contains 20 sanitized JSONL samples. None contains a request body, IDs, support free text, personal data, or keys. ETA confidence is null because interval coverage is global; cancellation decision confidence uses the validation-fitted calibration map.
+The actual API output above contains 20 sanitized JSONL samples. None contains a request body, source IDs, support free text, personal data, or keys. Successful ETA and cancellation predictions contain finite confidence values with explicit meanings; support and error records are typed separately.
 
 ## Local Uvicorn smoke
 Command: `python scripts\\partE_uvicorn_smoke.py`. Docker probe: {docker.strip().replace(chr(10), '; ').rstrip('.')}. The short-lived loopback server checked /health and /info, then stopped.
@@ -376,7 +398,7 @@ def update_readme():
     """Write a local-first guide with reproducible commands and no stale metrics."""
     text = r'''# Zomato Order Intelligence
 
-This capstone implements the Parts A–E evaluation locally. It uses the repository's synthetic data and does not require a hosted service, API key, or pretrained model download. Set `ZOI_OFFLINE=1` to keep optional model-provider paths disabled. Deterministic fallbacks remain available offline.
+This capstone implements the Parts A–E evaluation locally using synthetic data. The API, tests, and deterministic support fallback need no hosted service, API key, or model download. Optional CPU-only Qwen, MiniLM, and cross-encoder weights can be downloaded with the documented setup script; Qwen evaluation checks available memory and falls back when less than 4 GiB is available. Set `ZOI_OFFLINE=1` to disable hosted model providers.
 
 ## Components
 
@@ -433,11 +455,11 @@ $env:ZOI_OFFLINE = "1"
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-In a second PowerShell window, check `http://127.0.0.1:8000/health`. ETA responses include a training-only empirical interval with nominal coverage; cancellation responses include the raw decision score and its OOF-trained isotonic calibration. Prediction logs omit request content and leave ETA instance confidence null because interval coverage is global, not per-order.
+In a second PowerShell window, check `http://127.0.0.1:8000/health`. ETA responses include a training-only empirical interval with nominal coverage; cancellation responses include the raw decision score and its OOF-trained isotonic calibration. Prediction logs omit request content and record observed OOF interval coverage as a global statistic, not per-order confidence.
 
 ## Data and evidence
 
-Generated source datasets are under `data/`; model and report artifacts are under `models/` and `reports/`. The Part A report explains numerical differences from the PDF's worked examples. The Part D report labels deterministic and TF-IDF fallbacks and reports expected-source correctness separately from retrieval ranks. Serving results and limitations are in `reports/partE_serving_and_responsible_ai.md` and `docs/verification_log.md`.
+Generated source datasets are under `data/`; model and report artifacts are under `models/` and `reports/`. The Part A report explains numerical differences from the PDF's worked examples. The Part D report identifies which local models or permitted fallbacks ran and reports expected-source correctness separately from retrieval ranks. Serving results and limitations are in `reports/partE_serving_and_responsible_ai.md` and `docs/verification_log.md`.
 
 `scripts/partA_clean_and_audit.py` records the generator-to-baseline cell comparison and SHA-256 values for all eight generated files. `scripts/verify_artifact_hashes.py` checks those hashes alongside the current train split, experiment log and calibration artifacts.
 '''
@@ -452,16 +474,43 @@ def update_readme_current(ai, partd, reconciliation, drift, api):
     test = pd.read_csv(ROOT / "data" / "test.csv")
     note = drift["part_a_reference_count_note"]
     eta, cancel = ai["models"]["eta"], ai["models"]["cancellation"]
-    quality = partd["golden_answer_quality"]
+    real_model_path = ROOT / "reports" / "partD_real_model_results.json"
+    real_model_results = json.loads(real_model_path.read_text(encoding="utf-8")) if real_model_path.exists() else None
+    use_real_evaluation = real_model_results is not None
+    quality = real_model_results["golden_answer_quality"] if use_real_evaluation else partd["golden_answer_quality"]
     prompt_files = ", ".join(f"`{path.name}`" for path in sorted((ROOT / "prompts").iterdir()) if path.is_file())
-    selected = next(row for row in partd["threshold_sweep"] if row["threshold"] == partd["selected_threshold"])
+    if use_real_evaluation:
+        selected = real_model_results["selected_threshold_metrics"]
+        selected_threshold = real_model_results["selected_threshold"]
+        partd_retrieval = real_model_results["retrieval_metrics"]
+        best_retriever = real_model_results["best_retriever"]
+        qwen_status = "Local Qwen weights loaded and evaluated on CPU." if real_model_results["qwen_available"] else "Qwen unavailable; deterministic fallback used and labeled."
+        embedding_status = ("Local MiniLM embeddings were used." if real_model_results["embedding_backend"] != "scikit-learn TF-IDF (permitted dense-retrieval fallback)"
+                            else "MiniLM weights unavailable; normalized TF-IDF vectors (202 dimensions) were used and labeled.")
+        reranker_status = ("Local cross-encoder reranking was used." if real_model_results["cross_encoder_available"]
+                           else "Cross-encoder unavailable; hybrid reciprocal-rank fusion order is labeled as fallback.")
+        local_answer_summary = (f"Qwen generated grounded answers accepted {real_model_results.get('qwen_generated_grounded_answers', 0)}/16; "
+                                f"safe answer fallback {real_model_results.get('grounded_answer_fallbacks', 0)}/16; "
+                                "judge overlap fallback 16/16. These answer and judge outputs did not pass acceptance, so no model-generated answer scores are claimed.")
+        partd_execution_summary = ("Local CPU model evaluation completed; " + local_answer_summary +
+                                   " See `reports/partD_support_assistant_real_models.md` for component paths and fallback reasons."
+                                   if real_model_results["complete_real_models"] else "Local model evaluation completed with each unavailable component explicitly labeled; see `reports/partD_support_assistant_real_models.md`.")
+    else:
+        selected = next(row for row in partd["threshold_sweep"] if row["threshold"] == partd["selected_threshold"])
+        selected_threshold = partd["selected_threshold"]
+        partd_retrieval = partd["retrieval_metrics"]
+        best_retriever = "dense"
+        qwen_status = "Qwen weights were not evaluated locally; the deterministic, labeled stub ran."
+        embedding_status = "Sentence-transformer weights were unavailable; normalized TF-IDF vectors (202 dimensions) were stored with Chroma cosine distance."
+        reranker_status = "Cross-encoder weights were unavailable; hybrid reciprocal-rank fusion is labeled as fallback."
+        local_answer_summary = "Only the deterministic fallback evaluation ran; optional local model evaluation is available with the setup commands below."
+        partd_execution_summary = "The deterministic/TF-IDF fallback run is labeled; optional local model evaluation is available with the setup commands below."
     part_c = (ROOT / "reports" / "partC_customer_intelligence.md").read_text(encoding="utf-8")
     k_match = re.search(r"choosing the strongest Dunn score within this elbow neighbourhood gives K=(\d+) \(Dunn=([0-9.]+)\)", part_c)
     rmse_match = re.search(r"Global mean RMSE=([0-9]+[.][0-9]+); item-based RMSE=([0-9]+[.][0-9]+)", part_c)
     if not k_match or not rmse_match:
         raise ValueError("Part C report is missing the measured segmentation or recommender summary")
     anomaly_method = "Z-score" if "Deploy Z-score:" in part_c else "unresolved"
-    partd_retrieval = partd["retrieval_metrics"]
     gates = j("partE_gate_runs.json")
     neural_lines = (ROOT / "reports" / "partB_neural_challenger.md").read_text(encoding="utf-8").splitlines()
     neural_line = next(line for line in neural_lines if line.startswith("| PyTorch neural challenger |"))
@@ -497,7 +546,7 @@ All figures are generated from the current datasets or measured result artifacts
 | C — segmentation | Selected K={k_match.group(1)}; Dunn index {k_match.group(2)} |
 | C — anomaly detection | {anomaly_method} is the reported deployment recommendation; the full detector comparison is in `reports/partC_customer_intelligence.md` |
 | C — recommender | Test RMSE: global mean {float(rmse_match.group(1)):.6f}; item-based {float(rmse_match.group(2)):.6f} |
-| D — retrieval/support | Dense fallback HitRate@3 {partd_retrieval['dense']['hit_rate_at_3']:.4f}, MRR {partd_retrieval['dense']['mrr']:.4f}; {quality['correct_source_answers']}/16 expected-source answers, {quality['wrong_source_answers']} wrong-source answers, 8/8 OOS refusals; selected threshold {partd['selected_threshold']:.2f}, combined behaviour {selected['combined_rate']:.4f} |
+| D — retrieval/support | {best_retriever} HitRate@3 {partd_retrieval[best_retriever]['hit_rate_at_3']:.4f}, MRR {partd_retrieval[best_retriever]['mrr']:.4f}; {quality['correct_source_answers']}/16 expected-source answers, {quality['wrong_source_answers']} wrong-source answers, {selected['oos_refused']}/8 OOS refusals; selected threshold {selected_threshold:.2f}, combined behaviour {selected['combined_rate']:.4f} |
 | E — API and gates | {api['offline_api_equality']['rows_compared']} API/offline rows matched (max ETA and cancellation deltas {api['offline_api_equality']['max_eta_abs_difference']:.1e}/{api['offline_api_equality']['max_cancellation_abs_difference']:.1e}); {api['simulation']['total_predictions']} simulated requests, {api['simulation']['total_errors']} errors; passing release-gate exit {gates['passing']['exit_status']}, deliberate failing exit {gates['deliberately_failing']['exit_status']} |
 | E — monitoring/fairness | Normal max PSI {normal_psi:.6f}; shifted distance/weather PSI {shifted_distance_psi:.6f}/{shifted_weather_psi:.6f}; city selection-rate ratio {ai['fairness']['selection_rate_ratio']:.4f} (flagged below 0.80) |
 | B — artifact size | Largest file in `models/`: `{largest_model[0]}` at {largest_model[1]:,} bytes; all saved model artifacts are below 25 MB. |
@@ -508,12 +557,12 @@ Python 3.12 is required. The pinned stack includes NumPy {pinned['numpy']}, pand
 
 | Component | Current local path |
 |---|---|
-| Ticket triage and answer generation | Qwen weights are not available in this checkout; the deterministic, labeled stub ran. |
-| Retrieval embeddings | Sentence-transformer weights were unavailable; normalized TF-IDF vectors (202 dimensions) are stored with Chroma cosine distance. |
-| Reranking | Cross-encoder weights were unavailable; the report labels the hybrid reciprocal-rank fusion order as a fallback, not a reranker result. |
+| Ticket triage and answer generation | {qwen_status} |
+| Retrieval embeddings | {embedding_status} |
+| Reranking | {reranker_status} |
 | Container | `Dockerfile` and build context are present; Docker CLI was unavailable, so no image build/run is claimed. |
 
-No hosted model result is claimed. The optional web interface in `web/` builds, but is not part of the capstone grading path.
+No hosted model result is claimed. Optional local weights are installed with `python -m pip install -r requirements-local-models.txt` followed by `python scripts/setup_local_models.py`; the evaluation is `python scripts/partD_real_model_evaluation.py`. Qwen falls back when available physical memory is below 4 GiB. The optional web interface in `web/` builds, but is not part of the capstone grading path.
 
 ## Repository layout
 
@@ -604,12 +653,22 @@ Expected measured completion summaries from this run:
 | Cancellation | Test PR-AUC {cancel['average_precision']:.5f}; saved threshold {cancel['threshold']:.2f}; reloaded pipeline assertion passes. |
 | Neural challenger | Same threshold {cancel['threshold']:.2f}; test PR-AUC {neural[1]}; checkpoint reload assertion passes. |
 | Part C | K={k_match.group(1)}; item-based recommender RMSE {float(rmse_match.group(2)):.6f}, below global-mean {float(rmse_match.group(1)):.6f}. |
-| Part D | Deterministic/TF-IDF fallbacks disclosed; {quality['correct_source_answers']}/16 expected sources; {selected['oos_refused']}/8 OOS refusals; combined rate {selected['combined_rate']:.4f}. |
+| Part D | {partd_execution_summary} {quality['correct_source_answers']}/16 expected sources; {selected['oos_refused']}/8 OOS refusals; combined rate {selected['combined_rate']:.4f}. |
 | Release gates | Passing run exits {gates['passing']['exit_status']}; deliberate constant-feature failure exits {gates['deliberately_failing']['exit_status']} with `items` named. |
 | API and tests | API/offline deltas are {api['offline_api_equality']['max_eta_abs_difference']:.1e}/{api['offline_api_equality']['max_cancellation_abs_difference']:.1e}; {api['simulation']['total_predictions']} requests / {api['simulation']['total_errors']} errors; unit-suite record: {test_count if test_count is not None else 'not available'} tests. |
 | Artifacts/docs | Eight generated-source hashes and normalized train/calibration hashes verify; reports and docs regenerate from current result files. |
 
 The reproducibility test regenerates the eight source datasets in two isolated directories and compares hashes. Rebuild the Chroma store with `PYTHONPATH=. python scripts/partD_build_index.py`. The human-review template preserves ratings only when all reviewed answer and source snapshots still match.
+
+Optional local-model evaluation downloads open-source weights into ignored `models_local/` and checks all three CPU model paths:
+
+```bash
+python -m pip install -r requirements-local-models.txt
+python scripts/setup_local_models.py
+python scripts/partD_real_model_evaluation.py
+```
+
+Qwen evaluation requires at least 4 GiB of currently available physical memory; otherwise it uses the deterministic fallback and records the reason. No downloaded model weights are committed.
 
 ## Run the API
 
@@ -630,7 +689,7 @@ curl -X POST http://127.0.0.1:8000/predict/cancel-risk -H 'Content-Type: applica
 curl -X POST http://127.0.0.1:8000/support/ask -H 'Content-Type: application/json' -d '{{"question":"How long does a pre-acceptance cancellation refund take?","provider":"stub"}}'
 ```
 
-Invalid inputs return HTTP 422 (for example, `items` below 1, an unsupported weather value, a missing required field, or an extra field). Prediction logs are written to the gitignored `logs/predictions.jsonl`; records omit request bodies, order/customer IDs, and support text. ETA uncertainty is a training-only empirical interval, not an instance confidence score. Cancellation decision confidence uses an out-of-fold-trained calibration map.
+Invalid inputs return HTTP 422 (for example, `items` below 1, an unsupported weather value, a missing required field, or an extra field). Prediction logs are written to the gitignored `logs/predictions.jsonl`; successful prediction records include generated request IDs, hashed transformed feature vectors, confidence values and their meanings, and no request bodies, source IDs, or support text. ETA uncertainty is a training-only empirical interval, not an instance confidence score. Cancellation decision confidence uses an out-of-fold-trained calibration map.
 
 The Dockerfile can be exercised with `docker build -t zomato-order-intelligence .` and `docker run --rm -p 8000:8000 -e ZOI_OFFLINE=1 zomato-order-intelligence`. Docker was unavailable during this audit, so these commands and the image are not reported as verified; the local Uvicorn smoke test passed.
 
@@ -639,16 +698,16 @@ The Dockerfile can be exercised with `docker build -t zomato-order-intelligence 
 - **Part A:** remove exact duplicate rows, normalize strings/cities, parse currency and both date formats explicitly, remove impossible item/distance values, then split 80/20 with seed 42 stratified by cancellation. Outlier fences, imputation, EDA, and hypothesis tests are fit or computed from training data only; the test split is only transformed/evaluated.
 - **Part B:** all three models use the same Part A split. ETA selection uses validation/CV RMSE and reports held-out RMSE against the training-mean baseline. Cancellation compares five approaches with stratified CV, selects on mean PR-AUC, chooses its threshold from training out-of-fold predictions using false-negative cost INR 120 and false-positive cost INR 15, and reports SHAP checks. The PyTorch 64/32-unit network uses training-only validation for early stopping and is evaluated at the unchanged Stage 2 threshold.
 - **Part C:** standardize four customer behavior fields for K-Means/PCA; score anomaly detectors against truth only after unsupervised fitting; fit item similarities and user means on training ratings and keep held-out ratings for RMSE. Recommendations exclude restaurants the user already rated.
-- **Part D:** deterministic triage fallback, metadata-filterable Chroma cosine retrieval, BM25 and k=60 reciprocal-rank fusion, exact expected-source checks, a threshold guard and exact refusal, input/output safety checks, and a deterministic overlap judge. The true cross-encoder and sentence-transformer were unavailable; fallback scores are labeled. The eight current answer snapshots have user-assigned 5/5 scores recorded with their exact answers and cited sources.
+- **Part D:** local Qwen triage, metadata-filterable Chroma cosine retrieval, BM25 and k=60 reciprocal-rank fusion, MiniLM embeddings and cross-encoder retrieval when available. {local_answer_summary} The deterministic, TF-IDF, and hybrid-only fallbacks remain available and are labeled. The eight human ratings apply only to their exact deterministic-baseline answer snapshots.
 - **Part E:** load saved pipelines once, reuse their embedded `build_features` transform, compare API with offline predictions, run data/model/output gates, log allowlisted summaries, monitor PSI and request metrics, and report city fairness, privacy decisions, model cards, oversight bands and risks.
 
 ## Limitations and responsible AI
 
-All records are synthetic. The seeded generator's current unique-order cancellation share and weather counts differ from worked figures in the brief; see `reports/partA_data_audit.md` and `reports/partE_serving_and_responsible_ai.md`. The local Qwen and cross-encoder weights were unavailable, so the deterministic answer/judge and hybrid reranker fallback ran; no model-backed results are claimed. Docker was not verified. City slices have only 21–31 positive test cases, and the selection-rate ratio is below 0.80; treat fairness estimates as unstable and use human review. Never load model files from untrusted sources.
+All records are synthetic. The seeded generator's current unique-order cancellation share and weather counts differ from worked figures in the brief; see `reports/partA_data_audit.md` and `reports/partE_serving_and_responsible_ai.md`. {local_answer_summary} Docker was not verified. City slices have only 21–31 positive test cases, and the selection-rate ratio is below 0.80; treat fairness estimates as unstable and use human review. Never load model files from untrusted sources.
 
 ## Version control
 
-This checkout uses the single `main` branch. Part B results are recorded in `experiments/experiment_log.csv`; reports identify measured results and limitations. The commit-date criterion is excluded from the requested score comparison.
+This checkout uses the single `main` branch. Part B results are recorded in `experiments/experiment_log.csv`; reports identify measured results and limitations. Review the final audit for the genuine commit count and calendar-day requirement status.
 '''
     (ROOT / "README.md").write_text(text, encoding="utf-8", newline="\n")
 
@@ -665,8 +724,22 @@ def write_acceptance_artifacts(ai, drift, gates, api, partd):
     weather = drift["part_a_reference_count_note"]
     calibration = json.loads((ROOT / "models" / "cancel_calibration.json").read_text(encoding="utf-8"))
     eta_calibration = json.loads((ROOT / "models" / "eta_calibration.json").read_text(encoding="utf-8"))
-    chosen_threshold = partd["selected_threshold"]
-    chosen = next(row for row in partd["threshold_sweep"] if row["threshold"] == chosen_threshold)
+    real_model_path = ROOT / "reports" / "partD_real_model_results.json"
+    real_model_results = json.loads(real_model_path.read_text(encoding="utf-8")) if real_model_path.exists() else None
+    if real_model_results:
+        partd_quality = real_model_results["golden_answer_quality"]
+        chosen_threshold = real_model_results["selected_threshold"]
+        chosen = real_model_results["selected_threshold_metrics"]
+        partd_method = (f"Local Qwen triage, MiniLM embeddings, and cross-encoder retrieval were evaluated on CPU. "
+                        f"Qwen generated grounded answers accepted: {real_model_results.get('qwen_generated_grounded_answers', 0)}/16; "
+                        f"safe answer fallbacks: {real_model_results.get('grounded_answer_fallbacks', 0)}/16; "
+                        f"judge overlap fallbacks: {real_model_results.get('judge_overlap_fallbacks', 16)}/16. "
+                        "The local answer/judge paths were attempted but did not pass output acceptance; no model-generated answer scores are claimed.")
+    else:
+        partd_quality = partd["golden_answer_quality"]
+        chosen_threshold = partd["selected_threshold"]
+        chosen = next(row for row in partd["threshold_sweep"] if row["threshold"] == chosen_threshold)
+        partd_method = "TF-IDF and hybrid-only reranker fallback are labeled."
     history = subprocess.run(["git", "log", "--format=%ad", "--date=short"], cwd=ROOT,
                              capture_output=True, text=True, check=True).stdout.splitlines()
     commit_count, commit_days = len(history), len(set(history))
@@ -694,7 +767,7 @@ def write_acceptance_artifacts(ai, drift, gates, api, partd):
         human_review_record = {"status": "pending; no grades fabricated", "reviewed_snapshots": 0}
     audit = f"""# Final technical audit — Zomato Order Intelligence
 
-**Grading authority:** `CAPSTONE EVAL.pdf`. The pasted task text informed implementation constraints but did not replace the PDF rubric.
+**Scope:** Audit against the supplied task checklist. The separate `CAPSTONE EVAL.pdf` file was not present in the checkout or provided attachments during this run, so mark estimates remain provisional.
 
 ## Verified results
 
@@ -704,16 +777,16 @@ def write_acceptance_artifacts(ai, drift, gates, api, partd):
 | B — ETA | {eta['name']} held-out RMSE {eta['rmse_min']:.5f} min vs {eta['baseline_rmse_min']:.5f} min baseline. OOF empirical interval coverage {eta_calibration['observed_oof_coverage']:.4%} on {eta_calibration['calibration_rows']:,} training rows. |
 | B — cancellation and Stage 3 | {cancel['name']} test AP {cancel['average_precision']:.6f}; saved threshold {cancel['threshold']:.2f}; OOF isotonic calibration. Stage 3 report compares both models on the same test rows at that unchanged threshold. Neural AP/recall/precision/accuracy: {neural[1]}/{neural[2]}/{neural[3]}/{neural[4]}. |
 | C — customer intelligence | Current segmentation, anomaly and train/test-separated recommender outputs are recorded in `reports/partC_customer_intelligence.md`, including edge-case assertions. |
-| D — support assistant | {partd['golden_answer_quality']['correct_source_answers']}/16 expected-source answers, {partd['golden_answer_quality']['wrong_source_answers']} wrong-source answers, and {chosen['oos_refused']}/8 OOS refusals. Combined behavior {chosen['combined_rate']:.4f} at threshold {chosen_threshold:.2f}. TF-IDF and hybrid-only reranker fallback are labeled. |
-| D — human review | {len(human_comparison['rows']) if human_comparison else 0}/8 exact answer snapshots have user-assigned scores. {human_summary} |
+| D — support assistant | {partd_quality['correct_source_answers']}/16 expected-source answers, {partd_quality['wrong_source_answers']} wrong-source answers, and {chosen['oos_refused']}/8 OOS refusals. Combined behavior {chosen['combined_rate']:.4f} at threshold {chosen_threshold:.2f}. {partd_method} |
+| D — human review | {len(human_comparison['rows']) if human_comparison else 0}/8 exact deterministic-baseline answer snapshots have user-assigned scores. {human_summary} |
 | E — API and drift | {api_run['total_predictions']} requests, {api_run['total_errors']} errors; API/offline deltas are {api['offline_api_equality']['max_eta_abs_difference']:.1e} ETA and {api['offline_api_equality']['max_cancellation_abs_difference']:.1e} cancellation. Live Uvicorn: {uvicorn['status']}. |
 
 ## Limitations
 
 - Regenerated data do not match the PDF's worked cancellation/weather figures. Actual weather counts are {weather['repository_train_weather_missing']} missing in train, {weather['repository_test_weather_missing']} missing in test, and {weather['repository_test_heavy_rain_rows']} test heavy-rain rows; the PDF examples are {weather['official_brief_train_weather_missing']}, {weather['official_brief_test_weather_missing']}, and {weather['official_brief_test_heavy_rain_rows']}. The mismatch is reported, not engineered away.
-- Qwen and cross-encoder weights are unavailable locally. Deterministic and TF-IDF fallbacks work offline; no hosted inference is claimed. {human_summary}
+- {partd_method} No hosted inference is claimed. {human_summary} These ratings apply only to the exact deterministic-baseline snapshots and are not transferred to local-model answers.
 - Docker CLI is unavailable, so an image build/run was not verified. The local Uvicorn smoke passed. City fairness ratio and sparse positive counts are explicitly flagged in the Part E report.
-- Repository history contains {commit_count} commits over {commit_days} dates; history was not changed for grading.
+- Before this remediation commit, repository history contained {commit_count} commits over {commit_days} dates. The supplied checklist requires at least 12 commits over 8 dates; this working copy does not meet the distinct-date requirement. No dates were backdated or fabricated.
 
 The test suite ran {test_count if test_count is not None else 'an uncaptured number of'} tests. See `reports/partE_unittest_output.txt`, `reports/partE_api_test_output.txt`, and `docs/verification_log.md` for execution evidence.
 """
@@ -721,7 +794,7 @@ The test suite ran {test_count if test_count is not None else 'an uncaptured num
 
     checklist = f"""# Part B acceptance checklist — current run
 
-Grading authority: `CAPSTONE EVAL.pdf`. Results are from the current regenerated data and artifacts.
+Scope: supplied task checklist. The separate `CAPSTONE EVAL.pdf` was unavailable during this run; results are from current regenerated data and artifacts.
 
 | Check | Measured evidence | Status |
 |---|---|---|
@@ -737,7 +810,7 @@ See `reports/partB_eta_model.md`, `reports/partB_cancel_risk.md`, and `reports/p
     (ROOT / "reports" / "partB_acceptance_checklist.md").write_text(checklist, encoding="utf-8", newline="\n")
 
     reproduction = {
-        "specification": "CAPSTONE EVAL.pdf",
+        "specification": "supplied task checklist; separate CAPSTONE EVAL.pdf unavailable",
         "status": "PASS WITH DOCUMENTED LIMITATIONS",
         "data": {"train_rows": int(len(pd.read_csv(ROOT / "data" / "train.csv"))),
                  "test_rows": int(len(pd.read_csv(ROOT / "data" / "test.csv"))),
@@ -747,10 +820,11 @@ See `reports/partB_eta_model.md`, `reports/partB_cancel_risk.md`, and `reports/p
                    "cancellation_test_average_precision": cancel["average_precision"], "stage2_threshold": cancel["threshold"],
                    "neural_metrics_at_same_threshold": {"pr_auc": float(neural[1]), "recall": float(neural[2]),
                        "precision": float(neural[3]), "accuracy": float(neural[4])}},
-        "part_d": {"correct_expected_source_answers": partd["golden_answer_quality"]["correct_source_answers"],
-                   "wrong_source_answers": partd["golden_answer_quality"]["wrong_source_answers"],
+        "part_d": {"correct_expected_source_answers": partd_quality["correct_source_answers"],
+                   "wrong_source_answers": partd_quality["wrong_source_answers"],
                    "oos_refused": chosen["oos_refused"], "combined_behavior_rate": chosen["combined_rate"],
                    "selected_threshold": chosen_threshold, "human_review": human_review_record},
+        "part_d_local_models": real_model_results,
         "part_e": {"api_requests": api_run["total_predictions"], "api_errors": api_run["total_errors"],
                    "max_eta_api_offline_delta": api["offline_api_equality"]["max_eta_abs_difference"],
                    "max_cancellation_api_offline_delta": api["offline_api_equality"]["max_cancellation_abs_difference"],

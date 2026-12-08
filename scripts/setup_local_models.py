@@ -13,6 +13,12 @@ MODELS = {
     "all-MiniLM-L6-v2": "sentence-transformers/all-MiniLM-L6-v2",
     "cross-encoder": "cross-encoder/ms-marco-MiniLM-L-6-v2",
 }
+TRANSFORMERS_FILES = [
+    "*.safetensors", "*.safetensors.index.json", "*.bin", "*.bin.index.json",
+    "config.json", "generation_config.json", "tokenizer.json", "tokenizer_config.json",
+    "special_tokens_map.json", "added_tokens.json", "vocab.json", "vocab.txt", "merges.txt",
+    "tokenizer.model", "spiece.model", "*.jinja",
+]
 
 
 def folder_size(path: Path) -> int:
@@ -30,12 +36,16 @@ def main() -> None:
     except ImportError as exc:
         raise SystemExit("Install pinned optional dependencies with: python -m pip install -r requirements-local-models.txt") from exc
 
+    from src.llm.local_qwen import memory_is_sufficient
+    if not memory_is_sufficient():
+        raise SystemExit("At least 4 GiB of currently available physical memory is required for local CPU model setup.")
+
     torch.set_num_threads(max(1, min(4, os.cpu_count() or 1)))
     torch.manual_seed(42)
     targets = {name: ROOT / "models_local" / name for name in MODELS}
     for name, repository in MODELS.items():
         targets[name].mkdir(parents=True, exist_ok=True)
-        snapshot_download(repo_id=repository, local_dir=str(targets[name]))
+        snapshot_download(repo_id=repository, local_dir=str(targets[name]), allow_patterns=TRANSFORMERS_FILES)
         print(f"Downloaded {repository} to {targets[name].relative_to(ROOT)}")
 
     qwen_dir = targets["qwen2.5-0.5b-instruct"]
@@ -84,6 +94,8 @@ def main() -> None:
     os.environ["LOCAL_QWEN_MODEL"] = str(qwen_dir)
     os.environ["LOCAL_EMBED_MODEL"] = str(embed_dir)
     os.environ["LOCAL_RERANK_MODEL"] = str(rerank_dir)
+    existing_pythonpath = os.environ.get("PYTHONPATH", "")
+    os.environ["PYTHONPATH"] = os.pathsep.join(value for value in (str(ROOT), existing_pythonpath) if value)
 
     import subprocess
     result = subprocess.run([sys.executable, str(ROOT / "scripts" / "partD_build_index.py")],

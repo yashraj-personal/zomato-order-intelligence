@@ -1,0 +1,299 @@
+{
+  "selected_threshold": 0.45,
+  "best_retriever": "dense",
+  "embedding_backend": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_dimension": 384,
+  "qwen_available": true,
+  "qwen_weights_present": true,
+  "available_memory_bytes": 10231488512,
+  "minimum_available_memory_bytes": 4294967296,
+  "qwen_fallback_reason": null,
+  "complete_real_models": true,
+  "cross_encoder_available": true,
+  "cross_encoder_backend": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "retrieval_metrics": {
+    "dense": {
+      "method": "dense",
+      "hit_rate_at_3": 0.875,
+      "mrr": 0.8916666666666667,
+      "hits_at_3": 14,
+      "n": 16
+    },
+    "bm25": {
+      "method": "bm25",
+      "hit_rate_at_3": 0.8125,
+      "mrr": 0.7161458333333334,
+      "hits_at_3": 13,
+      "n": 16
+    },
+    "hybrid": {
+      "method": "hybrid",
+      "hit_rate_at_3": 0.875,
+      "mrr": 0.7470238095238095,
+      "hits_at_3": 14,
+      "n": 16
+    },
+    "cross_encoder": {
+      "method": "cross_encoder",
+      "hit_rate_at_3": 0.8125,
+      "mrr": 0.8058035714285714,
+      "hits_at_3": 13,
+      "n": 16
+    }
+  },
+  "retrieval_latency_ms": {
+    "dense": {
+      "mean_ms": 17.332518749753945,
+      "p50_ms": 15.311850002035499,
+      "p95_ms": 26.283574999979464
+    },
+    "bm25": {
+      "mean_ms": 0.2145750013369252,
+      "p50_ms": 0.21529999867198057,
+      "p95_ms": 0.30012500428711064
+    },
+    "hybrid": {
+      "mean_ms": 14.63475000082326,
+      "p50_ms": 13.905450003221631,
+      "p95_ms": 18.427149998387904
+    },
+    "cross_encoder": {
+      "mean_ms": 102.67133125034889,
+      "p50_ms": 100.98020000077668,
+      "p95_ms": 113.49214999791002
+    }
+  },
+  "golden_answer_quality": {
+    "correct_source_answers": 12,
+    "wrong_source_answers": 2
+  },
+  "qwen_generated_grounded_answers": 0,
+  "grounded_answer_fallbacks": 16,
+  "selected_threshold_metrics": {
+    "threshold": 0.45,
+    "golden_answered": 12,
+    "golden_wrong_source": 2,
+    "golden_refused": 2,
+    "oos_refused": 8,
+    "combined_rate": 0.8333333333333334
+  },
+  "ticket_triage": {
+    "sample_size": 100,
+    "sampling": "tickets.sample(100, random_state=42)",
+    "categories": [
+      "delivery_delay",
+      "refund",
+      "wrong_item",
+      "payment_failure",
+      "food_quality",
+      "account"
+    ],
+    "few_shot_texts_disjoint": true,
+    "methods": {
+      "zero_shot": {
+        "accuracy": 0.77,
+        "macro_precision": 0.7371212121212122,
+        "macro_recall": 0.7122507122507122,
+        "macro_f1": 0.6884446018959212,
+        "invalid_output_count": 0,
+        "invalid_output_rate": 0.0,
+        "per_class": [
+          {
+            "category": "delivery_delay",
+            "precision": 0.9,
+            "recall": 1.0,
+            "f1": 0.9473684210526315,
+            "support": 18
+          },
+          {
+            "category": "refund",
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 13
+          },
+          {
+            "category": "wrong_item",
+            "precision": 1.0,
+            "recall": 0.8888888888888888,
+            "f1": 0.9411764705882353,
+            "support": 18
+          },
+          {
+            "category": "payment_failure",
+            "precision": 0.5227272727272727,
+            "recall": 1.0,
+            "f1": 0.6865671641791045,
+            "support": 23
+          },
+          {
+            "category": "food_quality",
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 15
+          },
+          {
+            "category": "account",
+            "precision": 1.0,
+            "recall": 0.38461538461538464,
+            "f1": 0.5555555555555556,
+            "support": 13
+          }
+        ],
+        "confusion_matrix": [
+          [
+            18,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            13,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            16,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            23,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            15,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            8,
+            0,
+            5
+          ]
+        ]
+      },
+      "few_shot": {
+        "accuracy": 0.94,
+        "macro_precision": 0.9563636363636364,
+        "macro_recall": 0.9299145299145298,
+        "macro_f1": 0.9368589743589744,
+        "invalid_output_count": 0,
+        "invalid_output_rate": 0.0,
+        "per_class": [
+          {
+            "category": "delivery_delay",
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 18
+          },
+          {
+            "category": "refund",
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 13
+          },
+          {
+            "category": "wrong_item",
+            "precision": 0.8181818181818182,
+            "recall": 1.0,
+            "f1": 0.9,
+            "support": 18
+          },
+          {
+            "category": "payment_failure",
+            "precision": 0.92,
+            "recall": 1.0,
+            "f1": 0.9583333333333334,
+            "support": 23
+          },
+          {
+            "category": "food_quality",
+            "precision": 1.0,
+            "recall": 0.7333333333333333,
+            "f1": 0.8461538461538461,
+            "support": 15
+          },
+          {
+            "category": "account",
+            "precision": 1.0,
+            "recall": 0.8461538461538461,
+            "f1": 0.9166666666666666,
+            "support": 13
+          }
+        ],
+        "confusion_matrix": [
+          [
+            18,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            13,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            18,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            23,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            4,
+            0,
+            11,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            2,
+            0,
+            11
+          ]
+        ]
+      }
+    }
+  }
+}

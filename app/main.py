@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import hashlib
 import json
 import logging
 import os
 from pathlib import Path
 import time
 from typing import AsyncIterator
+import uuid
 
 import numpy as np
 import pandas as pd
@@ -96,12 +98,15 @@ async def record_inference_requests(request: Request, call_next):
     """Measure and log one input-free JSONL record for each inference request."""
     if request.method != "POST" or request.url.path not in PREDICTION_ENDPOINTS:
         return await call_next(request)
+    request_id = uuid.uuid4().hex
+    request.state.request_id = request_id
     started = time.perf_counter_ns()
     status_code = 500
     runtime_error = False
     try:
         response = await call_next(request)
         status_code = response.status_code
+        response.headers["X-Request-ID"] = request_id
         return response
     except Exception:
         runtime_error = True
@@ -113,9 +118,12 @@ async def record_inference_requests(request: Request, call_next):
             elapsed_ms = (time.perf_counter_ns() - started) / 1_000_000.0
             monitor.record(
                 endpoint=request.url.path,
+                request_id=request_id,
                 model_version=event.get("model_version"),
+                feature_hash=event.get("feature_hash"),
                 prediction=event.get("prediction"),
                 confidence=event.get("confidence"),
+                confidence_basis=event.get("confidence_basis"),
                 latency_ms=elapsed_ms,
                 status_code=status_code,
                 flagged=event.get("flagged"),
@@ -128,6 +136,20 @@ def _bundle(request: Request) -> ModelBundle:
     if bundle is None:
         raise HTTPException(status_code=503, detail="Prediction models are not ready")
     return bundle
+
+
+def _feature_hash(pipeline, raw: pd.DataFrame) -> str:
+    """Hash the transformed model vector without persisting request features."""
+    transformed = pipeline[:-1].transform(raw)
+    if hasattr(transformed, "toarray"):
+        transformed = transformed.toarray()
+    values = np.asarray(transformed, dtype=np.float64)
+    if values.ndim != 2 or values.shape[0] != 1 or not np.isfinite(values).all():
+        raise ValueError("Pipeline feature transform did not produce one finite feature row")
+    digest = hashlib.sha256()
+    digest.update(str(values.shape).encode("ascii"))
+    digest.update(values.tobytes(order="C"))
+    return f"sha256:{digest.hexdigest()}"
 
 
 @app.get("/")
@@ -162,6 +184,8 @@ def info(request: Request) -> dict:
         "eta_uncertainty": {
             "method": "five-fold out-of-fold empirical absolute-error interval",
             "target_coverage": bundle.eta_interval_coverage,
+            "observed_oof_coverage": bundle.eta_observed_oof_coverage,
+            "confidence_semantics": "global empirical interval coverage, not per-order correctness probability",
             "half_width_minutes": bundle.eta_interval_half_width,
         },
         "cancellation_model": {
@@ -180,19 +204,27 @@ def info(request: Request) -> dict:
 @app.post("/predict/eta", response_model=ETAResponse)
 def predict_eta(payload: OrderPredictionRequest, request: Request) -> ETAResponse:
     bundle = _bundle(request)
+    feature_hash: str | None = None
     try:
         raw = pd.DataFrame([payload.model_dump()])
+        feature_hash = _feature_hash(bundle.eta, raw)
         prediction = float(np.asarray(bundle.eta.predict(raw), dtype=float).reshape(-1)[0])
         if not np.isfinite(prediction) or prediction <= 0:
             raise ValueError("ETA pipeline produced a non-finite or non-positive value")
     except Exception:
-        request.state.inference_event = {"model_version": bundle.eta_version, "runtime_error": True}
+        request.state.inference_event = {
+            "model_version": bundle.eta_version,
+            "feature_hash": feature_hash,
+            "runtime_error": True,
+        }
         raise HTTPException(status_code=500, detail="ETA prediction failed") from None
     request.state.inference_event = {
         "model_version": bundle.eta_version,
+        "feature_hash": feature_hash,
         "prediction": prediction,
-        # Nominal interval coverage is global, not an instance-level confidence.
-        "confidence": None,
+        # A global OOF coverage estimate, not a per-order correctness probability.
+        "confidence": bundle.eta_observed_oof_coverage,
+        "confidence_basis": "observed_training_oof_empirical_interval_coverage",
     }
     return ETAResponse(
         eta_minutes=prediction,
@@ -206,8 +238,10 @@ def predict_eta(payload: OrderPredictionRequest, request: Request) -> ETARespons
 @app.post("/predict/cancel-risk", response_model=CancellationResponse)
 def predict_cancel_risk(payload: OrderPredictionRequest, request: Request) -> CancellationResponse:
     bundle = _bundle(request)
+    feature_hash: str | None = None
     try:
         raw = pd.DataFrame([payload.model_dump()])
+        feature_hash = _feature_hash(bundle.cancel, raw)
         probabilities = np.asarray(bundle.cancel.predict_proba(raw), dtype=float)
         probability = float(probabilities[0, 1])
         if not np.isfinite(probability) or not 0.0 <= probability <= 1.0:
@@ -219,13 +253,19 @@ def predict_cancel_risk(payload: OrderPredictionRequest, request: Request) -> Ca
         ))
         decision_confidence = calibrated_probability if flagged else 1.0 - calibrated_probability
     except Exception:
-        request.state.inference_event = {"model_version": bundle.cancel_version, "runtime_error": True}
+        request.state.inference_event = {
+            "model_version": bundle.cancel_version,
+            "feature_hash": feature_hash,
+            "runtime_error": True,
+        }
         raise HTTPException(status_code=500, detail="Cancellation prediction failed") from None
     request.state.inference_event = {
         "model_version": bundle.cancel_version,
+        "feature_hash": feature_hash,
         "prediction": {"cancellation_probability": probability, "flag": flagged, "threshold": bundle.threshold},
         # Confidence in the assigned positive/negative label uses the OOF-calibrated risk.
         "confidence": decision_confidence,
+        "confidence_basis": "oof_isotonic_probability_of_selected_class",
         "flagged": flagged,
     }
     return CancellationResponse(
@@ -285,6 +325,7 @@ def support_ask(payload: SupportQuestionRequest, request: Request) -> SupportRes
             "model_version": support_version,
             "prediction": {"refused": True, "source_count": 0},
             "confidence": None,
+            "confidence_basis": "not_applicable_non_prediction",
             "runtime_error": True,
         }
         return SupportResponse(**result)
@@ -292,5 +333,6 @@ def support_ask(payload: SupportQuestionRequest, request: Request) -> SupportRes
         "model_version": support_version,
         "prediction": {"refused": bool(result["refused"]), "source_count": len(result["sources"])},
         "confidence": None,
+        "confidence_basis": "not_applicable_non_prediction",
     }
     return SupportResponse(**result)

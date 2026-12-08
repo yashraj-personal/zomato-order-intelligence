@@ -1,6 +1,6 @@
 """Unit and integration tests for the Part D support assistant."""
 from __future__ import annotations
-import json, unittest
+import json, os, tempfile, unittest
 from pathlib import Path
 import chromadb
 import numpy as np
@@ -17,6 +17,8 @@ from src.partd_eval_support import (calculate_input_guard, calculate_output_guar
 from src.rag_pipeline import SupportAssistant
 from src.retrieval import RetrievalStack, retrieval_metrics
 from src.ticket_classifier import CATEGORIES, classify_ticket_detailed, evaluate_ticket_prompts
+from src.llm import GenResult
+from unittest.mock import patch
 
 
 class PartDTests(unittest.TestCase):
@@ -24,8 +26,28 @@ class PartDTests(unittest.TestCase):
     def setUpClass(cls):
         cls.docs = load_official_documents(ROOT)
         cls.provider = TfidfEmbeddingProvider([doc["indexed_text"] for doc in cls.docs])
-        cls.stack = RetrievalStack(ROOT)
-        cls.collection = cls.stack.collection
+        cls._temporary = tempfile.TemporaryDirectory(prefix="zoi-partd-tests-")
+        cls._client = chromadb.PersistentClient(path=str(Path(cls._temporary.name) / "chroma"))
+        cls.collection = cls._client.create_collection(
+            "zomato_help_center",
+            metadata={"hnsw:space": "cosine", "distance_space": "cosine",
+                      "embedding_model": cls.provider.name},
+        )
+        cls.collection.add(
+            ids=[doc["doc_id"] for doc in cls.docs],
+            documents=[doc["indexed_text"] for doc in cls.docs],
+            embeddings=cls.provider.document_vectors.tolist(),
+            metadatas=[{"doc_id": doc["doc_id"], "category": doc["category"]} for doc in cls.docs],
+        )
+        cls._cross_encoder_patch = patch("src.retrieval.create_cross_encoder", return_value=None)
+        cls._cross_encoder_patch.start()
+        cls.stack = RetrievalStack(ROOT, collection=cls.collection)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._cross_encoder_patch.stop()
+        cls._client.close()
+        cls._temporary.cleanup()
 
     def test_ticket_schema_and_exact_sample(self):
         tickets = pd.read_csv(ROOT / "data" / "tickets.csv")
@@ -90,8 +112,10 @@ class PartDTests(unittest.TestCase):
         self.collection.upsert(**args)
         self.collection.upsert(**args)
         self.assertEqual(self.collection.count(), 18)
-        reloaded = chromadb.PersistentClient(path=str(ROOT / "chroma_store")).get_collection("zomato_help_center")
+        reloaded_client = chromadb.PersistentClient(path=str(Path(self._temporary.name) / "chroma"))
+        reloaded = reloaded_client.get_collection("zomato_help_center")
         self.assertEqual(reloaded.count(), 18)
+        reloaded_client.close()
 
     def test_dense_bm25_hybrid_rrf_and_crossencoder_fallback(self):
         query = "How long until my cancelled order's money comes back?"
@@ -109,7 +133,7 @@ class PartDTests(unittest.TestCase):
         self.assertAlmostEqual(first["score"], expected_score)
 
     def test_before_acceptance_refund_query_uses_the_matching_policy(self):
-        settings = json.loads((ROOT / "reports" / "partD_evaluation_settings.json").read_text(encoding="utf-8"))
+        settings = json.loads((ROOT / "reports" / "partD_evaluation_results.json").read_text(encoding="utf-8"))
         assistant = SupportAssistant(self.stack, threshold=settings["selected_threshold"],
                                       best_method=settings["best_retriever"])
         result = assistant.answer("How do I get a refund for an order cancelled before acceptance?")
@@ -198,8 +222,27 @@ class PartDTests(unittest.TestCase):
         self.assertTrue(refused["refused"])
         self.assertEqual(refused["answer"], REFUSAL)
 
+    def test_enabled_local_qwen_receives_retrieved_context(self):
+        question = "How do I get a refund for an order cancelled before acceptance?"
+        policy = next(doc for doc in self.docs if doc["doc_id"] == "ZPOL-RF-02")
+        generated = f"{policy['text']} [ZPOL-RF-02]"
+        assistant = SupportAssistant(self.stack, threshold=0.30, best_method="hybrid")
+        with patch.dict(os.environ, {"LOCAL_QWEN_ENABLED": "1"}), patch(
+            "src.rag_pipeline.generate",
+            return_value=GenResult(generated, "local_qwen", "Qwen/Qwen2.5-0.5B-Instruct", 8.0),
+        ) as generation:
+            result = assistant.answer(question, provider="local_qwen")
+        self.assertFalse(result["refused"])
+        self.assertEqual(result["provider_used"], "local_qwen")
+        self.assertFalse(result["fallback_used"])
+        self.assertEqual(result["sources"], ["ZPOL-RF-02"])
+        generation.assert_called_once()
+        messages = generation.call_args.args[0]
+        self.assertIn(policy["indexed_text"], messages[0]["content"])
+        self.assertIn(question, messages[0]["content"])
+
     def test_all_golden_answers_use_expected_source_and_oos_questions_refuse(self):
-        settings = json.loads((ROOT / "reports" / "partD_evaluation_settings.json").read_text(encoding="utf-8"))
+        settings = json.loads((ROOT / "reports" / "partD_evaluation_results.json").read_text(encoding="utf-8"))
         assistant = SupportAssistant(self.stack, threshold=settings["selected_threshold"], best_method=settings["best_retriever"])
         golden = json.loads((ROOT / "data" / "golden_set.json").read_text(encoding="utf-8"))
         for item in golden:

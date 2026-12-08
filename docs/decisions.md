@@ -17,8 +17,8 @@
 
 ## D-E-04 — Minimize inference logs
 - **Context:** requests may contain transaction details or free-text support questions.
-- **Decision:** log timestamp, model version, endpoint, allowlisted prediction summary, nullable confidence and latency only.
-- **Consequence:** no request body, IDs, personal data, or keys are stored. ETA logs leave per-request confidence null; cancellation decision confidence uses the OOF-trained isotonic calibration.
+- **Decision:** log timestamp, generated request ID, model version, endpoint, transformed-feature hash, allowlisted prediction summary, confidence and its basis, and latency.
+- **Consequence:** request bodies, source identifiers, personal data, and keys are not stored. ETA confidence is the observed training-only OOF interval coverage (a global statistic); cancellation confidence is the OOF-isotonic probability of the selected class. Support-response and error records are explicitly typed and do not claim a prediction confidence.
 
 ## D-E-05 — Review drift and fairness before changes
 - **Context:** data are synthetic and the city selection-rate ratio is below 0.80.
@@ -35,4 +35,4 @@
 | Feature/category drift | Controlled shift: distance PSI 5.9839, weather PSI 0.2376 | Medium/high | Investigate data and outcomes; model owner |
 | Chroma index missing | Local index is gitignored | Medium | Run Part D index builder; safe refusal fallback |
 | Local JSONL can accumulate | Append-only log | Moderate | Define access, rotation and retention before production |
-| Version-history criterion not met | 19 commits across 4 calendar dates | Submission risk | Add genuine reviewable work over time; never fabricate dates |
+| Version-history criterion not met | 43 commits across 5 calendar dates | Submission risk | Add genuine reviewable work over time; never fabricate dates |

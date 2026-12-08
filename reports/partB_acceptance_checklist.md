@@ -1,6 +1,6 @@
 # Part B acceptance checklist — current run
 
-Grading authority: `CAPSTONE EVAL.pdf`. Results are from the current regenerated data and artifacts.
+Scope: supplied task checklist. The separate `CAPSTONE EVAL.pdf` was unavailable during this run; results are from current regenerated data and artifacts.
 
 | Check | Measured evidence | Status |
 |---|---|---|

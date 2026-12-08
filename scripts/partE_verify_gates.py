@@ -22,7 +22,7 @@ def _run(args: list[str]) -> subprocess.CompletedProcess[str]:
 def main() -> int:
     interpreter = sys.executable
     passing = _run([interpreter, "-m", "mlops.pipeline_gates"])
-    print("=== Passing run: all three gates on the preserved project data ===")
+    print("=== Passing run: all five gates on the preserved project data ===")
     print(passing.stdout.rstrip())
     if passing.stderr:
         print(passing.stderr.rstrip())
@@ -46,14 +46,36 @@ def main() -> int:
         print(f"FAIL_RUN_EXIT_STATUS={failing.returncode}")
         if failing.returncode == 0 or "no constant model predictor" not in failing.stdout or "items" not in failing.stdout:
             return 1
+
+        test = pd.read_csv(ROOT / "data" / "test.csv")
+        test["city"] = "Unrecognized test city"
+        invalid_cities = Path(temporary) / "test_invalid_cities.csv"
+        test.to_csv(invalid_cities, index=False)
+        failing_fairness = _run([
+            interpreter, "-m", "mlops.pipeline_gates", "--gates", "fairness",
+            "--test-csv", str(invalid_cities),
+        ])
+        print("\n=== Deliberately failing fairness run: temporary test copy with city labels replaced ===")
+        print(failing_fairness.stdout.rstrip())
+        if failing_fairness.stderr:
+            print(failing_fairness.stderr.rstrip())
+        print(f"FAIL_FAIRNESS_RUN_EXIT_STATUS={failing_fairness.returncode}")
+        if failing_fairness.returncode == 0 or "[FAIRNESS GATE] FAIL" not in failing_fairness.stdout:
+            return 1
         evidence = {
             "passing": {"exit_status": passing.returncode, "stdout": passing.stdout, "stderr": passing.stderr},
             "deliberately_failing": {"exit_status": failing.returncode, "stdout": failing.stdout, "stderr": failing.stderr,
                                      "corruption": "temporary copy only; items set to constant 1"},
+            "deliberately_failing_fairness": {
+                "exit_status": failing_fairness.returncode,
+                "stdout": failing_fairness.stdout,
+                "stderr": failing_fairness.stderr,
+                "corruption": "temporary test copy only; city labels replaced with an unrecognized value",
+            },
         }
         output = ROOT / "reports" / "partE_gate_runs.json"
         output.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
-    print("Gate verification: PASS; normal gates pass and the isolated constant-feature case fails with a named reason.")
+    print("Gate verification: PASS; all five normal gates pass and both isolated invalid-data cases fail with named reasons.")
     print("Gate run evidence written to reports/partE_gate_runs.json.")
     return 0
 

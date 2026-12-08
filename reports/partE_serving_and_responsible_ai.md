@@ -22,10 +22,12 @@ Both pipelines start with the same src.features.build_features FunctionTransform
 | Gate | Contract | Result |
 |---|---|---|
 | Data | Exact 17-column schema; binary target; no constant model input; minority at least 5%; finite fitted imputation | PASS |
-| Model | ETA RMSE at least 30% below train-mean baseline; average precision at least 2x positive rate; finite outputs | PASS |
-| Output | Binary thresholded labels; positive ETA; finite predictions | PASS |
+| ETA | Test RMSE at least 30% below train-mean baseline; finite predictions | PASS |
+| Cancellation | Average precision at least 2x positive rate; finite probabilities | PASS |
+| Fairness | Five-city selection rate, TPR, FPR and precision are computable; any ratio below 0.80 is explicitly flagged for human review | PASS WITH REVIEW FLAG |
+| Output safety | Binary thresholded labels; positive ETA; finite predictions | PASS |
 
-The test positive share is 5.3094%. The gate minimum is configurable so naturally rare events can use a lower, explicitly reviewed value without treating rare positives as a data defect.
+The test positive share is 5.3094%. The data-gate minimum is configurable so naturally rare events can use a lower, explicitly reviewed value without treating rare positives as a data defect. The fairness gate checks whether all required rates can be measured; it does not introduce an unstated parity threshold. This run reports the observed disparity and requires human review when the existing 0.80 selection-ratio flag is raised.
 
 Passing run, exit 0:
 ```text
@@ -35,16 +37,21 @@ Passing run, exit 0:
   [PASS] no constant model predictor: constant=[]; missing=[]
   [PASS] minority-class share threshold: observed=0.052885; configured_minimum=0.050000
   [PASS] saved-pipeline imputation removes missing transformed values: ETA transformed shape=(9568, 33); finite=True; cancellation transformed shape=(9568, 33); finite=True
-[MODEL GATE] PASS
+[ETA GATE] PASS
   [PASS] ETA test RMSE is at least 30% below training-mean baseline: baseline_rmse=12.580524; model_rmse=5.776488; improvement=54.08%
+  [PASS] ETA predictions and metric are finite: finite=True; rows=2392
+[CANCEL GATE] PASS
   [PASS] cancellation AP is at least twice positive-class rate: average_precision=0.205183; positive_rate=0.053094; required=0.106187
   [PASS] cancellation probabilities are finite: finite=True; rows=2392
-  [PASS] all model predictions are finite: ETA finite=True; cancellation finite=True
+[FAIRNESS GATE] PASS
+  [REVIEW] Fairness disparity is flagged; inspect the five-city analysis before operational use.
+  [PASS] all five city fairness rates are computable: cities=5/5; min_positive_cases=21; selection_rate_ratio=0.596446
+  [PASS] selection-rate disparity status is explicit: below_0_80=True; human_review_required=True
 [OUTPUT GATE] PASS
   [PASS] cancellation labels are binary: observed=[0, 1]
   [PASS] ETA outputs are positive: rows=2392; minimum_eta=24.215978
   [PASS] no non-finite model outputs: ETA finite=True; probability finite=True
-Release gates: PASS (3/3 gates passed).
+Release gates: PASS (5/5 gates passed).
 ```
 
 Deliberate failure, exit 1, used only a temporary training CSV copy with items set to constant 1:
@@ -58,14 +65,22 @@ Deliberate failure, exit 1, used only a temporary training CSV copy with items s
 Release gates: FAIL (0/1 gates passed).
 ```
 
-## Structured logging and monitoring
-Each inference POST appends timestamp, model version, endpoint, allowlisted output summary, confidence and latency. No request bodies, IDs, support text, personal data or keys are persisted. ETA confidence is null because interval coverage is global, not per-order; cancellation decision confidence uses the OOF-trained isotonic map. JSONL logs are local and gitignored; production still needs a retention and access policy.
+Deliberate fairness failure, exit 1, used only a temporary test copy with city labels replaced:
+```text
+[FAIRNESS GATE] FAIL
+  [REVIEW] Fairness disparity is flagged; inspect the five-city analysis before operational use.
+  [FAIL] five-city fairness inputs and calculations are valid: ValueError: Unexpected or missing test cities: ['Unrecognized test city']
+Release gates: FAIL (0/1 gates passed).
+```
 
-The monitor tracks request/error counters, the share flagged in the latest 100 successful cancellation predictions, and a bounded latency distribution. In a 200-request TestClient simulation, errors=0:
+## Structured logging and monitoring
+Successful ETA and cancellation prediction records append timestamp, generated request ID, model version, endpoint, a SHA-256 hash of the transformed model-feature vector, allowlisted output summary, confidence with its basis, and latency. No request body, source ID, support text, personal data or key is persisted. ETA confidence is the observed training-only OOF interval coverage (0.9002), a global interval statistic rather than a probability that a particular point estimate is correct. Cancellation confidence is the OOF-isotonic probability of the selected class. Support-response and request-error lines are separately typed and may have null confidence because they are not successful model predictions. JSONL logs are local and gitignored; production still needs a retention and access policy.
+
+The monitor tracks request and error totals, prediction and error counts by endpoint, the share flagged in the latest 100 successful cancellation predictions, and a bounded latency distribution. In a 200-request TestClient simulation, errors=0 and prediction counts={"/predict/cancel-risk": 100, "/predict/eta": 100}:
 
 | Requests | Errors | P50 ms | P95 ms | P99 ms | Last-100 flag share |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 200 | 0 | 13.0733 | 20.3791 | 23.3198 | 0.0500 |
+| 200 | 0 | 21.8332 | 25.3803 | 30.3376 | 0.0500 |
 
 P99 matters because it exposes tail latency experienced by the slowest customers; the average can hide a small set of very slow calls.
 
@@ -269,12 +284,12 @@ ETA and cancellation model cards are in docs/model_card_eta.md and docs/model_ca
 |---|---|---|
 | API, saved models, threshold, Part D fallback | Verified | TestClient and live Uvicorn smoke |
 | Five-row API/offline equality and validation | Verified | <=1e-9; invalid requests 422 |
-| Three gates and deliberately failing gate | Verified | exit 0 / named failure exit 1 |
-| Logs, metrics and 200-request latency | Verified | JSONL privacy audit; 200 requests; per-order ETA confidence left null |
+| Five release gates and deliberate failures | Verified | all five pass; isolated constant-feature and city-label cases exit 1 |
+| Logs, metrics and 200-request latency | Verified | generated request IDs, transformed-feature hashes, non-null prediction confidence and endpoint counts |
 | Drift tables and controlled shift | Verified | normal PSI below 0.1; shifted distance PSI above 0.2 |
 | Fairness, privacy, oversight, cards, decisions | Verified | five-city and field-level reports |
 | Docker packaging | Dockerfile inspected; image not run | CLI unavailable; local Uvicorn fallback |
-| 12 commits across 8 days | Not met | 19 commits across 4 repository-derived calendar dates |
+| 12 commits across 8 days | Not met | 43 commits across 5 repository-derived calendar dates |
 
 ## Remaining constraints
 Docker availability is recorded from the actual environment. The repository-derived commit count and calendar dates are shown above; history dates are never manufactured.

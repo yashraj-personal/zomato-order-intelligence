@@ -1,0 +1,219 @@
+{
+  "sample_size": 100,
+  "sampling": "tickets.sample(100, random_state=42)",
+  "categories": [
+    "delivery_delay",
+    "refund",
+    "wrong_item",
+    "payment_failure",
+    "food_quality",
+    "account"
+  ],
+  "few_shot_texts_disjoint": true,
+  "methods": {
+    "zero_shot": {
+      "accuracy": 0.77,
+      "macro_precision": 0.7371212121212122,
+      "macro_recall": 0.7122507122507122,
+      "macro_f1": 0.6884446018959212,
+      "invalid_output_count": 0,
+      "invalid_output_rate": 0.0,
+      "per_class": [
+        {
+          "category": "delivery_delay",
+          "precision": 0.9,
+          "recall": 1.0,
+          "f1": 0.9473684210526315,
+          "support": 18
+        },
+        {
+          "category": "refund",
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 13
+        },
+        {
+          "category": "wrong_item",
+          "precision": 1.0,
+          "recall": 0.8888888888888888,
+          "f1": 0.9411764705882353,
+          "support": 18
+        },
+        {
+          "category": "payment_failure",
+          "precision": 0.5227272727272727,
+          "recall": 1.0,
+          "f1": 0.6865671641791045,
+          "support": 23
+        },
+        {
+          "category": "food_quality",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 15
+        },
+        {
+          "category": "account",
+          "precision": 1.0,
+          "recall": 0.38461538461538464,
+          "f1": 0.5555555555555556,
+          "support": 13
+        }
+      ],
+      "confusion_matrix": [
+        [
+          18,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          13,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          16,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          23,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          15,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          8,
+          0,
+          5
+        ]
+      ]
+    },
+    "few_shot": {
+      "accuracy": 0.94,
+      "macro_precision": 0.9563636363636364,
+      "macro_recall": 0.9299145299145298,
+      "macro_f1": 0.9368589743589744,
+      "invalid_output_count": 0,
+      "invalid_output_rate": 0.0,
+      "per_class": [
+        {
+          "category": "delivery_delay",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 18
+        },
+        {
+          "category": "refund",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 13
+        },
+        {
+          "category": "wrong_item",
+          "precision": 0.8181818181818182,
+          "recall": 1.0,
+          "f1": 0.9,
+          "support": 18
+        },
+        {
+          "category": "payment_failure",
+          "precision": 0.92,
+          "recall": 1.0,
+          "f1": 0.9583333333333334,
+          "support": 23
+        },
+        {
+          "category": "food_quality",
+          "precision": 1.0,
+          "recall": 0.7333333333333333,
+          "f1": 0.8461538461538461,
+          "support": 15
+        },
+        {
+          "category": "account",
+          "precision": 1.0,
+          "recall": 0.8461538461538461,
+          "f1": 0.9166666666666666,
+          "support": 13
+        }
+      ],
+      "confusion_matrix": [
+        [
+          18,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          13,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          18,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          23,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          4,
+          0,
+          11,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          0,
+          11
+        ]
+      ]
+    }
+  }
+}

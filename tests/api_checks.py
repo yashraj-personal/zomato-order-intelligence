@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import uuid
 from unittest.mock import patch
 
 import numpy as np
@@ -17,6 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+# This acceptance script exercises the documented, network-free provider paths.
+os.environ["ZOI_OFFLINE"] = "1"
+
 from app.main import app
 from app.model_registry import load_models
 from guardrails.output_guard import REFUSAL
@@ -25,6 +29,7 @@ REQUEST_FIELDS = (
     "restaurant_id", "order_ts", "city", "items", "order_value_inr",
     "distance_km", "weather", "payment_mode", "promo_used",
 )
+
 
 
 def payload_for(row: pd.Series) -> dict:
@@ -61,6 +66,8 @@ def run_endpoint_and_equality_checks() -> dict:
         info = response.json()
         assert response.status_code == 200
         assert info["eta_model"]["name"] and info["eta_model"]["version"] and info["eta_model"]["features"]
+        assert info["eta_uncertainty"]["observed_oof_coverage"] == loaded_bundle.eta_observed_oof_coverage
+        assert info["eta_uncertainty"]["confidence_semantics"] == "global empirical interval coverage, not per-order correctness probability"
         assert info["cancellation_model"]["name"] and info["cancellation_model"]["version"]
         assert info["cancellation_model"]["features"] and info["cancellation_model"]["threshold"] == loaded_bundle.threshold
         assert "part_d_support_assistant" in info["available_components"]
@@ -81,6 +88,7 @@ def run_endpoint_and_equality_checks() -> dict:
         response = client.post("/predict/eta", json=payload)
         eta_result = response.json()
         assert response.status_code == 200
+        assert uuid.UUID(hex=response.headers["X-Request-ID"])
         assert isinstance(eta_result["eta_minutes"], (float, int)) and eta_result["eta_minutes"] > 0
         assert eta_result["interval_lower_minutes"] <= eta_result["eta_minutes"] <= eta_result["interval_upper_minutes"]
         assert eta_result["interval_coverage"] == loaded_bundle.eta_interval_coverage
@@ -109,8 +117,9 @@ def run_endpoint_and_equality_checks() -> dict:
         golden = json.loads((ROOT / "data" / "golden_set.json").read_text(encoding="utf-8"))
         normal_question = next(
             entry["question"] for entry in golden
-            if assistant.stack.top_dense_similarity(entry["question"]) >= assistant.threshold
+            if not assistant.answer(entry["question"], provider="stub")["refused"]
         )
+        assert normal_question, "No golden question passed the current retrieval and grounding gates"
         response = client.post("/support/ask", json={"question": normal_question})
         support_result = response.json()
         assert response.status_code == 200
@@ -190,6 +199,11 @@ def run_200_request_simulation() -> dict:
         metrics = app.state.monitor.snapshot()
         assert metrics["total_predictions"] == 200
         assert metrics["total_errors"] == 0
+        assert metrics["prediction_counts_by_endpoint"] == {
+            "/predict/cancel-risk": 100,
+            "/predict/eta": 100,
+        }
+        assert metrics["error_counts_by_endpoint"] == {}
         assert metrics["cancellation_window_size"] == 100
         assert all(metrics[key] is not None and metrics[key] >= 0 for key in ("p50_ms", "p95_ms", "p99_ms"))
     print("200-request TestClient simulation: " + json.dumps(metrics, sort_keys=True))
@@ -218,18 +232,35 @@ def verify_log_privacy() -> list[str]:
     assert path.is_file()
     lines = path.read_text(encoding="utf-8").splitlines()
     assert lines
-    expected_keys = {"timestamp", "model_version", "endpoint", "prediction", "confidence", "latency_ms"}
+    expected_keys = {
+        "timestamp", "request_id", "record_type", "model_version", "endpoint",
+        "feature_hash", "prediction", "confidence", "confidence_basis", "latency_ms",
+    }
     email = re.compile(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", re.I)
     phone = re.compile(r"(?<!\d)(?:\+91[ -]?)?\d{10}(?!\d)")
     for raw in lines:
         record = json.loads(raw)
         assert set(record) == expected_keys
         assert record["endpoint"] in {"/predict/eta", "/predict/cancel-risk", "/support/ask"}
+        assert uuid.UUID(hex=record["request_id"])
         assert isinstance(record["latency_ms"], (int, float)) and math.isfinite(record["latency_ms"])
         confidence = record["confidence"]
         assert confidence is None or (isinstance(confidence, (int, float)) and math.isfinite(confidence) and 0.0 <= confidence <= 1.0)
         assert "question" not in raw.lower() and "customer_id" not in raw.lower() and "order_id" not in raw.lower()
         prediction = record["prediction"]
+        if record["record_type"] == "prediction":
+            assert record["endpoint"] in {"/predict/eta", "/predict/cancel-risk"}
+            assert isinstance(record["model_version"], str) and record["model_version"]
+            assert re.fullmatch(r"sha256:[0-9a-f]{64}", record["feature_hash"])
+            assert isinstance(confidence, (int, float)) and math.isfinite(confidence) and 0.0 <= confidence <= 1.0
+            assert record["confidence_basis"]
+        elif record["record_type"] == "support_response":
+            assert record["endpoint"] == "/support/ask"
+            assert record["feature_hash"] is None and confidence is None
+            assert record["confidence_basis"] == "not_applicable_non_prediction"
+        else:
+            assert record["record_type"] == "request_error"
+            assert confidence is None and record["feature_hash"] is None
         if isinstance(prediction, dict):
             assert set(prediction).issubset({"eta_minutes", "cancellation_probability", "flag", "threshold", "refused", "source_count"})
             assert all(not isinstance(value, str) for value in prediction.values())
@@ -240,16 +271,18 @@ def verify_log_privacy() -> list[str]:
                 expected_confidence = calibrated if prediction["flag"] else 1.0 - calibrated
                 assert abs(confidence - expected_confidence) <= 1e-12
             elif "refused" in prediction:
-                assert confidence is None, "No validated support-answer confidence estimate is available."
+                assert record["record_type"] in {"support_response", "request_error"}
         else:
             assert prediction is None or isinstance(prediction, (int, float, bool))
-            if record["endpoint"] == "/predict/eta":
-                assert confidence is None, "Global interval coverage is not an instance-level confidence."
+            if record["endpoint"] == "/predict/eta" and record["record_type"] == "prediction":
+                assert record["record_type"] == "prediction"
+                assert abs(confidence - models.eta_observed_oof_coverage) <= 1e-12
+                assert record["confidence_basis"] == "observed_training_oof_empirical_interval_coverage"
     assert all(
         json.loads(raw)["confidence"] is None
         or isinstance(json.loads(raw)["confidence"], (int, float))
         for raw in lines[-20:]
-    ), "Fresh inference logs must use calibrated model uncertainty or null."
+    ), "Prediction records require confidence; only non-prediction records may be null."
     samples = lines[-20:]
     assert len(samples) == 20
     print(f"Prediction JSONL privacy check: {len(lines)} real lines parsed; exact safe schema; no request body, identifiers or free-text.")

@@ -16,6 +16,7 @@ _lock = threading.Lock()
 _model = None
 _tokenizer = None
 _loaded_name: str | None = None
+MIN_AVAILABLE_MEMORY_BYTES = 4 * 1024**3
 
 
 def configured_model() -> str:
@@ -24,6 +25,57 @@ def configured_model() -> str:
 
 def model_is_present() -> bool:
     return any(_model_weights_present(path) for path in _local_candidates())
+
+
+def available_memory_bytes() -> int | None:
+    """Return currently available physical memory without adding a dependency."""
+    if os.name == "nt":
+        import ctypes
+
+        class MemoryStatus(ctypes.Structure):
+            _fields_ = [
+                ("dwLength", ctypes.c_ulong),
+                ("dwMemoryLoad", ctypes.c_ulong),
+                ("ullTotalPhys", ctypes.c_ulonglong),
+                ("ullAvailPhys", ctypes.c_ulonglong),
+                ("ullTotalPageFile", ctypes.c_ulonglong),
+                ("ullAvailPageFile", ctypes.c_ulonglong),
+                ("ullTotalVirtual", ctypes.c_ulonglong),
+                ("ullAvailVirtual", ctypes.c_ulonglong),
+                ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+            ]
+
+        status = MemoryStatus()
+        status.dwLength = ctypes.sizeof(status)
+        try:
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+                return int(status.ullAvailPhys)
+        except (AttributeError, OSError):
+            pass
+        return None
+    try:
+        if os.path.exists("/proc/meminfo"):
+            with open("/proc/meminfo", encoding="ascii") as memory_info:
+                for line in memory_info:
+                    if line.startswith("MemAvailable:"):
+                        return int(line.split()[1]) * 1024
+        page_size = os.sysconf("SC_PAGE_SIZE")
+        available_pages = os.sysconf("SC_AVPHYS_PAGES")
+        return int(page_size * available_pages)
+    except (OSError, ValueError, TypeError, AttributeError):
+        return None
+
+
+def memory_is_sufficient() -> bool:
+    available = available_memory_bytes()
+    # Unknown platforms still get a load attempt; a real allocation failure falls
+    # through the existing provider chain to the deterministic fallback.
+    return available is None or available >= MIN_AVAILABLE_MEMORY_BYTES
+
+
+def runtime_available() -> bool:
+    """Whether both model weights and the minimum CPU memory are available."""
+    return model_is_present() and memory_is_sufficient()
 
 
 def _model_weights_present(path: Path) -> bool:
@@ -98,6 +150,8 @@ def generate(messages, max_new_tokens: int = 150, temperature: float = 0.1) -> G
     started = time.perf_counter()
     if not enabled():
         return GenResult("", "local_qwen", configured_model(), 0.0, "disabled")
+    if not memory_is_sufficient():
+        return GenResult("", "local_qwen", configured_model(), (time.perf_counter() - started) * 1000, "insufficient_memory")
     if not model_is_present() and is_offline():
         return GenResult("", "local_qwen", configured_model(), 0.0, "model_missing")
     loaded = _load()

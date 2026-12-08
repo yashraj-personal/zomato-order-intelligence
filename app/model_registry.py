@@ -29,6 +29,7 @@ class ModelBundle:
     request_features: tuple[str, ...]
     eta_interval_half_width: float
     eta_interval_coverage: float
+    eta_observed_oof_coverage: float
     cancel_calibration_x: tuple[float, ...]
     cancel_calibration_y: tuple[float, ...]
     cancel_calibration_metrics: dict[str, float]
@@ -95,7 +96,13 @@ def load_models(root: Path) -> ModelBundle:
         raise RuntimeError("Prediction calibration files do not match the normalized data/train.csv hash")
     eta_half_width = float(eta_calibration["interval_half_width_minutes"])
     eta_coverage = float(eta_calibration["target_coverage"])
-    if not np.isfinite(eta_half_width) or eta_half_width < 0.0 or not 0.0 < eta_coverage < 1.0:
+    eta_observed_coverage = float(eta_calibration["observed_oof_coverage"])
+    if (
+        not np.isfinite(eta_half_width)
+        or eta_half_width < 0.0
+        or not 0.0 < eta_coverage < 1.0
+        or not 0.0 <= eta_observed_coverage <= 1.0
+    ):
         raise ValueError("ETA prediction-interval calibration is invalid")
     calibration_x = tuple(float(value) for value in cancel_calibration["x_thresholds"])
     calibration_y = tuple(float(value) for value in cancel_calibration["y_thresholds"])
@@ -134,6 +141,7 @@ def load_models(root: Path) -> ModelBundle:
         ),
         eta_interval_half_width=eta_half_width,
         eta_interval_coverage=eta_coverage,
+        eta_observed_oof_coverage=eta_observed_coverage,
         cancel_calibration_x=calibration_x,
         cancel_calibration_y=calibration_y,
         cancel_calibration_metrics=calibration_metrics,
