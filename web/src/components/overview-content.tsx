@@ -5,7 +5,9 @@ import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
 import { MascotLoader } from "@/components/mascot-loader";
 import { useAppContext } from "@/components/providers";
+import { SegmentDistribution } from "@/components/segment-distribution";
 import { formatApiStatus } from "@/lib/format";
+import { anomalyEvaluation, customerSegments, recommenderResults } from "@/lib/insights-data";
 import { withBasePath } from "@/lib/paths";
 
 const features: { title: string; detail: string; href: string; icon: IconName; badge: string; state: "live" | "offline" | "limited"; mascot?: 2 | 3 | 4 }[] = [
@@ -16,6 +18,14 @@ const features: { title: string; detail: string; href: string; icon: IconName; b
   { title: "Anomaly detection", detail: "Compare the tested methods against the labelled project set.", href: "/insights#anomalies", icon: "spark", badge: "Offline analysis", state: "offline" },
   { title: "Restaurant recommendations", detail: "Review the measured item-based recommendation results.", href: "/insights#recommendations", icon: "arrowUp", badge: "Offline analysis", state: "offline" },
   { title: "System monitoring", detail: "Check API health and reported model metadata.", href: "/settings#health", icon: "settings", badge: "API status only", state: "limited" },
+];
+
+const customerProfileCount = customerSegments.reduce((total, segment) => total + segment.customers, 0);
+const overviewMetrics = [
+  { label: "Customer profiles", value: customerProfileCount.toLocaleString("en-IN"), detail: "Historical Part C data", icon: "user" as const },
+  { label: "Customer segments", value: customerSegments.length.toString(), detail: "K-Means analysis", icon: "chart" as const },
+  { label: "Labelled anomalies", value: anomalyEvaluation.labelledAnomalies.toLocaleString("en-IN"), detail: "Injected review set", icon: "spark" as const },
+  { label: "Restaurant profiles", value: recommenderResults.restaurants.toLocaleString("en-IN"), detail: "Offline ratings data", icon: "home" as const },
 ];
 
 export function OverviewContent() {
@@ -50,6 +60,20 @@ export function OverviewContent() {
         <ServiceStatus title="Backend" label={formatApiStatus(connectionStatus)} available={connectionStatus === "connected"} />
       </section>
       {connectionStatus === "connecting" && <MascotLoader compact label="Checking backend health and model information" />}
+
+      <section className="overview-snapshot" aria-label="Historical customer intelligence snapshot">
+        <div className="overview-metric-grid">
+          {overviewMetrics.map((metric) => (
+            <article className="overview-metric-card" key={metric.label}>
+              <span className="overview-metric-icon"><Icon name={metric.icon} size={17} /></span>
+              <span className="overview-metric-label">{metric.label}</span>
+              <strong>{metric.value}</strong>
+              <small>{metric.detail}</small>
+            </article>
+          ))}
+        </div>
+        <SegmentDistribution compact />
+      </section>
 
       <section className="content-section feature-section">
         <div className="section-heading">

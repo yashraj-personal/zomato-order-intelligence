@@ -21,7 +21,8 @@ export type IconName =
   | "plus"
   | "close"
   | "external"
-  | "user";
+  | "user"
+  | "search";
 
 const paths: Record<IconName, string> = {
   home: "M3 10.8 12 3l9 7.8v9.7a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20.5z M9 22v-7h6v7",
@@ -45,6 +46,7 @@ const paths: Record<IconName, string> = {
   close: "M18 6 6 18 M6 6l12 12",
   external: "M14 3h7v7 M10 14 21 3 M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6",
   user: "M20 21a8 8 0 0 0-16 0 M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",
+  search: "M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z M21 21l-4.35-4.35",
 };
 
 export function Icon({

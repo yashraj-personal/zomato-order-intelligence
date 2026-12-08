@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Icon } from "@/components/icons";
+import { SegmentDistribution } from "@/components/segment-distribution";
 import { anomalyEvaluation, anomalyResults, customerSegments, driftResults, recommenderResults } from "@/lib/insights-data";
 import { formatPercent } from "@/lib/format";
 import { withBasePath } from "@/lib/paths";
@@ -17,7 +18,15 @@ export function InsightsContent() {
         <span className="offline-label"><span className="status-dot status-offline" />Offline analysis</span>
       </section>
 
-      <section className="metric-strip">
+      <nav className="insights-tabs" aria-label="Customer intelligence sections">
+        <a href="#insights-overview">Overview</a>
+        <a href="#segments">Segmentation</a>
+        <a href="#anomalies">Anomalies</a>
+        <a href="#recommendations">Recommendations</a>
+        <a href="#drift">Drift monitoring</a>
+      </nav>
+
+      <section id="insights-overview" className="metric-strip">
         <article className="metric-card"><span>Customers segmented</span><strong>{totalCustomers.toLocaleString("en-IN")}</strong><small>K-Means · selected K = 3</small></article>
         <article className="metric-card"><span>Anomalies reviewed</span><strong>{anomalyEvaluation.labelledAnomalies}</strong><small>Labelled injected orders</small></article>
         <article className="metric-card"><span>Restaurant ratings</span><strong>{recommenderResults.ratings.toLocaleString("en-IN")}</strong><small>From {recommenderResults.users.toLocaleString("en-IN")} users</small></article>
@@ -28,6 +37,7 @@ export function InsightsContent() {
           <div><span className="eyebrow">Segments</span><h2>Three distinct order patterns</h2></div>
           <span className="source-note">{totalCustomers.toLocaleString("en-IN")} customer profiles · report: Part C</span>
         </div>
+        <SegmentDistribution />
         <div className="segment-grid">
           {customerSegments.map((segment, index) => (
             <article className="surface-card segment-card" key={segment.id}>
@@ -69,6 +79,21 @@ export function InsightsContent() {
           </div>
           <div className="method-note"><strong>Recommended review queue</strong><span>Z-score flags {anomalyResults[0].flagged} of {anomalyEvaluation.totalOrders.toLocaleString("en-IN")} rows ({formatPercent(anomalyResults[0].flagged / anomalyEvaluation.totalOrders)}). The report also notes that strong right skew can make a mean-and-standard-deviation threshold less reliable on other data.</span></div>
         </div>
+        <div className="surface-card anomaly-chart-card" aria-label="Anomaly metric comparison">
+          <div className="anomaly-chart-heading"><div><span className="eyebrow">Model comparison</span><h3>Precision, recall and F1</h3></div><small>Offline · synthetic labelled set</small></div>
+          <div className="anomaly-chart-grid">
+            {anomalyResults.map((row) => (
+              <article className="anomaly-chart-method" key={row.method}>
+                <div className="anomaly-chart-method-heading"><strong>{row.method}</strong><span>{row.flagged.toLocaleString("en-IN")} flagged</span></div>
+                {([["Precision", row.precision], ["Recall", row.recall], ["F1", row.f1]] as const).map(([label, value]) => (
+                  <div className="anomaly-metric-row" key={label}>
+                    <span>{label}</span><i><b style={{ width: formatPercent(value) }} /></i><strong>{value.toFixed(2)}</strong>
+                  </div>
+                ))}
+              </article>
+            ))}
+          </div>
+        </div>
       </section>
 
       <section id="recommendations" className="content-section recommender-section">
@@ -94,7 +119,7 @@ export function InsightsContent() {
         </div>
       </section>
 
-      <section className="surface-card drift-card">
+      <section id="drift" className="surface-card drift-card">
         <div className="section-heading">
           <div><span className="eyebrow">Monitoring report</span><h2>Drift checks were offline</h2></div>
           <span className="status-tag">No monitoring endpoint</span>
