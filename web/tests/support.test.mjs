@@ -207,3 +207,28 @@ test("a cloud refusal for a verified preset uses its tested extractive answer", 
   assert.equal(result.fallback_used, true);
   assert.equal(result.fallback_reason, "model_refused_known_suggestion");
 });
+
+test("a cited but weakly grounded cloud answer falls back to the verified policy text", async (t) => {
+  const previousKey = process.env.GEMINI_API_KEY;
+  const previousOffline = process.env.ZOI_OFFLINE;
+  process.env.GEMINI_API_KEY = "test-key";
+  process.env.ZOI_OFFLINE = "0";
+  t.after(() => {
+    if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = previousKey;
+    if (previousOffline === undefined) delete process.env.ZOI_OFFLINE;
+    else process.env.ZOI_OFFLINE = previousOffline;
+  });
+  t.mock.method(globalThis, "fetch", async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: "A refund may be available for this issue [ZPOL-RF-01]" }] } }],
+  }), { status: 200, headers: { "Content-Type": "application/json" } }));
+
+  const question = supportSuggestions[0];
+  const expected = await answerSupport(question, "stub");
+  const result = await answerSupport(question, "gemini");
+  assert.equal(result.answer, expected.answer);
+  assert.deepEqual(result.sources, expected.sources);
+  assert.equal(result.provider_used, "extractive");
+  assert.equal(result.fallback_used, true);
+  assert.equal(result.fallback_reason, "grounding_rejected");
+});

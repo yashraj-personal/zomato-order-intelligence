@@ -410,7 +410,11 @@ export async function answerSupport(question: string, requestedProvider: string)
   const citations = generation.text.match(/\[(ZPOL-[A-Z0-9-]+)\]/g)?.map((item) => item.slice(1, -1)) ?? [];
   const citedIds = isExtractive ? [ranked[0].doc_id] : citations.filter((id) => ranked.some((row) => row.doc_id === id));
   const citationAtEnd = isExtractive || /\[ZPOL-[A-Z0-9-]+\]\s*$/.test(generation.text);
-  const grounded = generation.text === SUPPORT_REFUSAL || (citationAtEnd && citedIds.length > 0 && groundedNumbers(generation.text, context));
+  const outputCheck = generation.text === SUPPORT_REFUSAL ? { grounded: true }
+    : outputGuard(generation.text, context, citedIds, new Set(policies.map((row) => row.doc_id)));
+  const grounded = generation.text === SUPPORT_REFUSAL || (
+    citationAtEnd && citedIds.length > 0 && groundedNumbers(generation.text, context) && outputCheck.grounded
+  );
   if (!grounded) generation = {
     text: ranked[0].text + ` [${ranked[0].doc_id}]`, provider: "extractive", model: "deterministic-extractive-stub",
     latency_ms: generation.latency_ms, error: "grounding_rejected",
