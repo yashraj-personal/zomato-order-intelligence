@@ -47,6 +47,12 @@ function shortProviderReason(status: ProviderAvailability): string {
 function fallbackReasonLabel(reason: string): string {
   const cloudflareBilling = reason.match(/^cloudflare_payment_required(?:_(\d+))?$/);
   if (cloudflareBilling) {
+    if (cloudflareBilling[1] === "2021") {
+      return "Cloudflare error 2021: payment could not be completed. Check AI Gateway credits or the billing balance of a stored BYOK provider key.";
+    }
+    if (cloudflareBilling[1] === "2052") {
+      return "Cloudflare error 2052: AI Gateway credits are too low. Add credits or use a provider key.";
+    }
     return "Cloudflare returned HTTP 402" + (cloudflareBilling[1] ? " (error " + cloudflareBilling[1] + ")" : "")
       + ". Check AI billing/payment for this account; the keys may still be valid.";
   }

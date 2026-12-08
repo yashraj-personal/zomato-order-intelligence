@@ -261,6 +261,24 @@ test("Cloudflare HTTP 402 is identified as a billing or payment failure", async 
   assert.equal(result.fallback_reason, "cloudflare_payment_required_2052");
 });
 
+test("Cloudflare HTTP 402 code 2021 is preserved for payment troubleshooting", async (t) => {
+  const previousAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const previousToken = process.env.CLOUDFLARE_API_TOKEN;
+  process.env.CLOUDFLARE_ACCOUNT_ID = "test-account";
+  process.env.CLOUDFLARE_API_TOKEN = "test-token";
+  t.after(() => {
+    if (previousAccount === undefined) delete process.env.CLOUDFLARE_ACCOUNT_ID;
+    else process.env.CLOUDFLARE_ACCOUNT_ID = previousAccount;
+    if (previousToken === undefined) delete process.env.CLOUDFLARE_API_TOKEN;
+    else process.env.CLOUDFLARE_API_TOKEN = previousToken;
+  });
+  t.mock.method(globalThis, "fetch", async () => new Response(JSON.stringify({
+    errors: [{ code: 2021, message: "Payment error." }],
+  }), { status: 402, headers: { "Content-Type": "application/json" } }));
+  const result = await answerSupport("Tell me a clean joke.", "cloudflare");
+  assert.equal(result.fallback_reason, "cloudflare_payment_required_2021");
+});
+
 test("a cloud refusal for a verified preset uses its tested extractive answer", async (t) => {
   const previousKey = process.env.GEMINI_API_KEY;
   const previousOffline = process.env.ZOI_OFFLINE;
