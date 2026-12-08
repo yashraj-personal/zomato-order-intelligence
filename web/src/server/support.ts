@@ -280,6 +280,7 @@ async function fetchWithProvider(provider: "gemini" | "cloudflare", prompt: stri
       messages: [{ role: "user", content: prompt }],
       max_tokens: 150,
       temperature: 0.1,
+      ...(usesWorkersAIRun ? { chat_template_kwargs: { enable_thinking: false } } : {}),
     };
   }
   try {
@@ -314,8 +315,11 @@ async function fetchWithProvider(provider: "gemini" | "cloudflare", prompt: stri
       text = content?.parts?.map((part) => part.text ?? "").join("") ?? "";
     } else {
       const result = data.result as Record<string, unknown> | undefined;
-      const choices = (data.choices ?? result?.choices) as Array<{ message?: { content?: string } }> | undefined;
-      text = typeof result?.response === "string" ? result.response : choices?.[0]?.message?.content ?? "";
+      const choices = (data.choices ?? result?.choices) as Array<{ message?: { content?: string | Array<{ type?: string; text?: string }> } }> | undefined;
+      const content = choices?.[0]?.message?.content;
+      const choiceText = typeof content === "string" ? content
+        : Array.isArray(content) ? content.filter((part) => part.type === "text").map((part) => part.text ?? "").join("") : "";
+      text = typeof result?.response === "string" ? result.response : choiceText;
     }
     return { text: text.trim(), provider, model: provider === "gemini" ? GEMINI_MODEL : CLOUDFLARE_MODEL, latency_ms: Date.now() - started, ...(text.trim() ? {} : { error: "empty_response" }) };
   } catch (error) {

@@ -273,6 +273,7 @@ test("Cloudflare Workers AI calls the direct run endpoint with the configured mo
     const body = JSON.parse(String(init?.body));
     assert.equal(body.messages[0].content.includes(question), true);
     assert.equal(body.messages[0].role, "user");
+    assert.deepEqual(body.chat_template_kwargs, { enable_thinking: false });
     assert.equal(body.stream, undefined);
     return new Response(JSON.stringify({ result: { response: deterministic.answer } }), {
       status: 200,

@@ -37,6 +37,7 @@ def generate(messages, max_new_tokens: int, temperature: float) -> GenResult:
         "temperature": min(0.2, max(0.0, float(temperature))),
     }
     if uses_workers_ai_run:
+        payload["chat_template_kwargs"] = {"enable_thinking": False}
         url = "https://api.cloudflare.com/client/v4/accounts/" + quote(account, safe="") + "/ai/run/" + quote(model, safe="@/")
     else:
         payload["model"] = model
