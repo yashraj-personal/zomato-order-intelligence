@@ -1,5 +1,6 @@
 import gateRaw from "./artifacts/gate.json" with { type: "json" };
 import { getPolicies } from "./prediction.ts";
+import { supportSuggestions } from "../lib/support-suggestions.ts";
 
 export const SUPPORT_REFUSAL = "I don't have information about that. Please contact support.";
 function configuredGeminiModel(value: string | undefined): string {
@@ -41,6 +42,7 @@ type RankedPolicy = Policy & { indexed_text: string; score: number; rank: number
 type GenResult = { text: string; provider: string; model: string; latency_ms: number; error?: string };
 type ProviderAvailability = { available: boolean; reason: string };
 const policies = getPolicies();
+const verifiedSuggestionSet = new Set(supportSuggestions.map((question) => question.trim().toLowerCase()));
 const token = (value: string) => value.toLowerCase().match(/[a-z0-9]+/g) ?? [];
 
 function providerAvailable(name: "gemini" | "cloudflare"): ProviderAvailability {
@@ -304,6 +306,11 @@ export async function answerSupport(question: string, requestedProvider: string)
   let providerFailure: string | undefined;
   for (const provider of chain) {
     const result = await fetchWithProvider(provider, prompt);
+    if (result.text === SUPPORT_REFUSAL && verifiedSuggestionSet.has(question.trim().toLowerCase())) {
+      providerFailure = "model_refused_known_suggestion";
+      generation = { ...generation, latency_ms: generation.latency_ms + result.latency_ms };
+      continue;
+    }
     if (result.text && !result.error) { generation = result; break; }
     providerFailure = result.error ?? "provider_request_failed";
     generation = { ...generation, latency_ms: generation.latency_ms + result.latency_ms };

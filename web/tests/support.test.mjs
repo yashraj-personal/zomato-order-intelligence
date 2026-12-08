@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import goldenSet from "../../data/golden_set.json" with { type: "json" };
-import { answerSupport, groundedNumbers, sanitizeAndGround, supportProviderStatus } from "../src/server/support.ts";
+import { answerSupport, groundedNumbers, sanitizeAndGround, supportProviderStatus, SUPPORT_REFUSAL } from "../src/server/support.ts";
 import { supportSuggestions } from "../src/lib/support-suggestions.ts";
 import { validateSupportBody } from "../src/server/validation.ts";
 
@@ -100,4 +100,39 @@ test("provider fallback reports an HTTP status without exposing credentials", as
   assert.equal(result.fallback_used, true);
   assert.equal(result.fallback_reason, "provider_http_403");
   assert.doesNotMatch(JSON.stringify(result), /test-token/);
+});
+
+test("a cloud refusal for a verified preset uses its tested extractive answer", async (t) => {
+  const previousKey = process.env.GEMINI_API_KEY;
+  const previousOffline = process.env.ZOI_OFFLINE;
+  const previousAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const previousToken = process.env.CLOUDFLARE_API_TOKEN;
+  process.env.GEMINI_API_KEY = "test-key";
+  process.env.ZOI_OFFLINE = "0";
+  process.env.CLOUDFLARE_ACCOUNT_ID = "test-account";
+  process.env.CLOUDFLARE_API_TOKEN = "test-token";
+  assert.equal(supportProviderStatus().providers.gemini.available, true);
+  t.after(() => {
+    if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = previousKey;
+    if (previousOffline === undefined) delete process.env.ZOI_OFFLINE;
+    else process.env.ZOI_OFFLINE = previousOffline;
+    if (previousAccount === undefined) delete process.env.CLOUDFLARE_ACCOUNT_ID;
+    else process.env.CLOUDFLARE_ACCOUNT_ID = previousAccount;
+    if (previousToken === undefined) delete process.env.CLOUDFLARE_API_TOKEN;
+    else process.env.CLOUDFLARE_API_TOKEN = previousToken;
+  });
+  t.mock.method(globalThis, "fetch", async (input) => {
+    const body = String(input).includes("generativelanguage.googleapis.com")
+      ? { candidates: [{ content: { parts: [{ text: SUPPORT_REFUSAL }] } }] }
+      : { choices: [{ message: { content: SUPPORT_REFUSAL } }] };
+    return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+  });
+
+  const question = supportSuggestions[0];
+  const expected = await answerSupport(question, "stub");
+  const result = await answerSupport(question, "gemini");
+  assert.equal(result.answer, expected.answer);
+  assert.equal(result.fallback_used, true);
+  assert.equal(result.fallback_reason, "model_refused_known_suggestion");
 });
