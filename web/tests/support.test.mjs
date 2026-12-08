@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import goldenSet from "../../data/golden_set.json" with { type: "json" };
+import outOfScopeQuestions from "../../data/oos_questions.json" with { type: "json" };
+import canonicalQueryExpansion from "../../prompts/rag_query_expansion.json" with { type: "json" };
+import webQueryExpansion from "../src/server/artifacts/query_expansion.json" with { type: "json" };
 import { answerSupport, groundedNumbers, sanitizeAndGround, supportProviderStatus, SUPPORT_REFUSAL } from "../src/server/support.ts";
 import { supportSuggestions } from "../src/lib/support-suggestions.ts";
 import { validateSupportBody } from "../src/server/validation.ts";
@@ -12,6 +15,47 @@ test("every preset support question retrieves its intended policy", async () => 
     assert.equal(result.refused, false, `Suggestion ${index + 1} was unexpectedly refused: ${question}`);
     assert.deepEqual(result.sources, [goldenSet[index].expected_doc_id], `Wrong policy for suggestion ${index + 1}: ${question}`);
   }
+});
+
+test("the web policy glossary stays identical to the canonical project glossary", () => {
+  assert.deepEqual(webQueryExpansion, canonicalQueryExpansion);
+});
+
+test("every golden support question retrieves its intended policy", async () => {
+  for (const item of goldenSet) {
+    const result = await answerSupport(item.question, "stub");
+    assert.equal(result.refused, false, "Golden question was unexpectedly refused: " + item.question);
+    assert.deepEqual(result.sources, [item.expected_doc_id], "Wrong policy for golden question: " + item.question);
+  }
+});
+
+test("colloquial policy questions expand to the matching saved wording", async () => {
+  const paraphrases = [
+    ["I didn't receive the paneer roll I paid for. Can I get a refund?", "ZPOL-RF-01"],
+    ["The dal was spoilt. How long do I have to complain?", "ZPOL-QL-01"],
+    ["Which weekday are restaurant partners paid out?", "ZPOL-RP-09"],
+    ["My cancelled order's money comes back when?", "ZPOL-RF-02"],
+  ];
+  for (const [question, expectedSource] of paraphrases) {
+    const result = await answerSupport(question, "stub");
+    assert.equal(result.refused, false, "Paraphrase was unexpectedly refused: " + question);
+    assert.deepEqual(result.sources, [expectedSource], "Wrong policy for paraphrase: " + question);
+  }
+});
+
+test("every out-of-scope support question is refused", async () => {
+  for (const item of outOfScopeQuestions) {
+    const result = await answerSupport(item.question, "stub");
+    assert.equal(result.refused, true, "Out-of-scope question was answered: " + item.question);
+    assert.deepEqual(result.sources, [], "Out-of-scope question cited a policy: " + item.question);
+  }
+});
+
+test("offline default chat returns the standard refusal for unsaved general questions", async () => {
+  const result = await answerSupport("What is the capital of France?", "stub");
+  assert.equal(result.refused, true);
+  assert.equal(result.answer, SUPPORT_REFUSAL);
+  assert.deepEqual(result.sources, []);
 });
 
 test("pre-acceptance refund paraphrases retrieve the customer refund policy", async () => {

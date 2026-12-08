@@ -8,7 +8,7 @@ import type {
   SupportResponse,
   SupportProviderStatus,
 } from "@/lib/api-types";
-import { normalizeApiBaseUrl } from "@/lib/api-config";
+import { normalizeApiBaseUrl } from "./api-config.ts";
 
 const REQUEST_TIMEOUT_MS = 12_000;
 
@@ -207,7 +207,7 @@ export function predictCancellation(
   );
 }
 
-export function getSupportProviders(baseUrl: string, signal?: AbortSignal): Promise<SupportProviderStatus> {
+export function getSupportProviders(baseUrl: string, signal?: AbortSignal, timeoutMs = REQUEST_TIMEOUT_MS): Promise<SupportProviderStatus> {
   return request("/support/providers", baseUrl, (body) => {
     const data = requireRecord(body, "support provider status");
     const rawProviders = requireRecord(data.providers, "support provider list");
@@ -224,7 +224,7 @@ export function getSupportProviders(baseUrl: string, signal?: AbortSignal): Prom
       ? { gemini: data.models.gemini, cloudflare: data.models.cloudflare }
       : undefined;
     return { offline: data.offline, providers, ...(models ? { models } : {}) };
-  }, { signal }, 2_500);
+  }, { signal }, timeoutMs);
 }
 
 export function askSupport(question: string, baseUrl: string, signal?: AbortSignal, provider: "auto" | "local_qwen" | "gemini" | "cloudflare" = "auto"): Promise<SupportResponse> {

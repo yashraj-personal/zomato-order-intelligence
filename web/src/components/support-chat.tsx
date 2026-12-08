@@ -116,7 +116,7 @@ export function SupportChat() {
     setProvidersLoaded(false);
     setLocalProvidersLoaded(false);
     const onlineRequest = apiBaseUrl ? getSupportProviders(apiBaseUrl).catch(() => null) : Promise.resolve(null);
-    const localRequest = localApiBaseUrl ? getSupportProviders(localApiBaseUrl).catch(() => null) : Promise.resolve(null);
+    const localRequest = localApiBaseUrl ? getSupportProviders(localApiBaseUrl, undefined, 2_500).catch(() => null) : Promise.resolve(null);
     void onlineRequest.then((result) => {
       if (!active) return;
       setProviders(result ?? UNAVAILABLE_STATUS);

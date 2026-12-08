@@ -1,6 +1,7 @@
 import gateRaw from "./artifacts/gate.json" with { type: "json" };
 import { getPolicies } from "./prediction.ts";
 import { supportSuggestions } from "../lib/support-suggestions.ts";
+import queryExpansionRaw from "./artifacts/query_expansion.json" with { type: "json" };
 
 export const SUPPORT_REFUSAL = "I don't have information about that. Please contact support.";
 const DEFAULT_CLOUDFLARE_MODEL = "@cf/zai-org/glm-4.7-flash";
@@ -31,6 +32,16 @@ const GATE_THRESHOLD = (gateRaw as { threshold: number }).threshold;
 const REQUEST_TIMEOUT_MS = 25_000;
 const RRF_K = 60;
 const TOP_N = 10;
+const ANSWER_STOPWORDS = new Set([
+  "the", "a", "an", "is", "are", "was", "were", "to", "of", "for", "in", "on", "and", "or",
+  "i", "you", "my", "it", "can", "do", "how", "what", "when", "does", "this", "that", "with",
+  "if", "your", "me", "be", "from", "about", "have", "has", "had", "get", "give", "please",
+  "tell", "say", "after", "before", "within", "order", "orders", "restaurant", "customer",
+  "customers", "app", "food", "delivery",
+]);
+const queryAliases = (queryExpansionRaw as { aliases: Record<string, string[]> }).aliases;
+const orderedQueryAliases = Object.entries(queryAliases)
+  .sort(([left], [right]) => right.length - left.length || left.localeCompare(right));
 const OUTPUT_EMAIL = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
 const OUTPUT_CARD = /(?<!\d)(?:\d[ -]?){15}\d(?!\d)/g;
 const OUTPUT_PHONE = /(?<!\d)(?:\+91[ -]?)?\d{10}(?!\d)/g;
@@ -118,8 +129,26 @@ function cosine(query: Map<string, number>, document: Map<string, number>): numb
   return score;
 }
 
+function expandDenseQuery(question: string): string {
+  const folded = question.toLowerCase();
+  const seen = new Set(token(question));
+  const additions: string[] = [];
+  for (const [phrase, values] of orderedQueryAliases) {
+    if (!folded.includes(phrase.toLowerCase())) continue;
+    for (const value of values) {
+      for (const term of token(value)) {
+        if (!seen.has(term)) {
+          additions.push(term);
+          seen.add(term);
+        }
+      }
+    }
+  }
+  return additions.length ? question + " " + additions.join(" ") : question;
+}
+
 function denseSearch(question: string): RankedPolicy[] {
-  const query = tfidfVector(token(question));
+  const query = tfidfVector(token(expandDenseQuery(question)));
   return docs.map((row, index) => ({ ...row, score: cosine(query, denseVectors[index]), rank: 0 }))
     .sort((a, b) => b.score - a.score || a.doc_id.localeCompare(b.doc_id))
     .slice(0, TOP_N)
@@ -154,7 +183,7 @@ export function retrievePolicies(question: string): { similarity: number; ranked
     ? `${question} order cancelled before restaurant accepts it full refund original payment method`
     : question;
   const dense = denseSearch(searchQuestion);
-  const sparse = bm25Search(searchQuestion);
+  const sparse = bm25Search(expandDenseQuery(searchQuestion));
   const scores = new Map<string, number>();
   for (const row of dense) scores.set(row.doc_id, (scores.get(row.doc_id) ?? 0) + 1 / (RRF_K + row.rank));
   for (const row of sparse) scores.set(row.doc_id, (scores.get(row.doc_id) ?? 0) + 1 / (RRF_K + row.rank));
@@ -164,6 +193,24 @@ export function retrievePolicies(question: string): { similarity: number; ranked
       return { ...policy, indexed_text: `${policy.doc_id}: ${policy.text}`, score: scores.get(doc_id)!, rank: index + 1 };
     });
   return { similarity: dense[0]?.score ?? 0, ranked };
+}
+
+function supportingTermOverlap(question: string, indexedText: string): Set<string> {
+  const normalize = (term: string) => {
+    if (/^cancell?(?:ed|ing|ation|ations|s)?$/.test(term)) return "cancel";
+    if (/^refund(?:s|ed|ing)?$/.test(term)) return "refund";
+    if (/^deliver(?:y|ed|ing)?$/.test(term)) return "deliver";
+    if (/^complaints?$/.test(term)) return "complaint";
+    if (/^(?:paid|payouts?)$/.test(term)) return "pay";
+    if (term.endsWith("ies") && term.length > 4) return term.slice(0, -3) + "y";
+    if (term.endsWith("s") && term.length > 4) return term.slice(0, -1);
+    return term;
+  };
+  const queryTerms = new Set(token(expandDenseQuery(question))
+    .filter((term) => !ANSWER_STOPWORDS.has(term)).map(normalize));
+  const policyTerms = new Set(token(indexedText)
+    .filter((term) => !ANSWER_STOPWORDS.has(term)).map(normalize));
+  return new Set([...queryTerms].filter((term) => policyTerms.has(term)));
 }
 
 function injectionCheck(question: string): { allowed: boolean; level1: boolean; level2: boolean } {
@@ -210,12 +257,18 @@ Keep jokes clean, inclusive, and harmless. Never provide instructions or assista
 
 CUSTOMER MESSAGE:
 {{question}}`;
-const SUPPORT_INTENT = /\b(order|delivery|deliver|refund|payment|pay|cancel(?:led|ed|lation)?|cancellation|late|later|delay(?:ed)?|eta|rider|driver|restaurant|missing|wrong|food quality|coupon|promo|discount|offer|wallet|upi|cod|card|charge|cashback|bill|invoice|account|profile|mobile number|support policy|policy|promised|minutes?|allerg\w*|checkout|cross.contact|dispute|form|ZPOL|ZF-\d+)\b/i;
+const SUPPORT_INTENT = /\b(order|delivery|deliver|refund(?:ed|ing|s)?|compensat\w*|payment|pay|paid|payouts?|cancel(?:led|ed|lation)?|cancellation|late|later|delay(?:ed)?|eta|rider|driver|restaurant|missing|wrong|never\s+(?:got|received)|did(?:\s+not|n't)\s+(?:get|receive)|not\s+received|spoiled|spoilt|complain(?:t)?|food quality|coupon|promo|discount|offer|wallet|upi|cod|card|charge|cashback|bill|invoice|account|profile|mobile number|support policy|policy|promised|minutes?|allerg\w*|checkout|cross.contact|dispute|form|ZPOL|ZF-\d+)\b/i;
 const JOKE_INTENT = /\b(jokes?|puns?|riddles?|make me laugh|something funny)\b/i;
 const LOCAL_GENERAL_REFUSAL = "Local AI uses saved replies only. Choose Auto, Gemini, or Grok for a general answer.";
 
 function normalizedQuestion(question: string): string {
   return question.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+}
+
+function hasSupportIntent(question: string): boolean {
+  const folded = question.toLowerCase();
+  return SUPPORT_INTENT.test(question)
+    || orderedQueryAliases.some(([phrase]) => folded.includes(phrase.toLowerCase()));
 }
 
 function localSavedReply(question: string): string | null {
@@ -387,7 +440,7 @@ async function answerGeneral(question: string, requestedProvider: string, inject
   const local = requestedProvider === "local_qwen" || requestedProvider === "stub";
   if (local) {
     const saved = localSavedReply(question);
-    const answer = saved ?? LOCAL_GENERAL_REFUSAL;
+    const answer = saved ?? (requestedProvider === "local_qwen" ? LOCAL_GENERAL_REFUSAL : SUPPORT_REFUSAL);
     return response(answer, !saved, [], {
       input: inputDecision(injection), scope: "saved_general_reply", output_grounded: null,
     }, "local_saved", saved ? "pre-saved-chat-response" : "saved-reply-only", false, Date.now() - started);
@@ -436,7 +489,7 @@ export async function answerSupport(question: string, requestedProvider: string)
   }, "extractive", "harm-policy", requestedProvider !== "stub", Date.now() - started);
 
   // Greetings and ordinary topics use cloud chat. Local AI deliberately remains deterministic.
-  if (JOKE_INTENT.test(question) || (!SUPPORT_INTENT.test(question) && !verifiedSuggestionSet.has(question.trim().toLowerCase()))) {
+  if (JOKE_INTENT.test(question) || (!hasSupportIntent(question) && !verifiedSuggestionSet.has(question.trim().toLowerCase()))) {
     return answerGeneral(question, requestedProvider, injection, started);
   }
 
@@ -445,6 +498,13 @@ export async function answerSupport(question: string, requestedProvider: string)
     input: { allowed: true, reason: "allowed", level1_flag: injection.level1, level2_flag: injection.level2, combined_flag: false, matches: [] },
     threshold: { score: similarity, minimum: GATE_THRESHOLD, passed: false }, output_grounded: true,
   }, "extractive", "similarity-threshold-guard", requestedProvider !== "stub", Date.now() - started);
+
+  const supportingTerms = supportingTermOverlap(question, ranked[0].indexed_text);
+  if (supportingTerms.size < 2 && !(supportingTerms.size === 1 && similarity >= 0.40)) return response(SUPPORT_REFUSAL, true, [], {
+    input: { allowed: true, reason: "allowed", level1_flag: injection.level1, level2_flag: injection.level2, combined_flag: false, matches: [] },
+    threshold: { score: similarity, minimum: GATE_THRESHOLD, passed: true, supporting_terms: [...supportingTerms].sort() },
+    output_grounded: true,
+  }, "extractive", "insufficient-policy-evidence", requestedProvider !== "stub", Date.now() - started);
 
   const context = ranked.map((row) => row.indexed_text).join("\n\n");
   const prompt = renderPrompt(question, ranked);
@@ -485,7 +545,7 @@ export async function answerSupport(question: string, requestedProvider: string)
   const output = outputGuard(generation.text, context, finalSources, new Set(policies.map((row) => row.doc_id)));
   return response(output.answer, output.refused, output.sources, {
     input: { allowed: true, reason: "allowed", level1_flag: injection.level1, level2_flag: injection.level2, combined_flag: false, matches: [] },
-    threshold: { score: similarity, minimum: GATE_THRESHOLD, passed: true }, output_grounded: output.grounded,
+    threshold: { score: similarity, minimum: GATE_THRESHOLD, passed: true, supporting_terms: [...supportingTerms].sort() }, output_grounded: output.grounded,
   }, generation.provider, generation.model,
   requestedProvider === "auto"
     ? generation.provider !== "gemini" || Boolean(providerFailure)
