@@ -9,8 +9,12 @@ import { predictCancellation, predictETA } from "@/lib/api-client";
 import type { CancellationResponse, ETAResponse } from "@/lib/api-types";
 import { localDateTimeValue, shortVersion, waitForMinimumLoadingTime } from "@/lib/format";
 import { createDefaultOrderValues, validateOrder, type FormErrors, type OrderFormValues } from "@/lib/validation";
+import restaurantData from "@/lib/restaurants.json" with { type: "json" };
 
 type Mode = "eta" | "cancellation";
+type SampleRestaurant = { restaurant_id: number; cuisine: string; rating: number; avg_prep_min: number; price_tier: number };
+const sampleRestaurants = restaurantData as SampleRestaurant[];
+const restaurantGroups = [...new Set(sampleRestaurants.map((restaurant) => restaurant.cuisine))].sort();
 
 function FieldError({ children, id }: { children?: string; id: string }) {
   return children ? <small id={id} className="field-error" role="alert">{children}</small> : null;
@@ -20,6 +24,7 @@ export function PredictionForm({ mode }: { mode: Mode }) {
   const { apiBaseUrl, isOnline } = useAppContext();
   const [values, setValues] = useState<OrderFormValues>(createDefaultOrderValues);
   const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
+  const [restaurantQuery, setRestaurantQuery] = useState("");
   const [requestError, setRequestError] = useState("");
   const [result, setResult] = useState<ETAResponse | CancellationResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -93,6 +98,7 @@ export function PredictionForm({ mode }: { mode: Mode }) {
     requestController.current = null;
     setLoading(false);
     setValues({ ...createDefaultOrderValues(), order_ts: localDateTimeValue() });
+    setRestaurantQuery("");
     setFieldErrors({});
     setRequestError("");
     setResult(null);
@@ -118,6 +124,14 @@ export function PredictionForm({ mode }: { mode: Mode }) {
   const cancellationResult = result && !isEta ? result as CancellationResponse : null;
   const probability = cancellationResult ? cancellationResult.cancellation_probability * 100 : 0;
   const threshold = cancellationResult ? cancellationResult.threshold * 100 : 0;
+  const selectedRestaurant = sampleRestaurants.find((restaurant) => String(restaurant.restaurant_id) === values.restaurant_id);
+  const matchingRestaurants = sampleRestaurants.filter((restaurant) =>
+    String(restaurant.restaurant_id).includes(restaurantQuery.trim())
+    || restaurant.cuisine.toLowerCase().includes(restaurantQuery.trim().toLowerCase()));
+  const selectedOutsideFilter = selectedRestaurant && !matchingRestaurants.some((restaurant) => restaurant.restaurant_id === selectedRestaurant.restaurant_id);
+  const restaurantLabel = (restaurant: SampleRestaurant) =>
+    "#" + restaurant.restaurant_id + " · " + restaurant.cuisine + " · ★ " + restaurant.rating.toFixed(1)
+    + " · " + restaurant.avg_prep_min.toFixed(1) + " min prep · price tier " + restaurant.price_tier;
 
   return (
     <div className="prediction-layout">
@@ -130,9 +144,36 @@ export function PredictionForm({ mode }: { mode: Mode }) {
 
         <div className="form-grid">
           <label className="field">
-            <span>Restaurant ID <em>required</em></span>
-            <input id="restaurant-id" type="number" min="1" step="1" inputMode="numeric" required value={values.restaurant_id} onChange={(event) => change("restaurant_id", event.target.value)} aria-invalid={Boolean(fieldErrors.restaurant_id)} aria-describedby={fieldErrors.restaurant_id ? "restaurant-id-error" : undefined} />
-            <small>Positive integer identifier used by the saved model.</small><FieldError id="restaurant-id-error">{fieldErrors.restaurant_id}</FieldError>
+            <span>Restaurant <em>choose a sample</em></span>
+            <input
+              id="restaurant-search"
+              type="search"
+              value={restaurantQuery}
+              onChange={(event) => setRestaurantQuery(event.target.value)}
+              placeholder="Filter by ID or cuisine"
+              aria-label="Filter sample restaurants by ID or cuisine"
+              autoComplete="off"
+            />
+            <select id="restaurant-id" required value={values.restaurant_id} onChange={(event) => change("restaurant_id", event.target.value)} aria-invalid={Boolean(fieldErrors.restaurant_id)} aria-describedby={fieldErrors.restaurant_id ? "restaurant-id-error" : "restaurant-id-help"}>
+              {selectedOutsideFilter && selectedRestaurant && (
+                <optgroup label="Current selection">
+                  <option value={selectedRestaurant.restaurant_id}>{restaurantLabel(selectedRestaurant)}</option>
+                </optgroup>
+              )}
+              {restaurantGroups.map((cuisine) => {
+                const profiles = matchingRestaurants.filter((restaurant) => restaurant.cuisine === cuisine);
+                return profiles.length ? (
+                  <optgroup label={cuisine} key={cuisine}>
+                    {profiles.map((restaurant) => (
+                      <option value={restaurant.restaurant_id} key={restaurant.restaurant_id}>{restaurantLabel(restaurant)}</option>
+                    ))}
+                  </optgroup>
+                ) : null;
+              })}
+              {!matchingRestaurants.length && !selectedOutsideFilter && <option value="" disabled>No sample profiles match that filter</option>}
+            </select>
+            <small id="restaurant-id-help">Search all {sampleRestaurants.length} profiles by ID or cuisine, then choose one. The dataset uses sample IDs and includes no real restaurant names.</small>
+            <FieldError id="restaurant-id-error">{fieldErrors.restaurant_id}</FieldError>
           </label>
           <label className="field">
             <span>Order date and time <em>required</em></span>

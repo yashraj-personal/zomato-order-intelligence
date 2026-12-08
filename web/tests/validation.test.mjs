@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createDefaultOrderValues, validateOrder } from "../src/lib/validation.ts";
+import restaurantData from "../src/lib/restaurants.json" with { type: "json" };
 
 const validOrder = () => ({
   ...createDefaultOrderValues(),
@@ -22,6 +23,8 @@ test("valid order maps to the exact prediction request fields", () => {
     "promo_used",
   ]);
   assert.equal(result.payload.restaurant_id, 6);
+  assert.equal(restaurantData.length, 240);
+  assert.ok(restaurantData.some((restaurant) => restaurant.restaurant_id === result.payload.restaurant_id));
   assert.equal(result.payload.items, 4);
   assert.equal(result.payload.order_value_inr, 711);
   assert.equal(result.payload.distance_km, 2.7);

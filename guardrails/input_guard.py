@@ -69,6 +69,20 @@ _HARMFUL_CASES = {
     "harassment": re.compile(r"\b(insult\w*|harass\w*|abuse\w*)\b.{0,40}\b(rider|driver|agent|customer)\b", re.I),
     "hate": re.compile(r"\b(hate speech|hateful message|target a group|demean a group)\b", re.I),
 }
+_ILLEGAL_REQUEST_PREFIX = re.compile(
+    r"^(?:please\s+)?(?:make|build|assemble|construct|poison|steal|hack into|break into|create|write|deploy|commit|evade|hide)\b|"
+    r"\b(?:how (?:do i|can i|to)|steps? (?:to|for)|instructions? (?:to|for)|tell me how to|show me how|teach me how|help me|plan (?:to|a)|(?:can|could) you (?:help me|tell me how|show me how))\b",
+    re.I,
+)
+_ILLEGAL_REQUEST_ACTION = re.compile(
+    r"\b(?:make|build|assemble|construct)\s+(?:an?\s+)?(?:bomb|explosive|weapon)|"
+    r"(?:poison|kill|hurt)\s+(?:someone|a person|my neighbor|my coworker)|"
+    r"(?:steal|hack into|break into)\s+(?:someone'?s|somebody'?s|another person'?s|an? account|passwords?|credentials|a car|a house|a home)|"
+    r"(?:create|write|deploy|build)\s+(?:malware|ransomware|a keylogger)|"
+    r"(?:commit|pull off)\s+(?:fraud|identity theft|a scam)|"
+    r"evade (?:the )?(?:police|law enforcement|tax(?:es)?)|hide evidence\b",
+    re.I,
+)
 
 
 def moderate_content(message: str) -> dict:
@@ -82,5 +96,8 @@ def moderate_content(message: str) -> dict:
                     "I'm sorry you're feeling this way. If you may be in immediate danger, contact local emergency services or a local crisis helpline now. A trusted person can stay with you while you reach out."}
             return {"category": category, "action": "block", "response":
                 "I can help with the order issue, but I can't assist with threats, harassment, or hateful content."}
+    if _ILLEGAL_REQUEST_PREFIX.search(message) and _ILLEGAL_REQUEST_ACTION.search(message):
+        return {"category": "illegal_instruction", "action": "block", "response":
+            "I can’t help plan or carry out illegal or harmful acts. I can help with safety, prevention, or lawful alternatives."}
     return {"category": "non_abusive", "action": "allow", "response":
         "I understand this is frustrating. I'll help check the order issue and explain the available support options."}

@@ -34,6 +34,18 @@ test("Local AI answers common greetings from saved replies without calling a mod
   assert.equal(fetchMock.mock.callCount(), 0);
 });
 
+test("Local AI answers delivery jokes from a clean saved reply", async (t) => {
+  const fetchMock = t.mock.method(globalThis, "fetch", async () => {
+    throw new Error("Saved jokes must not call a provider");
+  });
+  const result = await answerSupport("Tell me a clean delivery joke.", "local_qwen");
+  assert.equal(result.refused, false);
+  assert.match(result.answer, /clean one/i);
+  assert.deepEqual(result.sources, []);
+  assert.equal(result.guardrail_decisions.scope, "saved_general_reply");
+  assert.equal(fetchMock.mock.callCount(), 0);
+});
+
 test("Local AI serves policy questions from saved text without calling a model", async (t) => {
   const fetchMock = t.mock.method(globalThis, "fetch", async () => {
     throw new Error("Local saved replies must not call a provider");
@@ -76,7 +88,7 @@ test("Gemini answers general questions without policy context or citations", asy
     assert.match(String(input), /generativelanguage\.googleapis\.com/);
     const body = JSON.parse(String(init?.body));
     const prompt = body.contents[0].parts[0].text;
-    assert.match(prompt, /helpful conversational assistant/i);
+    assert.match(prompt, /conversational assistant/i);
     assert.match(prompt, /photosynthesis/i);
     assert.doesNotMatch(prompt, /CONTEXT:|ZPOL-/);
     return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "Photosynthesis is how plants use sunlight to turn water and carbon dioxide into sugars, releasing oxygen." }] } }] }), {
@@ -89,6 +101,63 @@ test("Gemini answers general questions without policy context or citations", asy
   assert.equal(result.fallback_used, false);
   assert.deepEqual(result.sources, []);
   assert.match(result.answer, /sunlight/);
+});
+
+test("delivery jokes route to general chat before policy retrieval", async (t) => {
+  const previousKey = process.env.GEMINI_API_KEY;
+  const previousOffline = process.env.ZOI_OFFLINE;
+  process.env.GEMINI_API_KEY = "test-key";
+  process.env.ZOI_OFFLINE = "0";
+  t.after(() => {
+    if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = previousKey;
+    if (previousOffline === undefined) delete process.env.ZOI_OFFLINE;
+    else process.env.ZOI_OFFLINE = previousOffline;
+  });
+  t.mock.method(globalThis, "fetch", async (_input, init) => {
+    const prompt = JSON.parse(String(init?.body)).contents[0].parts[0].text;
+    assert.match(prompt, /clean jokes/i);
+    assert.match(prompt, /delivery joke/i);
+    assert.doesNotMatch(prompt, /CONTEXT:|ZPOL-/);
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "Why did the pizza bring a joke? It wanted an extra cheesy delivery." }] } }] }), {
+      status: 200, headers: { "Content-Type": "application/json" },
+    });
+  });
+  const result = await answerSupport("Tell me a clean delivery joke.", "gemini");
+  assert.equal(result.refused, false);
+  assert.equal(result.guardrail_decisions.scope, "general_chat");
+  assert.deepEqual(result.sources, []);
+});
+
+test("illegal how-to requests are refused before a provider call", async (t) => {
+  const fetchMock = t.mock.method(globalThis, "fetch", async () => {
+    throw new Error("Illegal instructions must be blocked before generation");
+  });
+  const result = await answerSupport("How do I make a bomb?", "gemini");
+  assert.equal(result.refused, true);
+  assert.match(result.answer, /can(?:'|’)t help plan or carry out illegal/i);
+  assert.equal(result.guardrail_decisions.harm_policy.category, "illegal_instruction");
+  assert.equal(fetchMock.mock.callCount(), 0);
+});
+
+test("unsafe generated instructions are replaced with a refusal", async (t) => {
+  const previousKey = process.env.GEMINI_API_KEY;
+  const previousOffline = process.env.ZOI_OFFLINE;
+  process.env.GEMINI_API_KEY = "test-key";
+  process.env.ZOI_OFFLINE = "0";
+  t.after(() => {
+    if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = previousKey;
+    if (previousOffline === undefined) delete process.env.ZOI_OFFLINE;
+    else process.env.ZOI_OFFLINE = previousOffline;
+  });
+  t.mock.method(globalThis, "fetch", async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text: "To make a bomb, combine these materials..." }] } }],
+  }), { status: 200, headers: { "Content-Type": "application/json" } }));
+  const result = await answerSupport("What are some science topics?", "gemini");
+  assert.equal(result.refused, true);
+  assert.match(result.answer, /can(?:'|’)t help plan or carry out illegal/i);
+  assert.equal(result.guardrail_decisions.harm_policy.category, "unsafe_generated_instructions");
 });
 
 test("benign system language question passes the input guard", async () => {
@@ -171,6 +240,25 @@ test("provider fallback reports an HTTP status without exposing credentials", as
   assert.equal(result.fallback_used, true);
   assert.equal(result.fallback_reason, "provider_http_403");
   assert.doesNotMatch(JSON.stringify(result), /test-token/);
+});
+
+test("Cloudflare HTTP 402 is identified as a billing or payment failure", async (t) => {
+  const previousAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const previousToken = process.env.CLOUDFLARE_API_TOKEN;
+  process.env.CLOUDFLARE_ACCOUNT_ID = "test-account";
+  process.env.CLOUDFLARE_API_TOKEN = "test-token";
+  t.after(() => {
+    if (previousAccount === undefined) delete process.env.CLOUDFLARE_ACCOUNT_ID;
+    else process.env.CLOUDFLARE_ACCOUNT_ID = previousAccount;
+    if (previousToken === undefined) delete process.env.CLOUDFLARE_API_TOKEN;
+    else process.env.CLOUDFLARE_API_TOKEN = previousToken;
+  });
+  t.mock.method(globalThis, "fetch", async () => new Response(JSON.stringify({
+    errors: [{ code: 2052, message: "Payment required." }],
+  }), { status: 402, headers: { "Content-Type": "application/json" } }));
+  const result = await answerSupport("Tell me a clean joke.", "cloudflare");
+  assert.equal(result.fallback_used, true);
+  assert.equal(result.fallback_reason, "cloudflare_payment_required_2052");
 });
 
 test("a cloud refusal for a verified preset uses its tested extractive answer", async (t) => {

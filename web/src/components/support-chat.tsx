@@ -44,6 +44,15 @@ function shortProviderReason(status: ProviderAvailability): string {
   return status.reason;
 }
 
+function fallbackReasonLabel(reason: string): string {
+  const cloudflareBilling = reason.match(/^cloudflare_payment_required(?:_(\d+))?$/);
+  if (cloudflareBilling) {
+    return "Cloudflare returned HTTP 402" + (cloudflareBilling[1] ? " (error " + cloudflareBilling[1] + ")" : "")
+      + ". Check AI billing/payment for this account; the keys may still be valid.";
+  }
+  return reason;
+}
+
 export function SupportChat() {
   const { apiBaseUrl, localApiBaseUrl, isOnline } = useAppContext();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -212,7 +221,7 @@ export function SupportChat() {
       : cloudUnavailable
         ? "Needs internet"
         : status.available
-          ? status.reason.startsWith("configured;") ? "Configured" : "Ready"
+        ? status.reason.startsWith("configured;") ? option.value === "cloudflare" ? "Keys set · unverified" : "Configured" : "Ready"
           : option.value === "local_qwen" && status.reason === "server not running" ? "Start local API" : "Unavailable";
     return { ...option, status, available, state };
   });
@@ -255,7 +264,9 @@ export function SupportChat() {
             ? "Auto selects an available configured provider; every reply identifies the model that answered."
             : providerChoice === "local_qwen"
               ? "Local AI uses only pre-saved chat replies and saved policy text. It does not generate new answers."
-              : "Cloud providers need an internet connection and valid server configuration."}
+              : providerChoice === "cloudflare"
+                ? "Grok 4.7 runs through Cloudflare AI. A 402 response means Cloudflare billing/payment needs attention; it does not by itself prove the keys are wrong."
+                : "Cloud providers need an internet connection and valid server configuration."}
         </p>
       </fieldset>
 
@@ -293,7 +304,7 @@ export function SupportChat() {
                     <span>{message.response.latency_ms.toFixed(0)} ms</span>
                     {message.response.sources.map((source) => <span className="source-chip" key={source}>{source}</span>)}
                     {message.response.fallback_used && <span className="fallback-badge">fallback used</span>}
-                    {message.response.fallback_reason && <span className="fallback-badge">{message.response.fallback_reason}</span>}
+                    {message.response.fallback_reason && <span className="fallback-badge">{fallbackReasonLabel(message.response.fallback_reason)}</span>}
                   </div>
                   {message.response.refused && <div className="refusal-note"><Image src={withBasePath("/mascots/support-3.webp")} alt="" width={22} height={24} /><span>The assistant declined this question.</span></div>}
                   <button className="details-toggle" type="button" aria-expanded={expanded === message.id} onClick={() => setExpanded((current) => current === message.id ? null : message.id)}>
