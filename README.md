@@ -1,6 +1,6 @@
 # Zomato Order Intelligence
 
-> **Optional UI with live AI routes for checking:** [Visit the deployed website](https://zomato-order-intelligence-yash.vercel.app/). The support chat can use the hosted Gemini and Cloudflare AI providers. If a generated policy answer does not pass grounding checks, the service returns a verified extractive answer instead.
+> **Optional UI with live AI routes for checking:** https://zomato-order-intelligence-yash.vercel.app/ — the support chat can use the hosted Gemini and Cloudflare AI providers. If a generated policy answer does not pass grounding checks, the service returns a verified extractive answer instead.
 
 A reproducible capstone project for a synthetic food-delivery platform. It covers data quality, delivery-time and cancellation predictions, customer intelligence, support automation, model serving, monitoring, and responsible-AI checks. The repository contains the analysis code, saved model artifacts, reports, tests, a FastAPI service, and an optional Next.js web interface.
 
