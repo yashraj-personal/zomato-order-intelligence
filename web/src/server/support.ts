@@ -19,6 +19,9 @@ function configuredCloudflareModel(value: string | undefined): string {
   if (/^(?:grok\s*4(?:\.7)?|xai\/grok-4\.7)$/i.test(model)) return "xai/grok-4.7";
   return model;
 }
+function cloudflareRunModelPath(model: string): string {
+  return model.split("/").map((part) => encodeURIComponent(part).replace(/%40/gi, "@")).join("/");
+}
 export const GEMINI_MODEL = configuredGeminiModel(process.env.GEMINI_MODEL);
 export const CLOUDFLARE_MODEL = configuredCloudflareModel(process.env.CLOUDFLARE_AI_MODEL);
 const GATE_THRESHOLD = (gateRaw as { threshold: number }).threshold;
@@ -263,7 +266,7 @@ async function fetchWithProvider(provider: "gemini" | "cloudflare", prompt: stri
     const usesChatCompletions = CLOUDFLARE_MODEL.startsWith("xai/");
     url = usesChatCompletions
       ? `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account)}/ai/v1/chat/completions`
-      : `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account)}/ai/run/${encodeURIComponent(CLOUDFLARE_MODEL)}`;
+      : `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account)}/ai/run/${cloudflareRunModelPath(CLOUDFLARE_MODEL)}`;
     headers = { "Content-Type": "application/json", Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN!}` };
     body = usesChatCompletions
       ? { model: CLOUDFLARE_MODEL, messages: [{ role: "user", content: prompt }], max_tokens: 150, temperature: 0.1 }

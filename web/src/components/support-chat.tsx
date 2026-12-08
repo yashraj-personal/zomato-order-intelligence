@@ -25,7 +25,7 @@ const providerOptions = [
   { value: "auto", label: "Auto", description: "Choose a ready route", icon: "spark" },
   { value: "local_qwen", label: "Local AI", description: "Pre-saved answers only", icon: "home" },
   { value: "gemini", label: "Gemini Flash-Lite", description: "Google · gemini-3.5-flash-lite", icon: "spark" },
-  { value: "cloudflare", label: "Grok 4.7", description: "Cloudflare Workers AI", icon: "wifi" },
+  { value: "cloudflare", label: "Cloudflare AI", description: "Workers AI · server-selected model", icon: "wifi" },
 ] as const;
 const UNAVAILABLE_STATUS: SupportProviderStatus = {
   offline: false,
@@ -271,7 +271,7 @@ export function SupportChat() {
             : providerChoice === "local_qwen"
               ? "Local AI uses only pre-saved chat replies and saved policy text. It does not generate new answers."
               : providerChoice === "cloudflare"
-                ? "Grok 4.7 runs through Cloudflare AI. A 402 response means Cloudflare billing/payment needs attention; it does not by itself prove the keys are wrong."
+                ? "Cloudflare AI uses the model configured on the server. A 402 response means Cloudflare billing/payment needs attention; it does not by itself prove the keys are wrong."
                 : "Cloud providers need an internet connection and valid server configuration."}
         </p>
       </fieldset>
@@ -349,7 +349,7 @@ export function SupportChat() {
       <p className="chat-privacy">Questions stay in this browser session and are not saved by the frontend.</p>
       <p className="provider-footer">{latestResponse
         ? "Last answer came from " + latestResponse.provider_used + " (" + latestResponse.model + ")."
-        : "Selected provider: " + (providerChoice === "local_qwen" ? "Local AI (saved replies)" : providerChoice === "cloudflare" ? "Grok 4.7 (Cloudflare)" : providerChoice === "gemini" ? "Gemini 3.5 Flash-Lite" : "Auto") + ". Each answer shows the provider that responded."}</p>
+        : "Selected provider: " + (providerChoice === "local_qwen" ? "Local AI (saved replies)" : providerChoice === "cloudflare" ? "Cloudflare AI" : providerChoice === "gemini" ? "Gemini 3.5 Flash-Lite" : "Auto") + ". Each answer shows the provider that responded."}</p>
     </section>
   );
 }

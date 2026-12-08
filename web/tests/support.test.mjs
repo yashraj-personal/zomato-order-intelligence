@@ -223,6 +223,40 @@ test("Cloudflare Grok uses the chat-completions endpoint and parses the answer",
   assert.equal(result.answer, deterministic.answer);
 });
 
+test("Cloudflare Workers AI model IDs keep slashes as URL path separators", async (t) => {
+  const previousAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const previousToken = process.env.CLOUDFLARE_API_TOKEN;
+  const previousModel = process.env.CLOUDFLARE_AI_MODEL;
+  process.env.CLOUDFLARE_ACCOUNT_ID = "test-account";
+  process.env.CLOUDFLARE_API_TOKEN = "test-token";
+  process.env.CLOUDFLARE_AI_MODEL = "@cf/zai-org/glm-4.7-flash";
+  t.after(() => {
+    if (previousAccount === undefined) delete process.env.CLOUDFLARE_ACCOUNT_ID;
+    else process.env.CLOUDFLARE_ACCOUNT_ID = previousAccount;
+    if (previousToken === undefined) delete process.env.CLOUDFLARE_API_TOKEN;
+    else process.env.CLOUDFLARE_API_TOKEN = previousToken;
+    if (previousModel === undefined) delete process.env.CLOUDFLARE_AI_MODEL;
+    else process.env.CLOUDFLARE_AI_MODEL = previousModel;
+  });
+
+  const { answerSupport: answerWithWorkersAI } = await import(`../src/server/support.ts?workers-ai-path-test=${Date.now()}`);
+  const question = "How can I get a refund for a wrong or missing item?";
+  const deterministic = await answerSupport(question, "stub");
+  t.mock.method(globalThis, "fetch", async (input) => {
+    assert.equal(String(input), "https://api.cloudflare.com/client/v4/accounts/test-account/ai/run/@cf/zai-org/glm-4.7-flash");
+    return new Response(JSON.stringify({ result: { response: deterministic.answer } }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  });
+
+  const result = await answerWithWorkersAI(question, "cloudflare");
+  assert.equal(result.provider_used, "cloudflare");
+  assert.equal(result.model, "@cf/zai-org/glm-4.7-flash");
+  assert.equal(result.fallback_used, false);
+  assert.equal(result.answer, deterministic.answer);
+});
+
 test("provider fallback reports an HTTP status without exposing credentials", async (t) => {
   const previousAccount = process.env.CLOUDFLARE_ACCOUNT_ID;
   const previousToken = process.env.CLOUDFLARE_API_TOKEN;
