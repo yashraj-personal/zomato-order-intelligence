@@ -23,6 +23,12 @@ START = pd.Timestamp("2026-01-01 00:00")
 END = pd.Timestamp("2026-04-30 23:59")
 
 
+def write_csv(frame: pd.DataFrame, path: str | Path) -> None:
+    """Write split CSVs with stable UTF-8/LF bytes on every operating system."""
+    with open(path, "w", encoding="utf-8", newline="") as output:
+        frame.to_csv(output, index=False, lineterminator="\n")
+
+
 def reconcile_generated_orders() -> dict | None:
     """Compare current generated rows to the Git baseline and save cell-level evidence."""
     ref = os.getenv("ZOI_RECONCILIATION_BASE_REF", "HEAD")
@@ -60,8 +66,10 @@ def reconcile_generated_orders() -> dict | None:
         "baseline_revision": revision,
         "baseline_orders_sha256": hashlib.sha256(baseline_bytes).hexdigest(),
         "regenerated_orders_sha256": hashlib.sha256(current_path.read_bytes()).hexdigest(),
+        "byte_identical": baseline_bytes == current_path.read_bytes(),
         "order_rows": len(current),
         "changed_cell_count": len(differences),
+        "cell_values_identical": not differences,
         "changed_columns": [column for column, count in by_column.items() if count],
         "changed_cell_counts_by_column": {column: count for column, count in by_column.items() if count},
         "generated_source_file_sha256": {
@@ -73,13 +81,13 @@ def reconcile_generated_orders() -> dict | None:
     report_dir = ROOT / "reports"
     report_dir.mkdir(parents=True, exist_ok=True)
     (report_dir / "partA_generator_reconciliation.json").write_text(
-        json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     table = ["| Order ID | Column | Committed value | Regenerated value |", "|---:|---|---:|---:|"]
     table.extend(f"| {row['order_id']} | {row['column']} | {row['committed_value']} | {row['regenerated_value']} |" for row in differences)
     markdown = ["# Generator-to-dataset reconciliation", "",
-        f"Compared the deterministic output with Git revision `{revision}`. Row-order ID/schema equality: **passed**. Changed cells: **{len(differences)}** in **{', '.join(payload['changed_columns']) or 'none'}**.",
+        f"Compared the deterministic output with Git revision `{revision}`. Row-order ID/schema equality: **passed**. Cell values identical: **{payload['cell_values_identical']}**; bytes identical: **{payload['byte_identical']}**. Changed cells: **{len(differences)}** in **{', '.join(payload['changed_columns']) or 'none'}**.",
         "", f"Committed SHA-256: `{payload['baseline_orders_sha256']}`; regenerated SHA-256: `{payload['regenerated_orders_sha256']}`.",
-        "", "The generator's pricing and cancellation semantics were preserved. Differences are observed generator-versus-committed-data values, not expected values written into code.", ""]
+        "", "Cell comparisons use parsed data values; byte hashes verify exact file reproducibility, including line endings.", ""]
     if differences:
         markdown.extend(["## Changed cells", "", *table, ""])
     else:
@@ -160,15 +168,15 @@ def main() -> None:
     expected_test_flags = (test_before_flags.order_value_inr.lt(fences["lower_fence"]) | test_before_flags.order_value_inr.gt(fences["upper_fence"]))
     assert np.array_equal(train.is_value_outlier.to_numpy(dtype=bool), expected_train_flags.to_numpy())
     assert np.array_equal(test.is_value_outlier.to_numpy(dtype=bool), expected_test_flags.to_numpy())
-    train.to_csv("data/train.csv", index=False)
-    test.to_csv("data/test.csv", index=False)
+    write_csv(train, "data/train.csv")
+    write_csv(test, "data/test.csv")
 
     train_imputed, test_imputed = impute_train_test(train, test)
     imputation = dict(train_imputed.attrs["imputation_values"])
     assert train.isna().sum().sum() > 0 and test.isna().sum().sum() > 0
     assert int(train_imputed.isna().sum().sum()) == 0 and int(test_imputed.isna().sum().sum()) == 0
-    train_imputed.to_csv("data/train_imputed.csv", index=False)
-    test_imputed.to_csv("data/test_imputed.csv", index=False)
+    write_csv(train_imputed, "data/train_imputed.csv")
+    write_csv(test_imputed, "data/test_imputed.csv")
     for column in ["distance_km", "prep_time_min", "rider_load"]:
         median = imputation[column]
         missing_test_values = test[column].isna()

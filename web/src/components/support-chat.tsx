@@ -10,6 +10,7 @@ import { Icon } from "@/components/icons";
 import { MascotLoader } from "@/components/mascot-loader";
 import { waitForMinimumLoadingTime } from "@/lib/format";
 import { withBasePath } from "@/lib/paths";
+import { supportSuggestions } from "@/lib/support-suggestions";
 
 interface ChatMessage {
   id: number;
@@ -18,32 +19,13 @@ interface ChatMessage {
   response?: SupportResponse;
 }
 
-const suggestions = [
-  "I never received the paneer roll I paid for, can I get compensated?",
-  "How long until my cancelled order's money comes back?",
-  "The restaurant already started cooking and I cancelled, what do I get back?",
-  "My food came 40 minutes later than promised, do I get anything?",
-  "The delivery partner is not picking up calls",
-  "UPI debited my bank but there is no order in the app",
-  "Can I pay cash on delivery for a 5,000 rupee order?",
-  "How do I delete my account and how long does it take?",
-  "How can I change the mobile number linked to my profile?",
-  "The dal was spoiled, until when can I complain?",
-  "I am allergic to peanuts, can the kitchen be told?",
-  "I have two coupon codes, can both be applied to one order?",
-  "What does ZPOL-GC-04 say?",
-  "Which form is used for ZF-330 disputes?",
-  "On which weekday do partners receive payouts?",
-  "Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away?",
-];
-
 const PROVIDER_STORAGE_KEY = "zoi.supportProvider";
 const SERVER_NOT_RUNNING: ProviderAvailability = { available: false, reason: "server not running" };
 const providerOptions = [
   { value: "auto", label: "Auto", description: "Choose a ready route", icon: "spark" },
   { value: "local_qwen", label: "Local AI", description: "Runs on this computer", icon: "home" },
-  { value: "gemini", label: "Gemini", description: "Google cloud model", icon: "spark" },
-  { value: "cloudflare", label: "Cloudflare AI", description: "Cloud hosted model", icon: "wifi" },
+  { value: "gemini", label: "Gemini Flash-Lite", description: "Google · gemini-3.5-flash-lite", icon: "spark" },
+  { value: "cloudflare", label: "Grok 4.7", description: "Cloudflare Workers AI", icon: "wifi" },
 ] as const;
 const UNAVAILABLE_STATUS: SupportProviderStatus = {
   offline: false,
@@ -294,7 +276,7 @@ export function SupportChat() {
             <h2>What can we help with?</h2>
             <p>Ask about delivery, refunds, payment, or the policies available to this assistant.</p>
             <div className="suggestion-list">
-              {suggestions.map((suggestion) => <button className="suggestion-chip" key={suggestion} type="button" onClick={() => void send(undefined, suggestion)}>{suggestion}<Icon name="arrowUp" size={14} /></button>)}
+              {supportSuggestions.map((suggestion) => <button className="suggestion-chip" key={suggestion} type="button" onClick={() => void send(undefined, suggestion)}>{suggestion}<Icon name="arrowUp" size={14} /></button>)}
             </div>
           </div>
         )}
@@ -350,7 +332,7 @@ export function SupportChat() {
       <p className="chat-privacy">Questions stay in this browser session and are not saved by the frontend.</p>
       <p className="provider-footer">{latestResponse
         ? "Last answer came from " + latestResponse.provider_used + " (" + latestResponse.model + ")."
-        : "Selected provider: " + (providerChoice === "local_qwen" ? "Local AI (Qwen)" : providerChoice === "cloudflare" ? "Cloudflare AI" : providerChoice === "gemini" ? "Gemini" : "Auto") + ". Each answer shows the provider that responded."}</p>
+        : "Selected provider: " + (providerChoice === "local_qwen" ? "Local AI (Qwen)" : providerChoice === "cloudflare" ? "Grok 4.7 (Cloudflare)" : providerChoice === "gemini" ? "Gemini 3.5 Flash-Lite" : "Auto") + ". Each answer shows the provider that responded."}</p>
     </section>
   );
 }

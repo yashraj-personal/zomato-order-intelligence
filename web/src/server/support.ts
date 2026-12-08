@@ -2,8 +2,24 @@ import gateRaw from "./artifacts/gate.json" with { type: "json" };
 import { getPolicies } from "./prediction.ts";
 
 export const SUPPORT_REFUSAL = "I don't have information about that. Please contact support.";
-export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-export const CLOUDFLARE_MODEL = process.env.CLOUDFLARE_AI_MODEL || "@cf/zai-org/glm-4.7-flash";
+function configuredGeminiModel(value: string | undefined): string {
+  const model = value?.trim();
+  if (!model) return "gemini-3.5-flash-lite";
+  const normalized = model.toLowerCase().replace(/[ _]+/g, "-").replace(/-+/g, "-");
+  // Google publishes Gemini 3.6 Flash and Gemini 3.5 Flash-Lite as separate models.
+  // Accept the requested display-name spelling while routing it to the real Lite model ID.
+  if (normalized === "gemini-3.6-flash-lite") return "gemini-3.5-flash-lite";
+  if (normalized === "gemini-3.6-flash") return "gemini-3.6-flash";
+  return model;
+}
+function configuredCloudflareModel(value: string | undefined): string {
+  const model = value?.trim();
+  if (!model) return "xai/grok-4.7";
+  if (/^(?:grok\s*4(?:\.7)?|xai\/grok-4\.7)$/i.test(model)) return "xai/grok-4.7";
+  return model;
+}
+export const GEMINI_MODEL = configuredGeminiModel(process.env.GEMINI_MODEL);
+export const CLOUDFLARE_MODEL = configuredCloudflareModel(process.env.CLOUDFLARE_AI_MODEL);
 const GATE_THRESHOLD = (gateRaw as { threshold: number }).threshold;
 const REQUEST_TIMEOUT_MS = 18_000;
 const RRF_K = 60;
@@ -181,9 +197,14 @@ async function fetchWithProvider(provider: "gemini" | "cloudflare", prompt: stri
     body = { contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.1, maxOutputTokens: 150 } };
   } else {
     const account = process.env.CLOUDFLARE_ACCOUNT_ID!;
-    url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account)}/ai/run/${encodeURIComponent(CLOUDFLARE_MODEL)}`;
+    const usesChatCompletions = CLOUDFLARE_MODEL.startsWith("xai/");
+    url = usesChatCompletions
+      ? `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account)}/ai/v1/chat/completions`
+      : `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account)}/ai/run/${encodeURIComponent(CLOUDFLARE_MODEL)}`;
     headers = { "Content-Type": "application/json", Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN!}` };
-    body = { messages: [{ role: "user", content: prompt }], max_tokens: 150, temperature: 0.1 };
+    body = usesChatCompletions
+      ? { model: CLOUDFLARE_MODEL, messages: [{ role: "user", content: prompt }], max_tokens: 150, temperature: 0.1 }
+      : { messages: [{ role: "user", content: prompt }], max_tokens: 150, temperature: 0.1 };
   }
   try {
     let response: Response | null = null;
@@ -200,7 +221,7 @@ async function fetchWithProvider(provider: "gemini" | "cloudflare", prompt: stri
       text = content?.parts?.map((part) => part.text ?? "").join("") ?? "";
     } else {
       const result = data.result as Record<string, unknown> | undefined;
-      const choices = result?.choices as Array<{ message?: { content?: string } }> | undefined;
+      const choices = (data.choices ?? result?.choices) as Array<{ message?: { content?: string } }> | undefined;
       text = typeof result?.response === "string" ? result.response : choices?.[0]?.message?.content ?? "";
     }
     return { text: text.trim(), provider, model: provider === "gemini" ? GEMINI_MODEL : CLOUDFLARE_MODEL, latency_ms: Date.now() - started, ...(text.trim() ? {} : { error: "empty_response" }) };

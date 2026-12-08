@@ -4,11 +4,11 @@ This capstone builds a local food-delivery Order Intelligence Platform from synt
 
 ## Results at a glance
 
-All figures are generated from the current datasets or measured result artifacts. The generator is kept unchanged; the known differences from the brief are reported explicitly.
+All figures are generated from the current datasets or measured result artifacts. The seeded generator follows the capstone formula; reproducibility is checked against the committed data, and differences from the brief's worked examples are reported explicitly.
 
 | Part | Measured result |
 |---|---|
-| A — data | 12,400 raw rows / 12,000 unique order IDs; unique-order cancellation share 5.2833%; 22 changed `order_value_inr` cells versus the repository baseline; 9,568/2,392 train/test rows |
+| A — data | 12,400 raw rows / 12,000 unique order IDs; unique-order cancellation share 5.2833%; 0 changed `order_value_inr` cells versus the repository baseline; 9,568/2,392 train/test rows |
 | A — reference differences | Weather missing: 200 train and 39 test; heavy rain in test: 191. The brief examples are 193, 46, and 184. |
 | B — ETA | Lasso: test RMSE 5.7765 min versus training-mean baseline 12.5805 min (54.08% lower) |
 | B — cancellation | LogisticRegression: test PR-AUC 0.20518 versus positive rate 0.05309; threshold 0.15; test cost INR 5198.58/1,000 |
@@ -125,7 +125,7 @@ Expected measured completion summaries from this run:
 | Part C | K=3; item-based recommender RMSE 1.005450, below global-mean 1.175105. |
 | Part D | Deterministic/TF-IDF fallbacks disclosed; 16/16 expected sources; 8/8 OOS refusals; combined rate 1.0000. |
 | Release gates | Passing run exits 0; deliberate constant-feature failure exits 1 with `items` named. |
-| API and tests | API/offline deltas are zero; 200 requests / 0 errors; unit suite has 24 passing tests. |
+| API and tests | API/offline deltas are 0.0e+00/0.0e+00; 200 requests / 0 errors; unit-suite record: 24 tests. |
 | Artifacts/docs | Eight generated-source hashes and normalized train/calibration hashes verify; reports and docs regenerate from current result files. |
 
 The reproducibility test regenerates the eight source datasets in two isolated directories and compares hashes. Rebuild the Chroma store with `PYTHONPATH=. python scripts/partD_build_index.py`. The human-review template preserves ratings only when all reviewed answer and source snapshots still match.
@@ -163,7 +163,7 @@ The Dockerfile can be exercised with `docker build -t zomato-order-intelligence 
 
 ## Limitations and responsible AI
 
-All records are synthetic. The unchanged generator's current unique-order cancellation share and weather counts differ from worked figures in the brief; see `reports/partA_data_audit.md` and `reports/partE_serving_and_responsible_ai.md`. The local Qwen and cross-encoder weights were unavailable, so the deterministic answer/judge and hybrid reranker fallback ran; no model-backed results are claimed. Docker was not verified. City slices have only 21–31 positive test cases, and the selection-rate ratio is below 0.80; treat fairness estimates as unstable and use human review. Never load model files from untrusted sources.
+All records are synthetic. The seeded generator's current unique-order cancellation share and weather counts differ from worked figures in the brief; see `reports/partA_data_audit.md` and `reports/partE_serving_and_responsible_ai.md`. The local Qwen and cross-encoder weights were unavailable, so the deterministic answer/judge and hybrid reranker fallback ran; no model-backed results are claimed. Docker was not verified. City slices have only 21–31 positive test cases, and the selection-rate ratio is below 0.80; treat fairness estimates as unstable and use human review. Never load model files from untrusted sources.
 
 ## Version control
 

@@ -4,10 +4,8 @@
   "data": {
     "train_rows": 9568,
     "test_rows": 2392,
-    "generator_baseline_changed_cells": 22,
-    "changed_columns": [
-      "order_value_inr"
-    ]
+    "generator_baseline_changed_cells": 0,
+    "changed_columns": []
   },
   "part_b": {
     "eta_test_rmse_min": 5.776487860511385,

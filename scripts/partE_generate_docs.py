@@ -441,7 +441,7 @@ Generated source datasets are under `data/`; model and report artifacts are unde
 
 `scripts/partA_clean_and_audit.py` records the generator-to-baseline cell comparison and SHA-256 values for all eight generated files. `scripts/verify_artifact_hashes.py` checks those hashes alongside the current train split, experiment log and calibration artifacts.
 '''
-    (ROOT / "README.md").write_text(text, encoding="utf-8")
+    (ROOT / "README.md").write_text(text, encoding="utf-8", newline="\n")
 
 
 def update_readme_current(ai, partd, reconciliation, drift, api):
@@ -476,13 +476,16 @@ def update_readme_current(ai, partd, reconciliation, drift, api):
     normal_psi = max(row["psi"] for row in drift["normal"])
     shifted_distance_psi = next(row["psi"] for row in drift["shifted"] if row["feature"] == "distance_km")
     shifted_weather_psi = next(row["psi"] for row in drift["shifted"] if row["feature"] == "weather")
+    test_output = txt("partE_unittest_output.txt")
+    test_match = re.search(r"Ran (\d+) tests", test_output)
+    test_count = int(test_match.group(1)) if test_match else None
     text = f'''# Zomato Order Intelligence
 
 This capstone builds a local food-delivery Order Intelligence Platform from synthetic data: delivery-time regression, cancellation-risk classification with a neural challenger, customer segmentation, anomaly detection, restaurant recommendation, a retrieval-grounded support assistant, and a served API with monitoring and responsible-AI checks.
 
 ## Results at a glance
 
-All figures are generated from the current datasets or measured result artifacts. The generator is kept unchanged; the known differences from the brief are reported explicitly.
+All figures are generated from the current datasets or measured result artifacts. The seeded generator follows the capstone formula; reproducibility is checked against the committed data, and differences from the brief's worked examples are reported explicitly.
 
 | Part | Measured result |
 |---|---|
@@ -603,7 +606,7 @@ Expected measured completion summaries from this run:
 | Part C | K={k_match.group(1)}; item-based recommender RMSE {float(rmse_match.group(2)):.6f}, below global-mean {float(rmse_match.group(1)):.6f}. |
 | Part D | Deterministic/TF-IDF fallbacks disclosed; {quality['correct_source_answers']}/16 expected sources; {selected['oos_refused']}/8 OOS refusals; combined rate {selected['combined_rate']:.4f}. |
 | Release gates | Passing run exits {gates['passing']['exit_status']}; deliberate constant-feature failure exits {gates['deliberately_failing']['exit_status']} with `items` named. |
-| API and tests | API/offline deltas are zero; {api['simulation']['total_predictions']} requests / {api['simulation']['total_errors']} errors; unit suite has 24 passing tests. |
+| API and tests | API/offline deltas are {api['offline_api_equality']['max_eta_abs_difference']:.1e}/{api['offline_api_equality']['max_cancellation_abs_difference']:.1e}; {api['simulation']['total_predictions']} requests / {api['simulation']['total_errors']} errors; unit-suite record: {test_count if test_count is not None else 'not available'} tests. |
 | Artifacts/docs | Eight generated-source hashes and normalized train/calibration hashes verify; reports and docs regenerate from current result files. |
 
 The reproducibility test regenerates the eight source datasets in two isolated directories and compares hashes. Rebuild the Chroma store with `PYTHONPATH=. python scripts/partD_build_index.py`. The human-review template preserves ratings only when all reviewed answer and source snapshots still match.
@@ -641,7 +644,7 @@ The Dockerfile can be exercised with `docker build -t zomato-order-intelligence 
 
 ## Limitations and responsible AI
 
-All records are synthetic. The unchanged generator's current unique-order cancellation share and weather counts differ from worked figures in the brief; see `reports/partA_data_audit.md` and `reports/partE_serving_and_responsible_ai.md`. The local Qwen and cross-encoder weights were unavailable, so the deterministic answer/judge and hybrid reranker fallback ran; no model-backed results are claimed. Docker was not verified. City slices have only 21–31 positive test cases, and the selection-rate ratio is below 0.80; treat fairness estimates as unstable and use human review. Never load model files from untrusted sources.
+All records are synthetic. The seeded generator's current unique-order cancellation share and weather counts differ from worked figures in the brief; see `reports/partA_data_audit.md` and `reports/partE_serving_and_responsible_ai.md`. The local Qwen and cross-encoder weights were unavailable, so the deterministic answer/judge and hybrid reranker fallback ran; no model-backed results are claimed. Docker was not verified. City slices have only 21–31 positive test cases, and the selection-rate ratio is below 0.80; treat fairness estimates as unstable and use human review. Never load model files from untrusted sources.
 
 ## Version control
 
@@ -697,7 +700,7 @@ def write_acceptance_artifacts(ai, drift, gates, api, partd):
 
 | Part | Current measured result |
 |---|---|
-| A — reproducibility | Seeded generation is deterministic across two clean directories. Compared with Git baseline `{reconciliation['baseline_revision']}`, {reconciliation['changed_cell_count']} order cells differ across {reconciliation['order_rows']:,} rows; every difference is in `{', '.join(reconciliation['changed_columns']) or 'none'}`. Unique-order cancellation share is {generator_cancel_rate:.4%}. The generator is unchanged. |
+| A — reproducibility | Seeded generation is deterministic across two clean directories. Compared with Git baseline `{reconciliation['baseline_revision']}`, {reconciliation['changed_cell_count']} of {reconciliation['order_rows']:,} order cells changed; changed columns: `{', '.join(reconciliation['changed_columns']) or 'none'}`. Unique-order cancellation share is {generator_cancel_rate:.4%}. |
 | B — ETA | {eta['name']} held-out RMSE {eta['rmse_min']:.5f} min vs {eta['baseline_rmse_min']:.5f} min baseline. OOF empirical interval coverage {eta_calibration['observed_oof_coverage']:.4%} on {eta_calibration['calibration_rows']:,} training rows. |
 | B — cancellation and Stage 3 | {cancel['name']} test AP {cancel['average_precision']:.6f}; saved threshold {cancel['threshold']:.2f}; OOF isotonic calibration. Stage 3 report compares both models on the same test rows at that unchanged threshold. Neural AP/recall/precision/accuracy: {neural[1]}/{neural[2]}/{neural[3]}/{neural[4]}. |
 | C — customer intelligence | Current segmentation, anomaly and train/test-separated recommender outputs are recorded in `reports/partC_customer_intelligence.md`, including edge-case assertions. |
@@ -762,18 +765,18 @@ See `reports/partB_eta_model.md`, `reports/partB_cancel_risk.md`, and `reports/p
                            "docs/verification_log.md"],
     }
     (ROOT / "reports" / "final_project_reproduction.json").write_text(
-        json.dumps(reproduction, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
+        json.dumps(reproduction, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def main():
     ai=j("partE_responsible_ai_results.json"); drift=j("partE_drift_results.json")
     gates=j("partE_gate_runs.json"); api=j("partE_api_results.json")
     docs=ROOT/"docs"; docs.mkdir(exist_ok=True)
-    (docs/"model_card_eta.md").write_text(eta_card(ai,api),encoding="utf-8")
-    (docs/"model_card_cancel_risk.md").write_text(cancel_card(ai,api),encoding="utf-8")
-    (docs/"decisions.md").write_text(decisions(),encoding="utf-8")
-    (ROOT/"reports"/"partE_serving_and_responsible_ai.md").write_text(report(ai,drift,gates,api),encoding="utf-8")
-    (docs/"verification_log.md").write_text(verification(ai,drift,gates,api),encoding="utf-8")
+    (docs/"model_card_eta.md").write_text(eta_card(ai,api),encoding="utf-8",newline="\n")
+    (docs/"model_card_cancel_risk.md").write_text(cancel_card(ai,api),encoding="utf-8",newline="\n")
+    (docs/"decisions.md").write_text(decisions(),encoding="utf-8",newline="\n")
+    (ROOT/"reports"/"partE_serving_and_responsible_ai.md").write_text(report(ai,drift,gates,api),encoding="utf-8",newline="\n")
+    (docs/"verification_log.md").write_text(verification(ai,drift,gates,api),encoding="utf-8",newline="\n")
     partd=j("partD_evaluation_results.json")
     reconciliation=j("partA_generator_reconciliation.json")
     update_readme_current(ai, partd, reconciliation, drift, api)

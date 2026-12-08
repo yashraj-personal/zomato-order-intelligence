@@ -270,7 +270,7 @@ def main() -> int:
         "sample_log_lines": samples,
     }
     output = Path(os.getenv("ZOI_API_RESULTS_PATH", str(ROOT / "reports" / "partE_api_results.json")))
-    output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
     try:
         output_label = output.resolve().relative_to(ROOT).as_posix()
     except ValueError:

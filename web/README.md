@@ -8,6 +8,10 @@ Optional local model weights can be downloaded with `PYTHONPATH=. python scripts
 
 The frontend is a Next.js app that calls the repository's FastAPI backend for live ETA, cancellation-risk, health, model-info, and support responses. Analysis sections that have no API endpoint are clearly labeled as saved project results.
 
+## Vercel environment variables
+
+Deploy the `web/` directory as the Vercel project root. Keep `NEXT_PUBLIC_API_BASE_URL=/api`; the app's server routes handle hosted requests. Set provider credentials only as server environment variables (never prefix them with `NEXT_PUBLIC_`): `GEMINI_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_API_TOKEN`. The supported model IDs are `GEMINI_MODEL=gemini-3.5-flash-lite` and `CLOUDFLARE_AI_MODEL=xai/grok-4.7`. Google lists Gemini 3.6 Flash and Gemini 3.5 Flash-Lite as separate models; there is no `gemini-3.6-flash-lite` model ID.
+
 ## Run the frontend and backend locally
 
 Use two PowerShell terminals from the repository root. Python setup is needed once on a fresh checkout; the project requires Python 3.12 and the pinned packages in `requirements.txt`.

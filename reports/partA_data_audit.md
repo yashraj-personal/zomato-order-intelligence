@@ -258,7 +258,7 @@ For Test 1, a Type I error is declaring a clear-versus-rain difference when none
 
 ## Reproduction and scope
 
-The seeded generator output was compared with repository baseline `58d175f39e8a01c9dc5cee9717958afc0f8bb42a`: 22 cells differ across 1 column(s); changed columns: order_value_inr. The full order-ID/value reconciliation is in `reports/partA_generator_reconciliation.md`.
+The seeded generator output was compared with repository baseline `42828469e12cf7eb3766674ec7b374911931fca2`: 0 cells differ across 0 column(s); changed columns: none. The full order-ID/value reconciliation is in `reports/partA_generator_reconciliation.md`.
 
 Source data hashes are recorded in `reports/partA_generator_reconciliation.json`; a two-directory test confirms deterministic regeneration. The attached brief lists 193 missing training weather rows, 46 missing test weather rows, and 184 heavy-rain test rows; this run observed 200, 39, and 191, respectively. Statistical test statistics, p-values, confidence limits, and summary tables above are recalculated from this run's data. Worked-example discrepancies remain visible rather than being overwritten.
 

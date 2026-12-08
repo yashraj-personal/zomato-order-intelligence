@@ -21,6 +21,7 @@ function validHttpUrl(value: string): boolean {
 }
 
 export function SettingsContent() {
+  const isVercelDeployment = process.env.VERCEL === "1";
   const {
     apiBaseUrl,
     localApiBaseUrl,
@@ -115,8 +116,17 @@ export function SettingsContent() {
         <aside className="surface-card cors-card">
           <span className="eyebrow">Hosting note</span>
           <h2>Local proxy and hosted API</h2>
-          <p>On localhost, the Next.js development server forwards /api requests to FastAPI, so the browser does not need cross-origin access.</p>
-          <p>GitHub Pages hosts only the static frontend. For live requests on the hosted site, deploy FastAPI separately, enter its public base URL in Settings, and allow the Pages site origin through backend CORS.</p>
+          {isVercelDeployment ? (
+            <>
+              <p>This Vercel deployment serves the app's /api routes from the same site. Keep the API base URL as /api; you do not need a separate FastAPI host for these live routes.</p>
+              <p>Local Qwen still requires FastAPI running on your own computer. Provider credentials stay in Vercel server environment variables.</p>
+            </>
+          ) : (
+            <>
+              <p>On localhost, the Next.js development server forwards /api requests to FastAPI, so the browser does not need cross-origin access.</p>
+              <p>Static hosts such as GitHub Pages do not run API routes. For live requests there, deploy FastAPI separately, enter its public base URL in Settings, and allow the site origin through backend CORS.</p>
+            </>
+          )}
           <div className="status-footnote"><Icon name="wifi" size={16} />Connection status comes from actual backend responses.</div>
         </aside>
       </section>

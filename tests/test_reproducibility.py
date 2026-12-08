@@ -26,7 +26,9 @@ class GeneratorReproducibilityTests(unittest.TestCase):
                 directory.mkdir()
                 subprocess.run([sys.executable, str(GENERATOR)], cwd=directory, check=True,
                                capture_output=True, text=True)
-                observed = {file: hashlib.sha256((directory / "data" / file).read_bytes()).hexdigest()
-                            for file in GENERATED_FILES}
+                generated = {file: (directory / "data" / file).read_bytes() for file in GENERATED_FILES}
+                for file, content in generated.items():
+                    self.assertNotIn(b"\r\n", content, f"{file} must use platform-independent LF endings")
+                observed = {file: hashlib.sha256(content).hexdigest() for file, content in generated.items()}
                 results.append(observed)
         self.assertEqual(results[0], results[1])

@@ -65,7 +65,7 @@ The monitor tracks request/error counters, the share flagged in the latest 100 s
 
 | Requests | Errors | P50 ms | P95 ms | P99 ms | Last-100 flag share |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 200 | 0 | 36.3374 | 44.7833 | 49.7933 | 0.0500 |
+| 200 | 0 | 13.0733 | 20.3791 | 23.3198 | 0.0500 |
 
 P99 matters because it exposes tail latency experienced by the slowest customers; the average can hide a small set of very slow calls.
 
@@ -274,7 +274,7 @@ ETA and cancellation model cards are in docs/model_card_eta.md and docs/model_ca
 | Drift tables and controlled shift | Verified | normal PSI below 0.1; shifted distance PSI above 0.2 |
 | Fairness, privacy, oversight, cards, decisions | Verified | five-city and field-level reports |
 | Docker packaging | Dockerfile inspected; image not run | CLI unavailable; local Uvicorn fallback |
-| 12 commits across 8 days | Not met | 18 commits across 4 repository-derived calendar dates |
+| 12 commits across 8 days | Not met | 19 commits across 4 repository-derived calendar dates |
 
 ## Remaining constraints
 Docker availability is recorded from the actual environment. The repository-derived commit count and calendar dates are shown above; history dates are never manufactured.

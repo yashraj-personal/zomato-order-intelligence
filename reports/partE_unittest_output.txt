@@ -24,6 +24,6 @@ test_ticket_schema_and_exact_sample (test_partD.PartDTests.test_ticket_schema_an
 test_generator_is_deterministic_in_clean_directories (test_reproducibility.GeneratorReproducibilityTests.test_generator_is_deterministic_in_clean_directories) ... ok
 
 ----------------------------------------------------------------------
-Ran 24 tests in 8.643s
+Ran 24 tests in 6.534s
 
 OK

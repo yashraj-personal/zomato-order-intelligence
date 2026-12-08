@@ -1,0 +1,18 @@
+export const supportSuggestions = [
+  "How can I get a refund for a wrong or missing item?",
+  "My order was cancelled before the restaurant accepted it. How long will the full refund take?",
+  "The restaurant already started cooking and I cancelled, what do I get back?",
+  "My food came 40 minutes later than promised, do I get anything?",
+  "I cannot reach the rider. How long before support reassigns them?",
+  "UPI debited my bank but there is no order in the app",
+  "Can I pay cash on delivery for a 5,000 rupee order?",
+  "How do I delete my account and how long does it take?",
+  "How can I change the mobile number linked to my profile?",
+  "How soon must I report a food quality complaint after delivery?",
+  "Can I flag my food allergy at checkout, and is cross-contact guaranteed?",
+  "I have two coupon codes, can both be applied to one order?",
+  "What does ZPOL-GC-04 say?",
+  "Which form is used for ZF-330 disputes?",
+  "When are restaurant partners paid for completed orders?",
+  "Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away?",
+] as const;
