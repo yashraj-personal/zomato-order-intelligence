@@ -5,7 +5,7 @@
   "embedding_dimension": 384,
   "qwen_available": true,
   "qwen_weights_present": true,
-  "available_memory_bytes": 11595390976,
+  "available_memory_bytes": 9931468800,
   "minimum_available_memory_bytes": 4294967296,
   "qwen_fallback_reason": null,
   "complete_real_models": true,
@@ -14,9 +14,9 @@
   "retrieval_metrics": {
     "dense": {
       "method": "dense",
-      "hit_rate_at_3": 0.875,
-      "mrr": 0.8916666666666667,
-      "hits_at_3": 14,
+      "hit_rate_at_3": 0.9375,
+      "mrr": 0.94375,
+      "hits_at_3": 15,
       "n": 16
     },
     "bm25": {
@@ -29,7 +29,7 @@
     "hybrid": {
       "method": "hybrid",
       "hit_rate_at_3": 0.875,
-      "mrr": 0.7470238095238095,
+      "mrr": 0.7886904761904762,
       "hits_at_3": 14,
       "n": 16
     },
@@ -43,39 +43,39 @@
   },
   "retrieval_latency_ms": {
     "dense": {
-      "mean_ms": 13.193112499976678,
-      "p50_ms": 11.005099999920276,
-      "p95_ms": 26.584374999913507
+      "mean_ms": 7.501999999931286,
+      "p50_ms": 7.213749999664287,
+      "p95_ms": 8.893674999853829
     },
     "bm25": {
-      "mean_ms": 0.13614374999804113,
-      "p50_ms": 0.13090000004467583,
-      "p95_ms": 0.20180000001346343
+      "mean_ms": 0.11495625011548327,
+      "p50_ms": 0.10805000056279823,
+      "p95_ms": 0.15730000041003223
     },
     "hybrid": {
-      "mean_ms": 8.281012500006568,
-      "p50_ms": 8.26595000000907,
-      "p95_ms": 9.752949999892735
+      "mean_ms": 6.608000000028369,
+      "p50_ms": 6.45940000003975,
+      "p95_ms": 8.494299999938448
     },
     "cross_encoder": {
-      "mean_ms": 65.8434062499822,
-      "p50_ms": 65.33604999992804,
-      "p95_ms": 82.425649999891
+      "mean_ms": 46.14333125005032,
+      "p50_ms": 45.41915000027075,
+      "p95_ms": 57.97237500019037
     }
   },
   "golden_answer_quality": {
-    "correct_source_answers": 10,
-    "wrong_source_answers": 2
+    "correct_source_answers": 16,
+    "wrong_source_answers": 0
   },
-  "qwen_generated_grounded_answers": 7,
-  "grounded_answer_fallbacks": 9,
+  "qwen_generated_grounded_answers": 4,
+  "grounded_answer_fallbacks": 12,
   "selected_threshold_metrics": {
     "threshold": 0.45,
-    "golden_answered": 12,
-    "golden_wrong_source": 2,
-    "golden_refused": 2,
+    "golden_answered": 16,
+    "golden_wrong_source": 0,
+    "golden_refused": 0,
     "oos_refused": 8,
-    "combined_rate": 0.8333333333333334
+    "combined_rate": 1.0
   },
   "ticket_triage": {
     "sample_size": 100,

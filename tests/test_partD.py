@@ -242,9 +242,25 @@ class PartDTests(unittest.TestCase):
         self.assertIn(policy["indexed_text"], messages[0]["content"])
         self.assertIn(question, messages[0]["content"])
 
+    def test_rejected_local_answer_uses_grounded_extractive_recovery(self):
+        question = "How do I get a refund for an order cancelled before acceptance?"
+        policy = next(doc for doc in self.docs if doc["doc_id"] == "ZPOL-RF-02")
+        assistant = SupportAssistant(self.stack, threshold=0.30, best_method="dense")
+        with patch.dict(os.environ, {"LOCAL_QWEN_ENABLED": "1"}), patch(
+            "src.rag_pipeline.generate",
+            return_value=GenResult("I cannot determine that.", "local_qwen", "Qwen/Qwen2.5-0.5B-Instruct", 8.0),
+        ):
+            result = assistant.answer(question, provider="local_qwen")
+        self.assertFalse(result["refused"])
+        self.assertEqual(result["provider_used"], "stub")
+        self.assertTrue(result["fallback_used"])
+        self.assertEqual(result["sources"], ["ZPOL-RF-02"])
+        self.assertIn(policy["text"], result["answer"])
+
     def test_all_golden_answers_use_expected_source_and_oos_questions_refuse(self):
-        settings = json.loads((ROOT / "reports" / "partD_evaluation_results.json").read_text(encoding="utf-8"))
-        assistant = SupportAssistant(self.stack, threshold=settings["selected_threshold"], best_method=settings["best_retriever"])
+        # This fixture uses normalized TF-IDF vectors; do not apply a threshold
+        # selected by a different persisted MiniLM embedding backend.
+        assistant = SupportAssistant(self.stack, threshold=0.30, best_method="dense")
         golden = json.loads((ROOT / "data" / "golden_set.json").read_text(encoding="utf-8"))
         for item in golden:
             answer = assistant.answer(item["question"])

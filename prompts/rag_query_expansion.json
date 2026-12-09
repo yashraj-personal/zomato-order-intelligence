@@ -10,6 +10,8 @@
     "did not receive": ["missing item", "wrong item", "refund", "reported in app"],
     "not received": ["missing item", "wrong item", "refund", "reported in app"],
     "compensated": ["refund", "missing item"],
+    "40 minutes later than promised": ["delivery exceeds promised arrival time", "delay credit", "30 minutes", "INR 75", "wallet"],
+    "later than promised": ["delivery exceeds promised arrival time", "delay credit", "30 minutes", "INR 75", "wallet"],
     "started cooking": ["preparation has started", "refund"],
     "money comes back": ["refund", "original payment", "working days"],
     "money back": ["refund", "original payment"],

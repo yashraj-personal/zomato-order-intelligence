@@ -167,13 +167,20 @@ class SupportAssistant:
                                 "safety", "harm-policy", False, (time.perf_counter() - started) * 1000)
         if JOKE_INTENT.search(question) or (not SUPPORT_INTENT.search(question) and not re.search(r"\bZPOL-[A-Z0-9-]+\b", question, re.I)):
             return self._answer_general(question, provider, guard.to_dict(), started)
+        explicit_ids = re.findall(r"\bZPOL-[A-Z0-9-]+\b", question, flags=re.I)
+        direct_document = next((self.stack.doc_by_id.get(doc_id.upper()) for doc_id in explicit_ids
+                                if self.stack.doc_by_id.get(doc_id.upper()) is not None), None)
         similarity = self.stack.top_dense_similarity(question)
-        if similarity < self.threshold:
+        if direct_document is None and similarity < self.threshold:
             return self._result(REFUSAL, True, [], {"input": guard.to_dict(), "threshold": {
                 "score": similarity, "minimum": self.threshold, "passed": False}, "output_grounded": True},
                 "stub", "similarity-threshold-guard", provider != "stub", (time.perf_counter() - started) * 1000)
-        method = "cross_encoder" if getattr(self.stack, "cross_encoder_available", False) else self.best_method
-        ranked = self.stack.search(method, question, top_k=3)
+        # The benchmark selects the best method from measured HitRate@3/MRR.
+        # Do not silently override it just because optional reranker weights
+        # happen to be installed; on this golden set that reranker is weaker.
+        method = self.best_method
+        ranked = ([direct_document] if direct_document is not None
+                  else self.stack.search(method, question, top_k=3))
         if not ranked:
             return self._result(REFUSAL, True, [], {"input": guard.to_dict(), "threshold": {
                 "score": similarity, "minimum": self.threshold, "passed": True}, "output_grounded": False},
@@ -183,7 +190,9 @@ class SupportAssistant:
         # unsupported question about tipping) from being treated as evidence.
         # A single distinctive match is accepted only when dense similarity is
         # at least 0.40; aliases in the query glossary count as canonical terms.
-        if len(lexical_support) < 2 and not (len(lexical_support) == 1 and similarity >= 0.40):
+        if direct_document is None and len(lexical_support) < 2 and not (
+            len(lexical_support) == 1 and similarity >= 0.40
+        ):
             return self._result(REFUSAL, True, [], {"input": guard.to_dict(), "threshold": {
                 "score": similarity, "minimum": self.threshold, "passed": True,
                 "supporting_terms": sorted(lexical_support)}, "output_grounded": True},
@@ -230,9 +239,27 @@ class SupportAssistant:
                 generation = type(generation)(answer_text, "stub", "deterministic-extractive-stub", generation.latency_ms, "grounding_rejected")
         output = guard_output(answer_text, evidence, source_ids,
                               allowed_source_ids=set(self.stack.doc_by_id))
+        if not is_stub_request and ranked and (output["refused"] or not output["grounded"]):
+            # A generated answer can fail the final PII/link/grounding guard even
+            # after citation checks. Recover with the already retrieved policy
+            # text; only return a refusal if that extractive answer also fails.
+            fallback_text = ranked[0]["text"] + f" [{ranked[0]['doc_id']}]"
+            fallback = guard_output(
+                fallback_text, evidence, [ranked[0]["doc_id"]],
+                allowed_source_ids=set(self.stack.doc_by_id),
+            )
+            if fallback["grounded"] and not fallback["refused"]:
+                answer_text = fallback_text
+                source_ids = [ranked[0]["doc_id"]]
+                output = fallback
+                generation = type(generation)(
+                    answer_text, "stub", "deterministic-extractive-stub",
+                    generation.latency_ms, "generated_answer_rejected",
+                )
         return self._result(output["answer"], output["refused"], output["sources"], {
                     "input": guard.to_dict(), "threshold": {
                         "score": similarity, "minimum": self.threshold, "passed": True,
+                        "exact_policy_id_match": direct_document is not None,
                         "supporting_terms": sorted(lexical_support)},
                     "output_grounded": output["grounded"]}, generation.provider,
                     generation.model,

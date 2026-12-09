@@ -240,11 +240,18 @@ def main() -> None:
             raise SystemExit("Qwen files are present but local CPU generation failed; no real-model results were written.")
         print("Qwen local CPU warmup: PASS", flush=True)
 
-    if qwen_available:
-        print("Evaluating zero-shot/few-shot ticket prompts on the same 100-ticket sample.", flush=True)
-    ticket = evaluate_ticket_prompts(ROOT, predictor=local_predictor if qwen_available else None)
-    triage = metrics_for_triage(ticket)
-    print("Ticket prompt evaluation complete.", flush=True)
+    if "--reuse-ticket-results" in sys.argv:
+        cached_path = ROOT / "reports" / "partD_local_ticket_results.json"
+        cached = json.loads(cached_path.read_text(encoding="utf-8"))
+        ticket = {key: cached[key] for key in ("sample_size", "sampling", "categories", "few_shot_texts_disjoint")}
+        triage = cached["methods"]
+        print("Reusing verified local Qwen ticket matrices and metrics.", flush=True)
+    else:
+        if qwen_available:
+            print("Evaluating zero-shot/few-shot ticket prompts on the same 100-ticket sample.", flush=True)
+        ticket = evaluate_ticket_prompts(ROOT, predictor=local_predictor if qwen_available else None)
+        triage = metrics_for_triage(ticket)
+        print("Ticket prompt evaluation complete.", flush=True)
     if "--ticket-only" in sys.argv:
         ticket_summary = {
             "sample_size": ticket["sample_size"],
