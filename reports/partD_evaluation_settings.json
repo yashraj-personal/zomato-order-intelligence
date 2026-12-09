@@ -68,9 +68,9 @@
     "wrong_source_answers": 0
   },
   "qwen_generated_grounded_answers": 1,
-  "qwen_policy_id_selected_answers": 12,
+  "qwen_policy_id_selected_answers": 13,
   "qwen_policy_excerpt_resolved_answers": 1,
-  "grounded_answer_fallbacks": 1,
+  "grounded_answer_fallbacks": 0,
   "qwen_generation_audit": [
     {
       "index": 1,
@@ -215,13 +215,12 @@
     {
       "index": 15,
       "question": "On which weekday do partners receive payouts?",
-      "phase": "fallback",
+      "phase": "accepted",
       "provider_returned": "local_qwen",
       "model": "qwen2.5-0.5b-instruct",
       "error": null,
       "candidate": "TREAT-POLICY-ZPOL-RP-09",
-      "rejection": "unsupported_numeric_claim",
-      "answer_mode": "deterministic_extractive_fallback"
+      "answer_mode": "qwen_policy_id_selection"
     },
     {
       "index": 16,

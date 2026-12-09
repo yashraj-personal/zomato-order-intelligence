@@ -164,17 +164,30 @@ class SupportAssistant:
         selection. This keeps short answers such as a policy ID, form number, or
         weekday from bypassing the normal source and grounding checks.
         """
-        value = candidate.strip()
-        id_match = re.fullmatch(r"\[?(ZPOL-[A-Z0-9-]+)\]?", value, flags=re.I)
-        if id_match:
-            selected_id = id_match.group(1).upper()
+        selected_id = SupportAssistant._extract_qwen_policy_id(candidate)
+        if selected_id:
             return next((row for row in ranked if row["doc_id"].upper() == selected_id), None)
 
+        value = candidate.strip()
         fragment = value.strip().strip("[]\"'` ")
         if len(fragment) < 4:
             return None
         matches = [row for row in ranked if fragment.casefold() in row["text"].casefold()]
         return matches[0] if len(matches) == 1 else None
+
+    @staticmethod
+    def _extract_qwen_policy_id(candidate: str) -> str | None:
+        """Accept a bare ID or a narrow policy-label wrapper, never free prose."""
+        value = candidate.strip()
+        patterns = (
+            r"\[?(ZPOL-[A-Z0-9-]+)\]?",
+            r"(?:TREAT[-\s]+)?POLICY(?:[-\s]+ID)?[-:\s]*\[?(ZPOL-[A-Z0-9-]+)\]?",
+        )
+        for pattern in patterns:
+            match = re.fullmatch(pattern, value, flags=re.I)
+            if match:
+                return match.group(1).upper()
+        return None
 
     def answer(self, question: object, provider: str = "stub") -> dict:
         started = time.perf_counter()
@@ -293,9 +306,8 @@ class SupportAssistant:
                 source_ids = [selection["doc_id"]]
                 answer_text = f"{selection['text']} [{selection['doc_id']}]"
                 self.last_generation_audit["answer_mode"] = (
-                    "qwen_policy_id_selection" if re.fullmatch(
-                        r"\[?ZPOL-[A-Z0-9-]+\]?", generation.text.strip(), flags=re.I
-                    ) else "qwen_policy_excerpt_selection"
+                    "qwen_policy_id_selection" if self._extract_qwen_policy_id(generation.text)
+                    else "qwen_policy_excerpt_selection"
                 )
             else:
                 supported = [row for row in model_context if is_grounded(claims, [row["text"]])

@@ -263,6 +263,21 @@ class PartDTests(unittest.TestCase):
         self.assertIn(policy["text"], result["answer"])
         self.assertEqual(assistant.last_generation_audit["answer_mode"], "qwen_policy_id_selection")
 
+    def test_qwen_policy_label_wrapper_resolves_only_the_prompted_id(self):
+        question = "On which weekday do partners receive payouts?"
+        policy = next(doc for doc in self.docs if doc["doc_id"] == "ZPOL-RP-09")
+        assistant = SupportAssistant(self.stack, threshold=0.30, best_method="dense")
+        with patch.dict(os.environ, {"LOCAL_QWEN_ENABLED": "1"}), patch(
+            "src.rag_pipeline.generate",
+            return_value=GenResult("TREAT-POLICY-ZPOL-RP-09", "local_qwen", "Qwen/Qwen2.5-0.5B-Instruct", 8.0),
+        ):
+            result = assistant.answer(question, provider="local_qwen")
+        self.assertFalse(result["refused"])
+        self.assertFalse(result["fallback_used"])
+        self.assertEqual(result["sources"], ["ZPOL-RP-09"])
+        self.assertIn(policy["text"], result["answer"])
+        self.assertEqual(assistant.last_generation_audit["answer_mode"], "qwen_policy_id_selection")
+
     def test_qwen_exact_policy_fragment_resolves_to_full_saved_sentence(self):
         question = "On which weekday do partners receive payouts?"
         policy = next(doc for doc in self.docs if doc["doc_id"] == "ZPOL-RP-09")

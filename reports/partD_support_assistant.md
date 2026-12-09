@@ -121,7 +121,7 @@ Selected threshold: **0.45**. With TF-IDF and threshold 0.30, 16/16 golden quest
 
 Qwen selects a policy ID from the single retrieved policy shown in its prompt. The application then renders that policy's saved text verbatim. Exact policy-ID questions bypass model generation and return the matched saved text directly. Exact policy fragments can resolve to a saved policy only when they occur in exactly one prompted source. Other outputs use the deterministic extractive fallback; model-authored citations and unsupported answer text are not trusted.
 
-Direct grounded Qwen answers: 1/16; policy-ID selections rendered from saved text: 12/16; exact policy-fragment resolutions: 1/16; exact policy-ID lookups served from saved text: 1/16; deterministic fallbacks: 1/16.
+Direct grounded Qwen answers: 1/16; policy-ID selections rendered from saved text: 13/16; exact policy-fragment resolutions: 1/16; exact policy-ID lookups served from saved text: 1/16; deterministic fallbacks: 0/16.
 
 ## Golden answers and question-specific failure analysis
 
@@ -141,7 +141,7 @@ Direct grounded Qwen answers: 1/16; policy-ID selections rendered from saved tex
 | 12 | I have two coupon codes, can both be applied to one order? | ZPOL-PR-01 | ZPOL-PR-01 | False | local_qwen |
 | 13 | What does ZPOL-GC-04 say? | ZPOL-GC-04 | ZPOL-GC-04 | False | local_saved |
 | 14 | Which form is used for ZF-330 disputes? | ZPOL-RP-07 | ZPOL-RP-07 | False | local_qwen |
-| 15 | On which weekday do partners receive payouts? | ZPOL-RP-09 | ZPOL-RP-09 | False | stub |
+| 15 | On which weekday do partners receive payouts? | ZPOL-RP-09 | ZPOL-RP-09 | False | local_qwen |
 | 16 | Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away? | ZPOL-PR-02 | ZPOL-PR-02 | False | local_qwen |
 
 ### Component-wise failures
@@ -151,7 +151,7 @@ Direct grounded Qwen answers: 1/16; policy-ID selections rendered from saved tex
 | input_guard | 0 | none |
 | similarity_threshold | 0 | none |
 | retrieval_expected_doc_missing_top3 | 1 | 13 |
-| generation_provider_fallback | 1 | 15 |
+| generation_provider_fallback | 0 | none |
 | output_grounding | 0 | none |
 | answer_not_expected_source | 0 | none |
 
