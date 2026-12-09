@@ -541,6 +541,13 @@ def update_readme_current(ai, partd, reconciliation, drift, api):
 
 This capstone builds a local food-delivery Order Intelligence Platform from synthetic data: delivery-time regression, cancellation-risk classification with a neural challenger, customer segmentation, anomaly detection, restaurant recommendation, a retrieval-grounded support assistant, and a served API with monitoring and responsible-AI checks.
 
+## Project links
+
+- **Live web app:** [https://zomato-order-intelligence-yash.vercel.app/](https://zomato-order-intelligence-yash.vercel.app/)
+- **GitHub repository:** [https://github.com/yashraj-personal/zomato-order-intelligence](https://github.com/yashraj-personal/zomato-order-intelligence)
+
+The web app is an interactive demonstration of the project's saved analysis and prediction/support services. It is not a production Zomato service, and its training data is synthetic.
+
 ## Results at a glance
 
 All figures are generated from the current datasets or measured result artifacts. The seeded generator follows the capstone formula; reproducibility is checked against the committed data, and differences from the brief's worked examples are reported explicitly.
@@ -571,7 +578,36 @@ Python 3.12 is required. The pinned stack includes NumPy {pinned['numpy']}, pand
 | Reranking | {reranker_status} |
 | Container | `Dockerfile` and build context are present; Docker CLI was unavailable, so no image build/run is claimed. |
 
-No hosted model result is claimed. Optional local weights are installed with `python -m pip install -r requirements-local-models.txt` followed by `python scripts/setup_local_models.py`; the evaluation is `python scripts/partD_real_model_evaluation.py`. Qwen falls back when available physical memory is below 4 GiB. The optional web interface in `web/` builds, but is not part of the capstone grading path.
+The measured Part A–E results below describe the committed local evaluation artifacts; the hosted UI may use configured server-side providers for support responses. Optional local weights are installed with `python -m pip install -r requirements-local-models.txt` followed by `python scripts/setup_local_models.py`; the evaluation is `python scripts/partD_real_model_evaluation.py`. Qwen falls back when available physical memory is below 4 GiB.
+
+## Web app features
+
+The Next.js app lives in `web/` and is deployed at the live link above. Navigation works on desktop and mobile, supports light/dark appearance, and includes installable-app metadata. The main screens are:
+
+| Screen | What it does |
+|---|---|
+| `/` — Overview | Summarizes the project and current saved results; lets users rearrange or hide dashboard widgets and check service/provider availability. |
+| `/eta` — Delivery time | Validates an order form, requests an ETA prediction, and displays the estimate and model information. Users can reset, copy, or download the result. |
+| `/cancellation` — Cancellation risk | Submits order details to the cancellation classifier and presents the estimated risk with the model's configured decision threshold. |
+| `/insights` — Customer intelligence | Shows saved segmentation, anomaly, and recommendation analysis with report export. These are project results, not live recomputations from the deployed site. |
+| `/support` — AI support | Answers policy questions using available configured support providers, displays provider status, and supports selecting a route, retrying, clearing, and copying conversation content. Unsupported questions can be refused. |
+| `/settings` — System health and settings | Checks API health and model metadata, lets users configure/test an API base URL, search and copy route paths, and view available model/provider status. |
+
+The browser calls same-origin Next.js routes under `/api`; those routes use the deployed server configuration. The local development proxy forwards them to FastAPI at `127.0.0.1:8000`. Keep provider credentials server-side. If a cloud provider is not configured, support can report it unavailable or use the documented fallback; the app does not imply a cloud response was used when it was not.
+
+### Web API routes
+
+| Method and path | Purpose |
+|---|---|
+| `GET /api` | Service overview. |
+| `GET /api/health` | Health status. |
+| `GET /api/info` | Loaded model and feature metadata. |
+| `GET /api/support/providers` | Available support-provider status. |
+| `POST /api/predict/eta` | Validate order features and return delivery-time estimate. |
+| `POST /api/predict/cancel-risk` | Validate order features and return cancellation risk. |
+| `POST /api/support/ask` | Validate a question and return a grounded support response or safe refusal. |
+
+The local FastAPI service exposes the same seven route paths without the `/api` prefix. The Insights page displays committed reports because no live monitoring or recomputation endpoint is exposed for those analyses.
 
 ## Repository layout
 
@@ -583,6 +619,7 @@ reports/       Generated metrics, audit tables, and fallback disclosures
 experiments/   Part B experiment log
 models/        Saved prediction models, threshold, calibration, and neural checkpoint
 prompts/       Triage, answer, retrieval-expansion, guard, and judge prompts
+web/           Next.js frontend, same-origin API routes, parity fixtures, and frontend checks
 app/           FastAPI app, schemas, and model loading
 guardrails/    Support input and output checks
 mlops/         Release gates, metrics, responsible AI, and drift checks
