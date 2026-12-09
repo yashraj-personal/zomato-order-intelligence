@@ -225,7 +225,7 @@ class PartDTests(unittest.TestCase):
     def test_enabled_local_qwen_receives_retrieved_context(self):
         question = "How do I get a refund for an order cancelled before acceptance?"
         policy = next(doc for doc in self.docs if doc["doc_id"] == "ZPOL-RF-02")
-        generated = f"{policy['text']} [ZPOL-RF-02]"
+        generated = "Your cancelled order's money will be refunded within 5 to 7 working days."
         assistant = SupportAssistant(self.stack, threshold=0.30, best_method="hybrid")
         with patch.dict(os.environ, {"LOCAL_QWEN_ENABLED": "1"}), patch(
             "src.rag_pipeline.generate",
@@ -236,6 +236,7 @@ class PartDTests(unittest.TestCase):
         self.assertEqual(result["provider_used"], "local_qwen")
         self.assertFalse(result["fallback_used"])
         self.assertEqual(result["sources"], ["ZPOL-RF-02"])
+        self.assertIn("[ZPOL-RF-02]", result["answer"])
         generation.assert_called_once()
         messages = generation.call_args.args[0]
         self.assertIn(policy["indexed_text"], messages[0]["content"])

@@ -5,7 +5,7 @@
   "embedding_dimension": 384,
   "qwen_available": true,
   "qwen_weights_present": true,
-  "available_memory_bytes": 10231488512,
+  "available_memory_bytes": 11595390976,
   "minimum_available_memory_bytes": 4294967296,
   "qwen_fallback_reason": null,
   "complete_real_models": true,
@@ -43,32 +43,32 @@
   },
   "retrieval_latency_ms": {
     "dense": {
-      "mean_ms": 17.332518749753945,
-      "p50_ms": 15.311850002035499,
-      "p95_ms": 26.283574999979464
+      "mean_ms": 13.193112499976678,
+      "p50_ms": 11.005099999920276,
+      "p95_ms": 26.584374999913507
     },
     "bm25": {
-      "mean_ms": 0.2145750013369252,
-      "p50_ms": 0.21529999867198057,
-      "p95_ms": 0.30012500428711064
+      "mean_ms": 0.13614374999804113,
+      "p50_ms": 0.13090000004467583,
+      "p95_ms": 0.20180000001346343
     },
     "hybrid": {
-      "mean_ms": 14.63475000082326,
-      "p50_ms": 13.905450003221631,
-      "p95_ms": 18.427149998387904
+      "mean_ms": 8.281012500006568,
+      "p50_ms": 8.26595000000907,
+      "p95_ms": 9.752949999892735
     },
     "cross_encoder": {
-      "mean_ms": 102.67133125034889,
-      "p50_ms": 100.98020000077668,
-      "p95_ms": 113.49214999791002
+      "mean_ms": 65.8434062499822,
+      "p50_ms": 65.33604999992804,
+      "p95_ms": 82.425649999891
     }
   },
   "golden_answer_quality": {
-    "correct_source_answers": 12,
+    "correct_source_answers": 10,
     "wrong_source_answers": 2
   },
-  "qwen_generated_grounded_answers": 0,
-  "grounded_answer_fallbacks": 16,
+  "qwen_generated_grounded_answers": 7,
+  "grounded_answer_fallbacks": 9,
   "selected_threshold_metrics": {
     "threshold": 0.45,
     "golden_answered": 12,
@@ -79,7 +79,6 @@
   },
   "ticket_triage": {
     "sample_size": 100,
-    "sampling": "tickets.sample(100, random_state=42)",
     "categories": [
       "delivery_delay",
       "refund",
@@ -88,7 +87,6 @@
       "food_quality",
       "account"
     ],
-    "few_shot_texts_disjoint": true,
     "methods": {
       "zero_shot": {
         "accuracy": 0.77,

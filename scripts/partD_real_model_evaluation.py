@@ -223,6 +223,10 @@ def main() -> None:
     available_memory = available_memory_bytes()
     qwen_weights_present = model_is_present()
     qwen_available = qwen_weights_present and (available_memory is None or available_memory >= MIN_AVAILABLE_MEMORY_BYTES)
+    # The assistant deliberately requires an explicit opt-in at runtime. The
+    # evaluation already opted into local Qwen by loading its weights and
+    # passing the memory gate, so enable that same provider for answer tests.
+    os.environ["LOCAL_QWEN_ENABLED"] = "1" if qwen_available else "0"
     if "--ticket-only" in sys.argv and not qwen_available:
         raise SystemExit("Local ticket-matrix capture requires present Qwen weights and the available-memory condition.")
     print((f"Available physical memory: {available_memory / 1024**3:.2f} GiB; Qwen requires at least 4 GiB."

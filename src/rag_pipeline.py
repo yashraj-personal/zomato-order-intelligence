@@ -8,7 +8,7 @@ import time
 from typing import Optional, Sequence
 
 from guardrails.input_guard import moderate_content, validate_input
-from guardrails.output_guard import REFUSAL, guard_output, sanitize_response
+from guardrails.output_guard import REFUSAL, guard_output, is_grounded, sanitize_response
 from src.retrieval import RetrievalStack
 from src.llm import generate
 from src.llm.local_qwen import enabled as local_qwen_enabled
@@ -211,8 +211,19 @@ class SupportAssistant:
         if is_stub_request or generation.provider in {"stub", "local_saved"}:
             source_ids = [ranked[0]["doc_id"]]
         else:
-            source_ids = [doc_id for doc_id in cited_ids if doc_id in {row["doc_id"] for row in ranked}]
+            claims = re.sub(r"\s*\[ZPOL-[A-Z0-9-]+\]", "", answer_text).strip()
+            supported = [row for row in ranked if is_grounded(claims, [row["text"]])
+                         and self._grounded_numbers(claims, [row["text"]])]
+            source_ids = [supported[0]["doc_id"]] if supported else []
+            if supported:
+                # Ground the citation in retrieved evidence, not model-authored IDs.
+                answer_text = f"{claims} [{source_ids[0]}]"
             citation_at_end = bool(re.search(r"\[(ZPOL-[A-Z0-9-]+)\]\s*$", answer_text))
+            # Small local models may omit citations while keeping facts grounded.
+            # Attach only a retrieved source and let guard_output recheck text.
+            if source_ids and not citation_at_end and self._grounded_numbers(answer_text, evidence):
+                answer_text = answer_text.rstrip() + f" [{source_ids[0]}]"
+                citation_at_end = True
             if not source_ids or not citation_at_end or not self._grounded_numbers(answer_text, evidence):
                 answer_text = ranked[0]["text"] + f" [{ranked[0]['doc_id']}]"
                 source_ids = [ranked[0]["doc_id"]]

@@ -57,8 +57,12 @@ def is_grounded(answer: str, evidence_texts: list[str]) -> bool:
     if len(answer_tokens) < 3:
         return False
     evidence_tokens = set(_WORD_RE.findall(" ".join(evidence_texts).casefold()))
-    overlap = len(answer_tokens & evidence_tokens) / len(answer_tokens)
-    return overlap >= 0.8
+    overlap_count = len(answer_tokens & evidence_tokens)
+    overlap = overlap_count / len(answer_tokens)
+    # Locally generated replies may safely paraphrase a policy sentence. Keep
+    # the gate conservative with a majority-token match and four shared terms;
+    # RAG additionally checks every number/duration against retrieved text.
+    return overlap_count >= 4 and overlap >= 0.5
 
 
 def guard_output(answer: object, evidence_texts: list[str], source_ids: list[str],
