@@ -489,9 +489,18 @@ def update_readme_current(ai, partd, reconciliation, drift, api):
                             else "MiniLM weights unavailable; normalized TF-IDF vectors (202 dimensions) were used and labeled.")
         reranker_status = ("Local cross-encoder reranking was used." if real_model_results["cross_encoder_available"]
                            else "Cross-encoder unavailable; hybrid reciprocal-rank fusion order is labeled as fallback.")
-        local_answer_summary = (f"Qwen generated grounded answers accepted {real_model_results.get('qwen_generated_grounded_answers', 0)}/16; "
-                                f"safe answer fallback {real_model_results.get('grounded_answer_fallbacks', 0)}/16; "
-                                "judge overlap fallback 16/16. These answer and judge outputs did not pass acceptance, so no model-generated answer scores are claimed.")
+        judge_note = (f"Qwen judge output was invalid in {real_model_results.get('judge_overlap_fallbacks', 0)}/16 cases; "
+                      "the deterministic overlap judge supplied those values, so no Qwen-judge scores are claimed."
+                      if real_model_results["qwen_available"] else
+                      "Qwen judge was unavailable; the deterministic overlap judge supplied all values.")
+        local_answer_summary = (
+            f"Direct grounded Qwen answers: {real_model_results.get('qwen_generated_grounded_answers', 0)}/16; "
+            f"Qwen policy-ID selections rendered from saved text: {real_model_results.get('qwen_policy_id_selected_answers', 0)}/16; "
+            f"exact policy-fragment resolutions: {real_model_results.get('qwen_policy_excerpt_resolved_answers', 0)}/16; "
+            f"exact policy-ID lookups: {real_model_results.get('exact_policy_id_lookup_answers', 0)}/16; "
+            f"deterministic answer fallbacks: {real_model_results.get('grounded_answer_fallbacks', 0)}/16; "
+            f"judge overlap fallbacks: {real_model_results.get('judge_overlap_fallbacks', 0)}/16. {judge_note}"
+        )
         partd_execution_summary = ("Local CPU model evaluation completed; " + local_answer_summary +
                                    " See `reports/partD_support_assistant_real_models.md` for component paths and fallback reasons."
                                    if real_model_results["complete_real_models"] else "Local model evaluation completed with each unavailable component explicitly labeled; see `reports/partD_support_assistant_real_models.md`.")
@@ -730,11 +739,20 @@ def write_acceptance_artifacts(ai, drift, gates, api, partd):
         partd_quality = real_model_results["golden_answer_quality"]
         chosen_threshold = real_model_results["selected_threshold"]
         chosen = real_model_results["selected_threshold_metrics"]
+        judge_note = (f"Qwen judge output was invalid in {real_model_results.get('judge_overlap_fallbacks', 0)}/16 cases; "
+                      "the deterministic overlap judge supplied those values, so no Qwen-judge scores are claimed."
+                      if real_model_results["qwen_available"] else
+                      "Qwen judge was unavailable; the deterministic overlap judge supplied all values.")
+        local_answer_summary = (
+            f"Direct grounded Qwen answers: {real_model_results.get('qwen_generated_grounded_answers', 0)}/16; "
+            f"Qwen policy-ID selections rendered from saved text: {real_model_results.get('qwen_policy_id_selected_answers', 0)}/16; "
+            f"exact policy-fragment resolutions: {real_model_results.get('qwen_policy_excerpt_resolved_answers', 0)}/16; "
+            f"exact policy-ID lookups: {real_model_results.get('exact_policy_id_lookup_answers', 0)}/16; "
+            f"deterministic answer fallbacks: {real_model_results.get('grounded_answer_fallbacks', 0)}/16; "
+            f"judge overlap fallbacks: {real_model_results.get('judge_overlap_fallbacks', 0)}/16. {judge_note}"
+        )
         partd_method = (f"Local Qwen triage, MiniLM embeddings, and cross-encoder retrieval were evaluated on CPU. "
-                        f"Qwen generated grounded answers accepted: {real_model_results.get('qwen_generated_grounded_answers', 0)}/16; "
-                        f"safe answer fallbacks: {real_model_results.get('grounded_answer_fallbacks', 0)}/16; "
-                        f"judge overlap fallbacks: {real_model_results.get('judge_overlap_fallbacks', 16)}/16. "
-                        "The local answer/judge paths were attempted but did not pass output acceptance; no model-generated answer scores are claimed.")
+                        f"{local_answer_summary}")
     else:
         partd_quality = partd["golden_answer_quality"]
         chosen_threshold = partd["selected_threshold"]

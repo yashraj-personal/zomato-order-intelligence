@@ -289,7 +289,7 @@ ETA and cancellation model cards are in docs/model_card_eta.md and docs/model_ca
 | Drift tables and controlled shift | Verified | normal PSI below 0.1; shifted distance PSI above 0.2 |
 | Fairness, privacy, oversight, cards, decisions | Verified | five-city and field-level reports |
 | Docker packaging | Dockerfile inspected; image not run | CLI unavailable; local Uvicorn fallback |
-| 12 commits across 8 days | Not met | 45 commits across 5 repository-derived calendar dates |
+| 12 commits across 8 days | Not met | 46 commits across 5 repository-derived calendar dates |
 
 ## Remaining constraints
 Docker availability is recorded from the actual environment. The repository-derived commit count and calendar dates are shown above; history dates are never manufactured.

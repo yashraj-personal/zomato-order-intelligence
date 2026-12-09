@@ -45,12 +45,14 @@ ILLEGAL_REFUSAL = "I can’t help plan or carry out illegal or harmful acts. I c
 
 class SupportAssistant:
     def __init__(self, stack: RetrievalStack, threshold: float = DEFAULT_THRESHOLD,
-                 best_method: str = "hybrid"):
+                 best_method: str = "hybrid", capture_generation_candidates: bool = False):
         if not 0.0 <= threshold <= 1.0:
             raise ValueError("threshold must be between 0 and 1")
         self.stack = stack
         self.threshold = threshold
         self.best_method = best_method
+        self.capture_generation_candidates = capture_generation_candidates
+        self.last_generation_audit: dict = {"phase": "not_started"}
         self.prompt_path = self.stack.root / "prompts" / "rag_answer.txt"
         if not self.prompt_path.is_file():
             raise FileNotFoundError(f"RAG prompt file not found: {self.prompt_path}")
@@ -154,8 +156,29 @@ class SupportAssistant:
             raise RuntimeError("Retrieved policy context was not included in the RAG prompt")
         return top_document["text"]
 
+    @staticmethod
+    def _resolve_qwen_policy_selection(candidate: str, ranked: Sequence[dict]) -> dict | None:
+        """Resolve a compact Qwen citation or exact policy fragment to retrieved evidence.
+
+        The application renders the complete policy text after resolving the model's
+        selection. This keeps short answers such as a policy ID, form number, or
+        weekday from bypassing the normal source and grounding checks.
+        """
+        value = candidate.strip()
+        id_match = re.fullmatch(r"\[?(ZPOL-[A-Z0-9-]+)\]?", value, flags=re.I)
+        if id_match:
+            selected_id = id_match.group(1).upper()
+            return next((row for row in ranked if row["doc_id"].upper() == selected_id), None)
+
+        fragment = value.strip().strip("[]\"'` ")
+        if len(fragment) < 4:
+            return None
+        matches = [row for row in ranked if fragment.casefold() in row["text"].casefold()]
+        return matches[0] if len(matches) == 1 else None
+
     def answer(self, question: object, provider: str = "stub") -> dict:
         started = time.perf_counter()
+        self.last_generation_audit = {"phase": "input_validation"}
         guard = validate_input(question)
         if not guard.allowed:
             return self._result(REFUSAL, True, [], {"input": guard.to_dict(), "threshold": None, "output_grounded": True},
@@ -171,6 +194,29 @@ class SupportAssistant:
         direct_document = next((self.stack.doc_by_id.get(doc_id.upper()) for doc_id in explicit_ids
                                 if self.stack.doc_by_id.get(doc_id.upper()) is not None), None)
         similarity = self.stack.top_dense_similarity(question)
+        if direct_document is not None:
+            # Exact policy-ID questions are a structured lookup, not a language
+            # generation task. Return the saved source directly and keep this
+            # path distinct from Qwen metrics.
+            answer_text = f"{direct_document['text']} [{direct_document['doc_id']}]"
+            output = guard_output(answer_text, [direct_document["text"]], [direct_document["doc_id"]],
+                                  allowed_source_ids=set(self.stack.doc_by_id))
+            self.last_generation_audit = {
+                "phase": "accepted" if output["grounded"] and not output["refused"] else "fallback",
+                "provider_returned": "local_saved",
+                "model": "exact-policy-id-lookup",
+                "candidate": None,
+                "answer_mode": "exact_policy_id_lookup",
+            }
+            return self._result(output["answer"], output["refused"], output["sources"], {
+                "input": guard.to_dict(), "threshold": {
+                    "score": similarity, "minimum": self.threshold, "passed": True,
+                    "exact_policy_id_match": True,
+                    "supporting_terms": sorted(self.stack.supporting_term_overlap(
+                        question, direct_document["indexed_text"])),
+                }, "output_grounded": output["grounded"]},
+                "local_saved", "exact-policy-id-lookup", False,
+                max(0.0, (time.perf_counter() - started) * 1000))
         if direct_document is None and similarity < self.threshold:
             return self._result(REFUSAL, True, [], {"input": guard.to_dict(), "threshold": {
                 "score": similarity, "minimum": self.threshold, "passed": False}, "output_grounded": True},
@@ -200,7 +246,12 @@ class SupportAssistant:
         use_local_qwen = provider == "local_qwen" and local_qwen_enabled()
         is_stub_request = provider == "stub" or (provider == "local_qwen" and not use_local_qwen)
         template = self.prompt_template if is_stub_request else self.model_prompt_template
-        context = "\n\n".join(document["indexed_text"] for document in ranked)
+        # A small instruction model is more reliable with one selected policy
+        # than several adjacent policies that can blur their conditions. Keep
+        # the full retrieved set for the deterministic fallback, but give Qwen
+        # only the measured top result as answer context.
+        model_context = ranked[:1] if not is_stub_request else ranked
+        context = "\n\n".join(document["indexed_text"] for document in model_context)
         prompt = template.replace("{{context}}", context).replace("{{question}}", question)
         if is_stub_request:
             generated_text = self._generate_from_stub(prompt, ranked[0])
@@ -211,35 +262,67 @@ class SupportAssistant:
         else:
             generation = generate(
                 [{"role": "system", "content": prompt}, {"role": "user", "content": question}],
-                max_new_tokens=150, temperature=0.0, provider=provider,
+                max_new_tokens=24, temperature=0.0, provider=provider,
                 stub_text=self._generate_from_stub(prompt, ranked[0]),
             )
+        self.last_generation_audit = {
+            "phase": "generation",
+            "provider_returned": generation.provider,
+            "model": Path(str(generation.model).replace("\\", "/")).name,
+            "error": generation.error,
+            "candidate": (generation.text if self.capture_generation_candidates
+                          and generation.provider == "local_qwen" else None),
+        }
         answer_text = generation.text.strip()
-        evidence = [row["text"] for row in ranked]
-        cited_ids = re.findall(r"\[(ZPOL-[A-Z0-9-]+)\]", answer_text)
+        evidence = [row["text"] for row in model_context]
         if is_stub_request or generation.provider in {"stub", "local_saved"}:
             source_ids = [ranked[0]["doc_id"]]
         else:
             claims = re.sub(r"\s*\[ZPOL-[A-Z0-9-]+\]", "", answer_text).strip()
-            supported = [row for row in ranked if is_grounded(claims, [row["text"]])
-                         and self._grounded_numbers(claims, [row["text"]])]
-            source_ids = [supported[0]["doc_id"]] if supported else []
-            if supported:
-                # Ground the citation in retrieved evidence, not model-authored IDs.
-                answer_text = f"{claims} [{source_ids[0]}]"
-            citation_at_end = bool(re.search(r"\[(ZPOL-[A-Z0-9-]+)\]\s*$", answer_text))
-            # Small local models may omit citations while keeping facts grounded.
-            # Attach only a retrieved source and let guard_output recheck text.
-            if source_ids and not citation_at_end and self._grounded_numbers(answer_text, evidence):
-                answer_text = answer_text.rstrip() + f" [{source_ids[0]}]"
-                citation_at_end = True
-            if not source_ids or not citation_at_end or not self._grounded_numbers(answer_text, evidence):
-                answer_text = ranked[0]["text"] + f" [{ranked[0]['doc_id']}]"
-                source_ids = [ranked[0]["doc_id"]]
-                generation = type(generation)(answer_text, "stub", "deterministic-extractive-stub", generation.latency_ms, "grounding_rejected")
+            claim_tokens = set(re.findall(r"[a-z0-9]+", claims.casefold()))
+            directly_supported = len(claim_tokens) >= 3 and any(
+                is_grounded(claims, [row["text"]]) and self._grounded_numbers(claims, [row["text"]])
+                for row in model_context
+            )
+            selection = (self._resolve_qwen_policy_selection(answer_text, model_context)
+                         if generation.provider == "local_qwen" and not directly_supported else None)
+            if selection is not None:
+                # Qwen may select only among retrieved policies. Render the saved
+                # source verbatim instead of treating a short ID/fragment as an
+                # answer or trusting model-authored policy wording.
+                source_ids = [selection["doc_id"]]
+                answer_text = f"{selection['text']} [{selection['doc_id']}]"
+                self.last_generation_audit["answer_mode"] = (
+                    "qwen_policy_id_selection" if re.fullmatch(
+                        r"\[?ZPOL-[A-Z0-9-]+\]?", generation.text.strip(), flags=re.I
+                    ) else "qwen_policy_excerpt_selection"
+                )
+            else:
+                supported = [row for row in model_context if is_grounded(claims, [row["text"]])
+                             and self._grounded_numbers(claims, [row["text"]])]
+                source_ids = [supported[0]["doc_id"]] if supported else []
+                if supported:
+                    # Ground the citation in retrieved evidence, not model-authored IDs.
+                    answer_text = f"{claims} [{source_ids[0]}]"
+                citation_at_end = bool(re.search(r"\[(ZPOL-[A-Z0-9-]+)\]\s*$", answer_text))
+                # Small local models may omit citations while keeping facts grounded.
+                # Attach only a retrieved source and let guard_output recheck text.
+                if source_ids and not citation_at_end and self._grounded_numbers(answer_text, evidence):
+                    answer_text = answer_text.rstrip() + f" [{source_ids[0]}]"
+                    citation_at_end = True
+                if not source_ids or not citation_at_end or not self._grounded_numbers(answer_text, evidence):
+                    self.last_generation_audit["rejection"] = (
+                        "empty_candidate" if not claims else
+                        "unsupported_numeric_claim" if not self._grounded_numbers(claims, evidence) else
+                        "insufficient_single_document_text_grounding"
+                    )
+                    answer_text = ranked[0]["text"] + f" [{ranked[0]['doc_id']}]"
+                    source_ids = [ranked[0]["doc_id"]]
+                    generation = type(generation)(answer_text, "stub", "deterministic-extractive-stub", generation.latency_ms, "grounding_rejected")
         output = guard_output(answer_text, evidence, source_ids,
                               allowed_source_ids=set(self.stack.doc_by_id))
         if not is_stub_request and ranked and (output["refused"] or not output["grounded"]):
+            self.last_generation_audit["rejection"] = "output_guard_rejected"
             # A generated answer can fail the final PII/link/grounding guard even
             # after citation checks. Recover with the already retrieved policy
             # text; only return a refusal if that extractive answer also fails.
@@ -256,6 +339,12 @@ class SupportAssistant:
                     answer_text, "stub", "deterministic-extractive-stub",
                     generation.latency_ms, "generated_answer_rejected",
                 )
+        if generation.provider == "local_qwen":
+            self.last_generation_audit.setdefault("answer_mode", "qwen_direct_grounded_answer")
+            self.last_generation_audit["phase"] = "accepted"
+        else:
+            self.last_generation_audit["answer_mode"] = "deterministic_extractive_fallback"
+            self.last_generation_audit["phase"] = "fallback"
         return self._result(output["answer"], output["refused"], output["sources"], {
                     "input": guard.to_dict(), "threshold": {
                         "score": similarity, "minimum": self.threshold, "passed": True,

@@ -237,10 +237,75 @@ class PartDTests(unittest.TestCase):
         self.assertFalse(result["fallback_used"])
         self.assertEqual(result["sources"], ["ZPOL-RF-02"])
         self.assertIn("[ZPOL-RF-02]", result["answer"])
+        self.assertIsNone(assistant.last_generation_audit["candidate"])
         generation.assert_called_once()
         messages = generation.call_args.args[0]
         self.assertIn(policy["indexed_text"], messages[0]["content"])
+        self.assertIn("Return only that ID", messages[0]["content"])
+        for other in self.docs:
+            if other["doc_id"] != policy["doc_id"]:
+                self.assertNotIn(other["indexed_text"], messages[0]["content"])
         self.assertIn(question, messages[0]["content"])
+
+    def test_qwen_policy_id_selection_renders_exact_retrieved_policy(self):
+        question = "How long until my cancelled order's money comes back?"
+        policy = next(doc for doc in self.docs if doc["doc_id"] == "ZPOL-RF-02")
+        assistant = SupportAssistant(self.stack, threshold=0.30, best_method="dense")
+        with patch.dict(os.environ, {"LOCAL_QWEN_ENABLED": "1"}), patch(
+            "src.rag_pipeline.generate",
+            return_value=GenResult("[ZPOL-RF-02]", "local_qwen", "Qwen/Qwen2.5-0.5B-Instruct", 8.0),
+        ):
+            result = assistant.answer(question, provider="local_qwen")
+        self.assertFalse(result["refused"])
+        self.assertEqual(result["provider_used"], "local_qwen")
+        self.assertFalse(result["fallback_used"])
+        self.assertEqual(result["sources"], ["ZPOL-RF-02"])
+        self.assertIn(policy["text"], result["answer"])
+        self.assertEqual(assistant.last_generation_audit["answer_mode"], "qwen_policy_id_selection")
+
+    def test_qwen_exact_policy_fragment_resolves_to_full_saved_sentence(self):
+        question = "On which weekday do partners receive payouts?"
+        policy = next(doc for doc in self.docs if doc["doc_id"] == "ZPOL-RP-09")
+        assistant = SupportAssistant(self.stack, threshold=0.30, best_method="dense")
+        with patch.dict(os.environ, {"LOCAL_QWEN_ENABLED": "1"}), patch(
+            "src.rag_pipeline.generate",
+            return_value=GenResult("Tuesday", "local_qwen", "Qwen/Qwen2.5-0.5B-Instruct", 8.0),
+        ):
+            result = assistant.answer(question, provider="local_qwen")
+        self.assertFalse(result["refused"])
+        self.assertEqual(result["sources"], ["ZPOL-RP-09"])
+        self.assertIn(policy["text"], result["answer"])
+        self.assertEqual(assistant.last_generation_audit["answer_mode"], "qwen_policy_excerpt_selection")
+
+    def test_qwen_selection_cannot_choose_a_policy_outside_its_context(self):
+        question = "How long until my cancelled order's money comes back?"
+        assistant = SupportAssistant(self.stack, threshold=0.30, best_method="dense")
+        with patch.dict(os.environ, {"LOCAL_QWEN_ENABLED": "1"}), patch(
+            "src.rag_pipeline.generate",
+            return_value=GenResult("[ZPOL-RP-09]", "local_qwen", "Qwen/Qwen2.5-0.5B-Instruct", 8.0),
+        ):
+            result = assistant.answer(question, provider="local_qwen")
+        self.assertFalse(result["refused"])
+        self.assertTrue(result["fallback_used"])
+        self.assertEqual(result["sources"], ["ZPOL-RF-02"])
+        self.assertEqual(assistant.last_generation_audit["answer_mode"], "deterministic_extractive_fallback")
+
+    def test_exact_policy_id_question_uses_saved_text_without_qwen(self):
+        question = "What does ZPOL-GC-04 say?"
+        policy = next(doc for doc in self.docs if doc["doc_id"] == "ZPOL-GC-04")
+        assistant = SupportAssistant(self.stack, threshold=0.45, best_method="dense")
+        with patch.dict(os.environ, {"LOCAL_QWEN_ENABLED": "1"}), patch(
+            "src.rag_pipeline.generate",
+            return_value=GenResult("", "local_qwen", "Qwen/Qwen2.5-0.5B-Instruct", 8.0),
+        ) as generation:
+            result = assistant.answer(question, provider="local_qwen")
+        self.assertFalse(result["refused"])
+        self.assertEqual(result["provider_used"], "local_saved")
+        self.assertFalse(result["fallback_used"])
+        self.assertEqual(result["sources"], ["ZPOL-GC-04"])
+        self.assertIn(policy["text"], result["answer"])
+        self.assertEqual(assistant.last_generation_audit["answer_mode"], "exact_policy_id_lookup")
+        generation.assert_not_called()
 
     def test_rejected_local_answer_uses_grounded_extractive_recovery(self):
         question = "How do I get a refund for an order cancelled before acceptance?"

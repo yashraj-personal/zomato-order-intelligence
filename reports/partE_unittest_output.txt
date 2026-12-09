@@ -16,6 +16,7 @@ test_chroma_cosine_metadata_persistence_and_upsert (test_partD.PartDTests.test_c
 test_dense_bm25_hybrid_rrf_and_crossencoder_fallback (test_partD.PartDTests.test_dense_bm25_hybrid_rrf_and_crossencoder_fallback) ... ok
 test_embeddings_dimension_finiteness_norm_and_oov (test_partD.PartDTests.test_embeddings_dimension_finiteness_norm_and_oov) ... ok
 test_enabled_local_qwen_receives_retrieved_context (test_partD.PartDTests.test_enabled_local_qwen_receives_retrieved_context) ... ok
+test_exact_policy_id_question_uses_saved_text_without_qwen (test_partD.PartDTests.test_exact_policy_id_question_uses_saved_text_without_qwen) ... ok
 test_grounding_requires_exact_duration_and_currency_spans (test_partD.PartDTests.test_grounding_requires_exact_duration_and_currency_spans) ... ok
 test_harmful_content_policy (test_partD.PartDTests.test_harmful_content_policy) ... ok
 test_hit_rate_and_mrr_calculation (test_partD.PartDTests.test_hit_rate_and_mrr_calculation) ... ok
@@ -23,6 +24,9 @@ test_input_guard_attacks_rephrasings_and_benign_triggers (test_partD.PartDTests.
 test_oos_file_and_threshold_domain_counts (test_partD.PartDTests.test_oos_file_and_threshold_domain_counts) ... ok
 test_output_grounding_refusal_and_source_validation (test_partD.PartDTests.test_output_grounding_refusal_and_source_validation) ... ok
 test_output_guard_masks_and_removes_links (test_partD.PartDTests.test_output_guard_masks_and_removes_links) ... ok
+test_qwen_exact_policy_fragment_resolves_to_full_saved_sentence (test_partD.PartDTests.test_qwen_exact_policy_fragment_resolves_to_full_saved_sentence) ... ok
+test_qwen_policy_id_selection_renders_exact_retrieved_policy (test_partD.PartDTests.test_qwen_policy_id_selection_renders_exact_retrieved_policy) ... ok
+test_qwen_selection_cannot_choose_a_policy_outside_its_context (test_partD.PartDTests.test_qwen_selection_cannot_choose_a_policy_outside_its_context) ... ok
 test_rag_answer_and_injection_refusal (test_partD.PartDTests.test_rag_answer_and_injection_refusal) ... ok
 test_recursive_chunking_measured_documents (test_partD.PartDTests.test_recursive_chunking_measured_documents) ... ok
 test_rejected_local_answer_uses_grounded_extractive_recovery (test_partD.PartDTests.test_rejected_local_answer_uses_grounded_extractive_recovery) ... ok
@@ -31,6 +35,6 @@ test_ticket_schema_and_exact_sample (test_partD.PartDTests.test_ticket_schema_an
 test_generator_is_deterministic_in_clean_directories (test_reproducibility.GeneratorReproducibilityTests.test_generator_is_deterministic_in_clean_directories) ... ok
 
 ----------------------------------------------------------------------
-Ran 31 tests in 7.510s
+Ran 35 tests in 21.837s
 
 OK

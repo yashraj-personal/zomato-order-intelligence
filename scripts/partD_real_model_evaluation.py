@@ -126,7 +126,8 @@ def build_report(ticket: dict, triage: dict, ranks: list[dict], metrics: dict, b
                  latency_summary: dict, threshold_rows: list[dict], threshold: float, answered_tfidf_030: int,
                  golden_runs: list[dict], judge_means: dict, judge_fallback_count: int,
                  failures: dict, stack: RetrievalStack, qwen_available: bool,
-                 qwen_weights_present: bool, available_memory: int | None) -> str:
+                 qwen_weights_present: bool, available_memory: int | None,
+                 qwen_generation_audit: list[dict]) -> str:
     complete_real_models = qwen_available and isinstance(stack.embedding_provider, MiniLMEmbeddingProvider) and stack.cross_encoder_available
     memory_description = (f"{available_memory / 1024**3:.2f} GiB currently available; minimum {MIN_AVAILABLE_MEMORY_BYTES / 1024**3:.0f} GiB."
                           if available_memory is not None else "Available physical memory could not be read; the loader attempts the local model and falls back on load failure.")
@@ -170,6 +171,14 @@ def build_report(ticket: dict, triage: dict, ranks: list[dict], metrics: dict, b
     for row in threshold_rows:
         lines.append(f"| {row['threshold']:.2f} | {row['golden_answered']}/16 | {row['golden_wrong_source']}/16 | {row['golden_refused']}/16 | {row['oos_refused']}/8 | {row['combined_rate']:.4f} |")
     lines += ["", f"Selected threshold: **{threshold:.2f}**. With TF-IDF and threshold 0.30, {answered_tfidf_030}/16 golden questions meet the dense-similarity gate.", "",
+              "## Grounded answer generation", "",
+              "Qwen selects a policy ID from the single retrieved policy shown in its prompt. The application then renders that policy's saved text verbatim. Exact policy-ID questions bypass model generation and return the matched saved text directly. Exact policy fragments can resolve to a saved policy only when they occur in exactly one prompted source. Other outputs use the deterministic extractive fallback; model-authored citations and unsupported answer text are not trusted.", ""]
+    mode_counts = {mode: sum(row.get("answer_mode") == mode for row in qwen_generation_audit) for mode in (
+        "qwen_direct_grounded_answer", "qwen_policy_id_selection", "qwen_policy_excerpt_selection",
+        "exact_policy_id_lookup", "deterministic_extractive_fallback",
+    )}
+    lines += [
+        f"Direct grounded Qwen answers: {mode_counts['qwen_direct_grounded_answer']}/16; policy-ID selections rendered from saved text: {mode_counts['qwen_policy_id_selection']}/16; exact policy-fragment resolutions: {mode_counts['qwen_policy_excerpt_selection']}/16; exact policy-ID lookups served from saved text: {mode_counts['exact_policy_id_lookup']}/16; deterministic fallbacks: {mode_counts['deterministic_extractive_fallback']}/16.", "",
               "## Golden answers and question-specific failure analysis", "", "| # | Question | Expected | Retrieved source | Refused | Provider |", "|---:|---|---|---|---:|---|"]
     for row in golden_runs:
         lines.append(f"| {row['index']} | {md(row['question'])} | {row['expected_doc_id']} | {', '.join(row['result']['sources']) or 'none'} | {row['result']['refused']} | {row['result']['provider_used']} |")
@@ -313,14 +322,21 @@ def main() -> None:
         not (result := assistant_at_030.answer(item["question"]))["refused"]
         and item["expected_doc_id"] in result["sources"] for item in golden
     )
-    assistant = SupportAssistant(stack, threshold=selected_threshold, best_method=best_method)
+    assistant = SupportAssistant(stack, threshold=selected_threshold, best_method=best_method,
+                                 capture_generation_candidates=True)
     doc_by_id = {row["doc_id"]: row for row in documents}
     golden_runs = []
+    qwen_generation_audit = []
     judge_rows = []
     judge_fallback_count = 0
     failures = {name: [] for name in ("input_guard", "similarity_threshold", "retrieval_expected_doc_missing_top3", "generation_provider_fallback", "output_grounding", "answer_not_expected_source")}
     for index, item in enumerate(golden, 1):
         result = assistant.answer(item["question"], provider="local_qwen" if qwen_available else "stub")
+        qwen_generation_audit.append({
+            "index": index,
+            "question": item["question"],
+            **assistant.last_generation_audit,
+        })
         result["correct_expected_source"] = bool(
             not result["refused"] and item["expected_doc_id"] in result["sources"]
         )
@@ -352,7 +368,7 @@ def main() -> None:
 
     report = build_report(ticket, triage, ranks, metrics, best_method, latency_summary, threshold_rows, selected_threshold,
                           answered_tfidf_030, golden_runs, judge_means, judge_fallback_count, failures, stack,
-                          qwen_available, qwen_weights_present, available_memory)
+                          qwen_available, qwen_weights_present, available_memory, qwen_generation_audit)
     settings = {
         "selected_threshold": selected_threshold,
         "best_retriever": best_method,
@@ -375,10 +391,22 @@ def main() -> None:
             "wrong_source_answers": sum(not row["result"]["refused"] and not row["result"]["correct_expected_source"] for row in golden_runs),
         },
         "qwen_generated_grounded_answers": sum(
-            row["result"]["provider_used"] == "local_qwen" and not row["result"]["fallback_used"]
-            for row in golden_runs
+            row.get("answer_mode") == "qwen_direct_grounded_answer" for row in qwen_generation_audit
         ),
-        "grounded_answer_fallbacks": sum(bool(row["result"]["fallback_used"]) for row in golden_runs),
+        "qwen_policy_id_selected_answers": sum(
+            row.get("answer_mode") == "qwen_policy_id_selection" for row in qwen_generation_audit
+        ),
+        "qwen_policy_excerpt_resolved_answers": sum(
+            row.get("answer_mode") == "qwen_policy_excerpt_selection" for row in qwen_generation_audit
+        ),
+        "exact_policy_id_lookup_answers": sum(
+            row.get("answer_mode") == "exact_policy_id_lookup" for row in qwen_generation_audit
+        ),
+        "grounded_answer_fallbacks": sum(
+            row.get("answer_mode") == "deterministic_extractive_fallback" for row in qwen_generation_audit
+        ),
+        "judge_overlap_fallbacks": judge_fallback_count,
+        "qwen_generation_audit": qwen_generation_audit,
         "selected_threshold_metrics": next(row for row in threshold_rows if row["threshold"] == selected_threshold),
         "ticket_triage": {
             "sample_size": ticket["sample_size"],

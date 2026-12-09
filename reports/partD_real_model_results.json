@@ -5,7 +5,7 @@
   "embedding_dimension": 384,
   "qwen_available": true,
   "qwen_weights_present": true,
-  "available_memory_bytes": 9931468800,
+  "available_memory_bytes": 6611320832,
   "minimum_available_memory_bytes": 4294967296,
   "qwen_fallback_reason": null,
   "complete_real_models": true,
@@ -43,32 +43,197 @@
   },
   "retrieval_latency_ms": {
     "dense": {
-      "mean_ms": 7.501999999931286,
-      "p50_ms": 7.213749999664287,
-      "p95_ms": 8.893674999853829
+      "mean_ms": 30.996243750109898,
+      "p50_ms": 29.9102000003586,
+      "p95_ms": 38.72207500035074
     },
     "bm25": {
-      "mean_ms": 0.11495625011548327,
-      "p50_ms": 0.10805000056279823,
-      "p95_ms": 0.15730000041003223
+      "mean_ms": 0.3975937499944848,
+      "p50_ms": 0.33905000009326614,
+      "p95_ms": 0.7168999995883496
     },
     "hybrid": {
-      "mean_ms": 6.608000000028369,
-      "p50_ms": 6.45940000003975,
-      "p95_ms": 8.494299999938448
+      "mean_ms": 32.00730625007964,
+      "p50_ms": 25.561349999861704,
+      "p95_ms": 56.31682500052193
     },
     "cross_encoder": {
-      "mean_ms": 46.14333125005032,
-      "p50_ms": 45.41915000027075,
-      "p95_ms": 57.97237500019037
+      "mean_ms": 186.26719375004086,
+      "p50_ms": 159.1013499996734,
+      "p95_ms": 327.4035750000621
     }
   },
   "golden_answer_quality": {
     "correct_source_answers": 16,
     "wrong_source_answers": 0
   },
-  "qwen_generated_grounded_answers": 4,
-  "grounded_answer_fallbacks": 12,
+  "qwen_generated_grounded_answers": 1,
+  "qwen_policy_id_selected_answers": 12,
+  "qwen_policy_excerpt_resolved_answers": 1,
+  "grounded_answer_fallbacks": 1,
+  "qwen_generation_audit": [
+    {
+      "index": 1,
+      "question": "I never received the paneer roll I paid for, can I get compensated?",
+      "phase": "accepted",
+      "provider_returned": "local_qwen",
+      "model": "qwen2.5-0.5b-instruct",
+      "error": null,
+      "candidate": "ZPOL-RF-01",
+      "answer_mode": "qwen_policy_id_selection"
+    },
+    {
+      "index": 2,
+      "question": "How long until my cancelled order's money comes back?",
+      "phase": "accepted",
+      "provider_returned": "local_qwen",
+      "model": "qwen2.5-0.5b-instruct",
+      "error": null,
+      "candidate": "5 to 7 working days",
+      "answer_mode": "qwen_direct_grounded_answer"
+    },
+    {
+      "index": 3,
+      "question": "The restaurant already started cooking and I cancelled, what do I get back?",
+      "phase": "accepted",
+      "provider_returned": "local_qwen",
+      "model": "qwen2.5-0.5b-instruct",
+      "error": null,
+      "candidate": "ZPOL-RF-03",
+      "answer_mode": "qwen_policy_id_selection"
+    },
+    {
+      "index": 4,
+      "question": "My food came 40 minutes later than promised, do I get anything?",
+      "phase": "accepted",
+      "provider_returned": "local_qwen",
+      "model": "qwen2.5-0.5b-instruct",
+      "error": null,
+      "candidate": "ZPOL-DL-01",
+      "answer_mode": "qwen_policy_id_selection"
+    },
+    {
+      "index": 5,
+      "question": "The delivery partner is not picking up calls",
+      "phase": "accepted",
+      "provider_returned": "local_qwen",
+      "model": "qwen2.5-0.5b-instruct",
+      "error": null,
+      "candidate": "ZPOL-DL-02",
+      "answer_mode": "qwen_policy_id_selection"
+    },
+    {
+      "index": 6,
+      "question": "UPI debited my bank but there is no order in the app",
+      "phase": "accepted",
+      "provider_returned": "local_qwen",
+      "model": "qwen2.5-0.5b-instruct",
+      "error": null,
+      "candidate": "ZPOL-PY-01",
+      "answer_mode": "qwen_policy_id_selection"
+    },
+    {
+      "index": 7,
+      "question": "Can I pay cash on delivery for a 5,000 rupee order?",
+      "phase": "accepted",
+      "provider_returned": "local_qwen",
+      "model": "qwen2.5-0.5b-instruct",
+      "error": null,
+      "candidate": "ZPOL-PY-02",
+      "answer_mode": "qwen_policy_id_selection"
+    },
+    {
+      "index": 8,
+      "question": "How do I delete my account and how long does it take?",
+      "phase": "accepted",
+      "provider_returned": "local_qwen",
+      "model": "qwen2.5-0.5b-instruct",
+      "error": null,
+      "candidate": "ZPOL-AC-01",
+      "answer_mode": "qwen_policy_id_selection"
+    },
+    {
+      "index": 9,
+      "question": "How can I change the mobile number linked to my profile?",
+      "phase": "accepted",
+      "provider_returned": "local_qwen",
+      "model": "qwen2.5-0.5b-instruct",
+      "error": null,
+      "candidate": "ZPOL-AC-02",
+      "answer_mode": "qwen_policy_id_selection"
+    },
+    {
+      "index": 10,
+      "question": "The dal was spoiled, until when can I complain?",
+      "phase": "accepted",
+      "provider_returned": "local_qwen",
+      "model": "qwen2.5-0.5b-instruct",
+      "error": null,
+      "candidate": "ZPOL-QL-01",
+      "answer_mode": "qwen_policy_id_selection"
+    },
+    {
+      "index": 11,
+      "question": "I am allergic to peanuts, can the kitchen be told?",
+      "phase": "accepted",
+      "provider_returned": "local_qwen",
+      "model": "qwen2.5-0.5b-instruct",
+      "error": null,
+      "candidate": "ZPOL-QL-02",
+      "answer_mode": "qwen_policy_id_selection"
+    },
+    {
+      "index": 12,
+      "question": "I have two coupon codes, can both be applied to one order?",
+      "phase": "accepted",
+      "provider_returned": "local_qwen",
+      "model": "qwen2.5-0.5b-instruct",
+      "error": null,
+      "candidate": "ZPOL-PR-01",
+      "answer_mode": "qwen_policy_id_selection"
+    },
+    {
+      "index": 13,
+      "question": "What does ZPOL-GC-04 say?",
+      "phase": "accepted",
+      "provider_returned": "local_saved",
+      "model": "exact-policy-id-lookup",
+      "error": null,
+      "candidate": null,
+      "answer_mode": "exact_policy_id_lookup"
+    },
+    {
+      "index": 14,
+      "question": "Which form is used for ZF-330 disputes?",
+      "phase": "accepted",
+      "provider_returned": "local_qwen",
+      "model": "qwen2.5-0.5b-instruct",
+      "error": null,
+      "candidate": "ZF-330",
+      "answer_mode": "qwen_policy_excerpt_selection"
+    },
+    {
+      "index": 15,
+      "question": "On which weekday do partners receive payouts?",
+      "phase": "fallback",
+      "provider_returned": "local_qwen",
+      "model": "qwen2.5-0.5b-instruct",
+      "error": null,
+      "candidate": "TREAT-POLICY-ZPOL-RP-09",
+      "rejection": "unsupported_numeric_claim",
+      "answer_mode": "deterministic_extractive_fallback"
+    },
+    {
+      "index": 16,
+      "question": "Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away?",
+      "phase": "accepted",
+      "provider_returned": "local_qwen",
+      "model": "qwen2.5-0.5b-instruct",
+      "error": null,
+      "candidate": "ZPOL-PR-02",
+      "answer_mode": "qwen_policy_id_selection"
+    }
+  ],
   "selected_threshold_metrics": {
     "threshold": 0.45,
     "golden_answered": 16,
@@ -293,5 +458,7 @@
         ]
       }
     }
-  }
+  },
+  "exact_policy_id_lookup_answers": 1,
+  "judge_overlap_fallbacks": 16
 }

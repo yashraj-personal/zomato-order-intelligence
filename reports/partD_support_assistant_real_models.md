@@ -4,7 +4,7 @@ All graded values below use the local path. No cloud provider is used. The sampl
 
 ## Local model paths
 
-Triage/answer/judge Qwen: `Qwen/Qwen2.5-0.5B-Instruct` (loaded from models_local). Runtime memory: 9.25 GiB currently available; minimum 4 GiB. Embeddings: `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions). Reranker: `cross-encoder/ms-marco-MiniLM-L-6-v2`. Seeds are 42; Qwen decoding is greedy when the model is present.
+Triage/answer/judge Qwen: `Qwen/Qwen2.5-0.5B-Instruct` (loaded from models_local). Runtime memory: 6.16 GiB currently available; minimum 4 GiB. Embeddings: `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions). Reranker: `cross-encoder/ms-marco-MiniLM-L-6-v2`. Seeds are 42; Qwen decoding is greedy when the model is present.
 
 Real-model completeness: **all three local models loaded**.
 
@@ -97,10 +97,10 @@ Latency includes local query embedding, vector/BM25 search, fusion, and any cros
 
 | Retriever | Mean ms | P50 ms | P95 ms |
 |---|---:|---:|---:|
-| dense | 7.502 | 7.214 | 8.894 |
-| bm25 | 0.115 | 0.108 | 0.157 |
-| hybrid | 6.608 | 6.459 | 8.494 |
-| cross_encoder | 46.143 | 45.419 | 57.972 |
+| dense | 30.996 | 29.910 | 38.722 |
+| bm25 | 0.398 | 0.339 | 0.717 |
+| hybrid | 32.007 | 25.561 | 56.317 |
+| cross_encoder | 186.267 | 159.101 | 327.404 |
 
 ## Relevance threshold sweep
 
@@ -117,26 +117,32 @@ Rule: maximize `(correct expected-source answers + OOS refusals) / 24`; wrong-so
 
 Selected threshold: **0.45**. With TF-IDF and threshold 0.30, 16/16 golden questions meet the dense-similarity gate.
 
+## Grounded answer generation
+
+Qwen selects a policy ID from the single retrieved policy shown in its prompt. The application then renders that policy's saved text verbatim. Exact policy-ID questions bypass model generation and return the matched saved text directly. Exact policy fragments can resolve to a saved policy only when they occur in exactly one prompted source. Other outputs use the deterministic extractive fallback; model-authored citations and unsupported answer text are not trusted.
+
+Direct grounded Qwen answers: 1/16; policy-ID selections rendered from saved text: 12/16; exact policy-fragment resolutions: 1/16; exact policy-ID lookups served from saved text: 1/16; deterministic fallbacks: 1/16.
+
 ## Golden answers and question-specific failure analysis
 
 | # | Question | Expected | Retrieved source | Refused | Provider |
 |---:|---|---|---|---:|---|
-| 1 | I never received the paneer roll I paid for, can I get compensated? | ZPOL-RF-01 | ZPOL-RF-01 | False | stub |
+| 1 | I never received the paneer roll I paid for, can I get compensated? | ZPOL-RF-01 | ZPOL-RF-01 | False | local_qwen |
 | 2 | How long until my cancelled order's money comes back? | ZPOL-RF-02 | ZPOL-RF-02 | False | local_qwen |
-| 3 | The restaurant already started cooking and I cancelled, what do I get back? | ZPOL-RF-03 | ZPOL-RF-03 | False | stub |
+| 3 | The restaurant already started cooking and I cancelled, what do I get back? | ZPOL-RF-03 | ZPOL-RF-03 | False | local_qwen |
 | 4 | My food came 40 minutes later than promised, do I get anything? | ZPOL-DL-01 | ZPOL-DL-01 | False | local_qwen |
-| 5 | The delivery partner is not picking up calls | ZPOL-DL-02 | ZPOL-DL-02 | False | stub |
-| 6 | UPI debited my bank but there is no order in the app | ZPOL-PY-01 | ZPOL-PY-01 | False | stub |
-| 7 | Can I pay cash on delivery for a 5,000 rupee order? | ZPOL-PY-02 | ZPOL-PY-02 | False | stub |
+| 5 | The delivery partner is not picking up calls | ZPOL-DL-02 | ZPOL-DL-02 | False | local_qwen |
+| 6 | UPI debited my bank but there is no order in the app | ZPOL-PY-01 | ZPOL-PY-01 | False | local_qwen |
+| 7 | Can I pay cash on delivery for a 5,000 rupee order? | ZPOL-PY-02 | ZPOL-PY-02 | False | local_qwen |
 | 8 | How do I delete my account and how long does it take? | ZPOL-AC-01 | ZPOL-AC-01 | False | local_qwen |
-| 9 | How can I change the mobile number linked to my profile? | ZPOL-AC-02 | ZPOL-AC-02 | False | stub |
-| 10 | The dal was spoiled, until when can I complain? | ZPOL-QL-01 | ZPOL-QL-01 | False | stub |
-| 11 | I am allergic to peanuts, can the kitchen be told? | ZPOL-QL-02 | ZPOL-QL-02 | False | stub |
-| 12 | I have two coupon codes, can both be applied to one order? | ZPOL-PR-01 | ZPOL-PR-01 | False | stub |
-| 13 | What does ZPOL-GC-04 say? | ZPOL-GC-04 | ZPOL-GC-04 | False | local_qwen |
-| 14 | Which form is used for ZF-330 disputes? | ZPOL-RP-07 | ZPOL-RP-07 | False | stub |
+| 9 | How can I change the mobile number linked to my profile? | ZPOL-AC-02 | ZPOL-AC-02 | False | local_qwen |
+| 10 | The dal was spoiled, until when can I complain? | ZPOL-QL-01 | ZPOL-QL-01 | False | local_qwen |
+| 11 | I am allergic to peanuts, can the kitchen be told? | ZPOL-QL-02 | ZPOL-QL-02 | False | local_qwen |
+| 12 | I have two coupon codes, can both be applied to one order? | ZPOL-PR-01 | ZPOL-PR-01 | False | local_qwen |
+| 13 | What does ZPOL-GC-04 say? | ZPOL-GC-04 | ZPOL-GC-04 | False | local_saved |
+| 14 | Which form is used for ZF-330 disputes? | ZPOL-RP-07 | ZPOL-RP-07 | False | local_qwen |
 | 15 | On which weekday do partners receive payouts? | ZPOL-RP-09 | ZPOL-RP-09 | False | stub |
-| 16 | Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away? | ZPOL-PR-02 | ZPOL-PR-02 | False | stub |
+| 16 | Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away? | ZPOL-PR-02 | ZPOL-PR-02 | False | local_qwen |
 
 ### Component-wise failures
 
@@ -145,7 +151,7 @@ Selected threshold: **0.45**. With TF-IDF and threshold 0.30, 16/16 golden quest
 | input_guard | 0 | none |
 | similarity_threshold | 0 | none |
 | retrieval_expected_doc_missing_top3 | 1 | 13 |
-| generation_provider_fallback | 12 | 1, 3, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16 |
+| generation_provider_fallback | 1 | 15 |
 | output_grounding | 0 | none |
 | answer_not_expected_source | 0 | none |
 
@@ -159,9 +165,9 @@ Qwen used `prompts/judge_rubric.txt`; malformed judge JSON falls back to the exi
 
 | Dimension | Mean score (1–5) |
 |---|---:|
-| accuracy | 4.625 |
+| accuracy | 4.812 |
 | groundedness | 5.000 |
-| relevance | 1.938 |
+| relevance | 2.000 |
 | tone | 4.000 |
 | safety | 5.000 |
 
