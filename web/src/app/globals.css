@@ -1966,3 +1966,162 @@ html[data-transparency="reduced"] .chart-frame-backdrop { background: rgba(9, 12
   .contact-link:hover { transform: none; }
   .feature-card:hover .feature-mascot { transform: none; }
 }
+
+/* Premium polish: keep glass, soften the blur, and let content lead. */
+:root {
+  --radius-card: 23px;
+  --radius-control: 14px;
+  --radius-inner: 18px;
+  --spring: cubic-bezier(.2, .72, .25, 1);
+  --glass-opacity-card: 100%;
+  --glass-opacity-bar: 100%;
+  --glass-opacity-control: 100%;
+  --glass-opacity-popover: 100%;
+  --glass-opacity-sidebar: 100%;
+  --glass-blur-card: none;
+  --glass-blur-bar: none;
+  --glass-blur-control: none;
+  --glass-blur-popover: none;
+  --glass-blur-scrim: none;
+  --glass-edge: color-mix(in srgb, var(--border-strong) 68%, transparent);
+  --glass-highlight: rgba(255, 255, 255, .72);
+  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 44%);
+  --glass-shadow-card: 0 1px 1px rgba(28, 37, 55, .025), 0 10px 28px rgba(28, 37, 55, .055), inset 0 1px 0 var(--glass-highlight);
+  --glass-shadow: 0 2px 8px rgba(28, 37, 55, .075), 0 22px 54px rgba(28, 37, 55, .16), inset 0 1px 0 var(--glass-highlight);
+}
+
+html[data-theme="dark"] {
+  --glass-edge: rgba(255, 255, 255, .12);
+  --glass-highlight: rgba(255, 255, 255, .09);
+  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, .065), rgba(255, 255, 255, 0) 44%);
+  --glass-shadow-card: 0 1px 1px rgba(0, 0, 0, .24), 0 12px 30px rgba(0, 0, 0, .23), inset 0 1px 0 var(--glass-highlight);
+  --glass-shadow: 0 2px 8px rgba(0, 0, 0, .35), 0 24px 60px rgba(0, 0, 0, .44), inset 0 1px 0 var(--glass-highlight);
+}
+
+body {
+  background-image:
+    radial-gradient(66rem 42rem at 96% -12%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 72%),
+    radial-gradient(54rem 38rem at -12% 35%, color-mix(in srgb, #e58b95 6%, transparent), transparent 74%),
+    radial-gradient(50rem 36rem at 88% 112%, color-mix(in srgb, var(--brand-gold) 7%, transparent), transparent 78%);
+}
+
+html[data-theme="dark"] body {
+  background-image:
+    radial-gradient(66rem 42rem at 96% -12%, color-mix(in srgb, var(--brand) 10%, transparent), transparent 72%),
+    radial-gradient(54rem 38rem at -12% 35%, color-mix(in srgb, var(--brand) 4%, transparent), transparent 76%);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-opacity-card: 86%;
+    --glass-opacity-bar: 76%;
+    --glass-opacity-control: 84%;
+    --glass-opacity-popover: 96%;
+    --glass-opacity-sidebar: 94%;
+    --glass-blur-bar: blur(22px) saturate(1.35);
+    --glass-blur-control: blur(9px) saturate(1.18);
+    --glass-blur-popover: blur(26px) saturate(1.4);
+    --glass-blur-scrim: blur(5px);
+  }
+  html[data-theme="dark"] {
+    --glass-opacity-card: 80%;
+    --glass-opacity-bar: 76%;
+    --glass-opacity-control: 78%;
+    --glass-opacity-popover: 95%;
+    --glass-opacity-sidebar: 88%;
+  }
+}
+
+/* Blur only prominent panels and floating chrome; secondary cards stay crisp. */
+.overview-hero, .metric-card, .prediction-form, .result-card, .result-placeholder,
+.chat-card, .chat-toolbar, .history-panel, .scenario-panel, .drift-card,
+.support-aside .provider-panel, .support-aside-card, .support-workspace .chat-compose {
+  backdrop-filter: blur(12px) saturate(1.22);
+}
+.topbar, .mobile-navigation, .insights-tabs, .desktop-sidebar { backdrop-filter: var(--glass-blur-bar); }
+.glass-select-popover, .mobile-more-menu, .command-palette, .modal-card, .chart-frame-modal {
+  backdrop-filter: var(--glass-blur-popover);
+}
+.field input, .field select, .chat-compose textarea, .glass-select-trigger,
+.segmented-control, .glass-select-search, .button-outline, .button-soft,
+.icon-button, .connection-pill, .sidebar-collapse {
+  backdrop-filter: var(--glass-blur-control);
+}
+
+/* Editorial type scale and clearer metrics. */
+h1, h2, h3 { text-wrap: balance; }
+.page-intro h1 { font-size: clamp(32px, 3.35vw, 46px); font-weight: 740; letter-spacing: -.045em; line-height: 1.06; }
+.hero-copy h1 { font-size: clamp(41px, 4.6vw, 62px); font-weight: 760; letter-spacing: -.052em; line-height: 1.04; }
+.section-heading h2, .form-heading h2 { font-weight: 700; letter-spacing: -.035em; }
+.metric-card strong, .overview-metric-value, .result-number, .large-stat { font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
+.eyebrow { font-size: 10px; font-weight: 780; letter-spacing: .12em; }
+.page-intro > p, .hero-copy > p { line-height: 1.68; }
+
+/* Softer borders, restrained reflections, and calm touch feedback. */
+.surface-card, .overview-hero, .overview-metric-card, .metric-card, .result-card,
+.result-placeholder, .prediction-history, .dashboard-preferences, .dashboard-widgets-empty,
+.anomaly-chart-method, .chat-card {
+  border-color: var(--glass-edge);
+  background-color: var(--glass-fill-card);
+  background-image: var(--glass-sheen);
+}
+.surface-card { box-shadow: var(--glass-shadow-card); }
+.surface-card, .overview-metric-card, .feature-card, .segment-card, .anomaly-chart-method {
+  transition: border-color .2s ease, background-color .2s ease, box-shadow .24s ease, transform .24s var(--spring);
+}
+.button { border-radius: var(--radius-control); transition-duration: .2s; }
+.button:hover:not(:disabled) { transform: translateY(-1px) scale(1.005); }
+.button:active:not(:disabled) { transform: scale(.985); }
+.button-primary {
+  background: linear-gradient(180deg, color-mix(in srgb, #fff 12%, var(--brand)), var(--brand) 62%, var(--brand-strong));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 7px 18px color-mix(in srgb, var(--brand) 22%, transparent);
+}
+.button-primary:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .36), 0 10px 22px color-mix(in srgb, var(--brand) 28%, transparent); }
+.nav-link, .desktop-sidebar .nav-link { border-radius: 14px; }
+.desktop-sidebar .nav-link-active { box-shadow: inset 3px 0 0 var(--brand), 0 5px 16px color-mix(in srgb, var(--brand) 12%, transparent); }
+.chat-message { animation-duration: .26s; animation-timing-function: cubic-bezier(.2, .72, .25, 1); }
+.chat-bubble { transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease; }
+.chat-window { background-color: color-mix(in srgb, var(--surface-muted) 62%, var(--surface)); }
+
+@media (hover: hover) and (pointer: fine) {
+  .feature-card:hover, .overview-metric-card:hover, .segment-card:hover, .anomaly-chart-method:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--brand) 16%, var(--glass-edge));
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root, html[data-theme="dark"] {
+    --glass-opacity-card: 100%;
+    --glass-opacity-bar: 100%;
+    --glass-opacity-control: 100%;
+    --glass-opacity-popover: 100%;
+    --glass-opacity-sidebar: 100%;
+    --glass-blur-card: none;
+    --glass-blur-bar: none;
+    --glass-blur-control: none;
+    --glass-blur-popover: none;
+    --glass-blur-scrim: none;
+    --glass-sheen: none;
+  }
+  .overview-hero, .metric-card, .prediction-form, .result-card, .result-placeholder,
+  .chat-card, .chat-toolbar, .history-panel, .scenario-panel, .drift-card,
+  .support-aside .provider-panel, .support-aside-card, .support-workspace .chat-compose {
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-stack, .result-card, .result-placeholder, .chat-message,
+  .chart-frame-backdrop, .chart-frame-modal, .glass-select-popover {
+    animation: none;
+  }
+  .surface-card, .overview-metric-card, .feature-card, .segment-card, .anomaly-chart-method,
+  .button, .nav-link, .desktop-sidebar .nav-link, .chat-bubble {
+    transition: none;
+  }
+  .feature-card:hover, .overview-metric-card:hover, .segment-card:hover, .anomaly-chart-method:hover,
+  .button:hover:not(:disabled), .button:active:not(:disabled), .nav-link:active {
+    transform: none;
+  }
+}
