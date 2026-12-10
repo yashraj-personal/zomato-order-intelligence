@@ -1,6 +1,7 @@
 """Unit and integration tests for the Part D support assistant."""
 from __future__ import annotations
 import json, os, tempfile, unittest
+import gc
 from pathlib import Path
 import chromadb
 import numpy as np
@@ -46,7 +47,11 @@ class PartDTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls._cross_encoder_patch.stop()
+        del cls.stack
+        del cls.collection
         cls._client.close()
+        del cls._client
+        gc.collect()
         cls._temporary.cleanup()
 
     def test_ticket_schema_and_exact_sample(self):
