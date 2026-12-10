@@ -10,12 +10,26 @@ import type { CancellationResponse, ETAResponse, OrderPredictionRequest } from "
 import { localDateTimeValue, shortVersion, waitForMinimumLoadingTime } from "@/lib/format";
 import { createDefaultOrderValues, validateOrder, type FormErrors, type OrderFormValues } from "@/lib/validation";
 import restaurantData from "@/lib/restaurants.json" with { type: "json" };
+import { GlassSelect, type GlassSelectOption } from "@/components/ui/glass-select";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 
 type Mode = "eta" | "cancellation";
 type PredictionHistoryItem = { createdAt: string; request: OrderPredictionRequest; result: ETAResponse | CancellationResponse };
 type SampleRestaurant = { restaurant_id: number; cuisine: string; rating: number; avg_prep_min: number; price_tier: number };
 const sampleRestaurants = restaurantData as SampleRestaurant[];
-const restaurantGroups = [...new Set(sampleRestaurants.map((restaurant) => restaurant.cuisine))].sort();
+const restaurantOptions: GlassSelectOption[] = [...sampleRestaurants]
+  .sort((a, b) => a.cuisine.localeCompare(b.cuisine) || a.restaurant_id - b.restaurant_id)
+  .map((restaurant) => ({
+    value: String(restaurant.restaurant_id),
+    label: "#" + restaurant.restaurant_id + " · " + restaurant.cuisine,
+    description: "Rated " + restaurant.rating.toFixed(1) + " · " + restaurant.avg_prep_min.toFixed(1) + " min prep · price tier " + restaurant.price_tier,
+    group: restaurant.cuisine,
+    keywords: String(restaurant.restaurant_id),
+  }));
+const cityOptions: GlassSelectOption[] = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Pune"].map((city) => ({ value: city, label: city }));
+const weatherOptions = [{ value: "clear", label: "Clear" }, { value: "rain", label: "Rain" }, { value: "heavy_rain", label: "Heavy rain" }];
+const paymentOptions = [{ value: "upi", label: "UPI" }, { value: "card", label: "Card" }, { value: "cod", label: "Cash" }, { value: "wallet", label: "Wallet" }];
+const promoOptions = [{ value: "0", label: "No" }, { value: "1", label: "Yes" }];
 
 function FieldError({ children, id }: { children?: string; id: string }) {
   return children ? <small id={id} className="field-error" role="alert">{children}</small> : null;
@@ -25,7 +39,6 @@ export function PredictionForm({ mode }: { mode: Mode }) {
   const { apiBaseUrl, isOnline } = useAppContext();
   const [values, setValues] = useState<OrderFormValues>(createDefaultOrderValues);
   const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
-  const [restaurantQuery, setRestaurantQuery] = useState("");
   const [requestError, setRequestError] = useState("");
   const [result, setResult] = useState<ETAResponse | CancellationResponse | null>(null);
   const [resultRequest, setResultRequest] = useState<OrderPredictionRequest | null>(null);
@@ -108,7 +121,6 @@ export function PredictionForm({ mode }: { mode: Mode }) {
     requestController.current = null;
     setLoading(false);
     setValues({ ...createDefaultOrderValues(), order_ts: localDateTimeValue() });
-    setRestaurantQuery("");
     setFieldErrors({});
     setRequestError("");
     setResult(null);
@@ -154,14 +166,6 @@ export function PredictionForm({ mode }: { mode: Mode }) {
   const cancellationResult = result && !isEta ? result as CancellationResponse : null;
   const probability = cancellationResult ? cancellationResult.cancellation_probability * 100 : 0;
   const threshold = cancellationResult ? cancellationResult.threshold * 100 : 0;
-  const selectedRestaurant = sampleRestaurants.find((restaurant) => String(restaurant.restaurant_id) === values.restaurant_id);
-  const matchingRestaurants = sampleRestaurants.filter((restaurant) =>
-    String(restaurant.restaurant_id).includes(restaurantQuery.trim())
-    || restaurant.cuisine.toLowerCase().includes(restaurantQuery.trim().toLowerCase()));
-  const selectedOutsideFilter = selectedRestaurant && !matchingRestaurants.some((restaurant) => restaurant.restaurant_id === selectedRestaurant.restaurant_id);
-  const restaurantLabel = (restaurant: SampleRestaurant) =>
-    "#" + restaurant.restaurant_id + " · " + restaurant.cuisine + " · ★ " + restaurant.rating.toFixed(1)
-    + " · " + restaurant.avg_prep_min.toFixed(1) + " min prep · price tier " + restaurant.price_tier;
 
   return (
     <div className="prediction-layout">
@@ -173,50 +177,34 @@ export function PredictionForm({ mode }: { mode: Mode }) {
         <p className="form-intro">Use an order that reflects the situation you want to review. These inputs go to the saved model as entered.</p>
 
         <div className="form-grid">
-          <label className="field">
-            <span>Restaurant <em>choose a sample</em></span>
-            <input
-              id="restaurant-search"
-              type="search"
-              value={restaurantQuery}
-              onChange={(event) => setRestaurantQuery(event.target.value)}
-              placeholder="Filter by ID or cuisine"
-              aria-label="Filter sample restaurants by ID or cuisine"
-              autoComplete="off"
+          <div className="field field-wide">
+            <span id="restaurant-id-label">Restaurant <em>choose a sample</em></span>
+            <GlassSelect
+              id="restaurant-id"
+              labelId="restaurant-id-label"
+              value={values.restaurant_id}
+              options={restaurantOptions}
+              onChange={(value) => change("restaurant_id", value)}
+              searchable
+              searchPlaceholder="Search by ID or cuisine"
+              emptyMessage="No sample profiles match that search"
+              invalid={Boolean(fieldErrors.restaurant_id)}
+              describedBy={fieldErrors.restaurant_id ? "restaurant-id-error" : "restaurant-id-help"}
+              placeholder="Choose a sample restaurant"
             />
-            <select id="restaurant-id" required value={values.restaurant_id} onChange={(event) => change("restaurant_id", event.target.value)} aria-invalid={Boolean(fieldErrors.restaurant_id)} aria-describedby={fieldErrors.restaurant_id ? "restaurant-id-error" : "restaurant-id-help"}>
-              {selectedOutsideFilter && selectedRestaurant && (
-                <optgroup label="Current selection">
-                  <option value={selectedRestaurant.restaurant_id}>{restaurantLabel(selectedRestaurant)}</option>
-                </optgroup>
-              )}
-              {restaurantGroups.map((cuisine) => {
-                const profiles = matchingRestaurants.filter((restaurant) => restaurant.cuisine === cuisine);
-                return profiles.length ? (
-                  <optgroup label={cuisine} key={cuisine}>
-                    {profiles.map((restaurant) => (
-                      <option value={restaurant.restaurant_id} key={restaurant.restaurant_id}>{restaurantLabel(restaurant)}</option>
-                    ))}
-                  </optgroup>
-                ) : null;
-              })}
-              {!matchingRestaurants.length && !selectedOutsideFilter && <option value="" disabled>No sample profiles match that filter</option>}
-            </select>
-            <small id="restaurant-id-help">Search all {sampleRestaurants.length} profiles by ID or cuisine, then choose one. The dataset uses sample IDs and includes no real restaurant names.</small>
+            <small id="restaurant-id-help">Search all {sampleRestaurants.length} profiles by ID or cuisine. The dataset uses sample IDs and includes no real restaurant names.</small>
             <FieldError id="restaurant-id-error">{fieldErrors.restaurant_id}</FieldError>
-          </label>
+          </div>
           <label className="field">
             <span>Order date and time <em>required</em></span>
             <input id="order-ts" type="datetime-local" required value={values.order_ts} onChange={(event) => change("order_ts", event.target.value)} aria-invalid={Boolean(fieldErrors.order_ts)} aria-describedby={fieldErrors.order_ts ? "order-ts-error" : undefined} />
             <FieldError id="order-ts-error">{fieldErrors.order_ts}</FieldError>
           </label>
-          <label className="field">
-            <span>City <em>required</em></span>
-            <select id="order-city" required value={values.city} onChange={(event) => change("city", event.target.value)} aria-invalid={Boolean(fieldErrors.city)} aria-describedby={fieldErrors.city ? "order-city-error" : undefined}>
-              {["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Pune"].map((city) => <option key={city}>{city}</option>)}
-            </select>
+          <div className="field">
+            <span id="order-city-label">City <em>required</em></span>
+            <GlassSelect id="order-city" labelId="order-city-label" value={values.city} options={cityOptions} onChange={(value) => change("city", value)} invalid={Boolean(fieldErrors.city)} describedBy={fieldErrors.city ? "order-city-error" : undefined} />
             <FieldError id="order-city-error">{fieldErrors.city}</FieldError>
-          </label>
+          </div>
           <label className="field">
             <span>Items <em>required</em></span>
             <input id="order-items" type="number" min="1" max="100" step="1" inputMode="numeric" required value={values.items} onChange={(event) => change("items", event.target.value)} aria-invalid={Boolean(fieldErrors.items)} aria-describedby={fieldErrors.items ? "order-items-error" : undefined} />
@@ -234,27 +222,21 @@ export function PredictionForm({ mode }: { mode: Mode }) {
             <small>Greater than 0 and no more than 200 km.</small>
             <FieldError id="distance-km-error">{fieldErrors.distance_km}</FieldError>
           </label>
-          <label className="field">
-            <span>Weather <em>required</em></span>
-            <select id="order-weather" required value={values.weather} onChange={(event) => change("weather", event.target.value)} aria-invalid={Boolean(fieldErrors.weather)} aria-describedby={fieldErrors.weather ? "order-weather-error" : undefined}>
-              <option value="clear">Clear</option><option value="rain">Rain</option><option value="heavy_rain">Heavy rain</option>
-            </select>
+          <div className="field">
+            <span id="order-weather-label">Weather <em>required</em></span>
+            <SegmentedControl name="order-weather" labelId="order-weather-label" value={values.weather} options={weatherOptions} onChange={(value) => change("weather", value)} invalid={Boolean(fieldErrors.weather)} describedBy={fieldErrors.weather ? "order-weather-error" : undefined} />
             <FieldError id="order-weather-error">{fieldErrors.weather}</FieldError>
-          </label>
-          <label className="field">
-            <span>Payment mode <em>required</em></span>
-            <select id="payment-mode" required value={values.payment_mode} onChange={(event) => change("payment_mode", event.target.value)} aria-invalid={Boolean(fieldErrors.payment_mode)} aria-describedby={fieldErrors.payment_mode ? "payment-mode-error" : undefined}>
-              <option value="upi">UPI</option><option value="card">Card</option><option value="cod">Cash on delivery</option><option value="wallet">Wallet</option>
-            </select>
-            <FieldError id="payment-mode-error">{fieldErrors.payment_mode}</FieldError>
-          </label>
-          <label className="field">
-            <span>Promotion used <em>required</em></span>
-            <select id="promo-used" required value={values.promo_used} onChange={(event) => change("promo_used", event.target.value)} aria-invalid={Boolean(fieldErrors.promo_used)} aria-describedby={fieldErrors.promo_used ? "promo-used-error" : undefined}>
-              <option value="0">No</option><option value="1">Yes</option>
-            </select>
+          </div>
+          <div className="field">
+            <span id="promo-used-label">Promotion used <em>required</em></span>
+            <SegmentedControl name="promo-used" labelId="promo-used-label" value={values.promo_used} options={promoOptions} onChange={(value) => change("promo_used", value)} invalid={Boolean(fieldErrors.promo_used)} describedBy={fieldErrors.promo_used ? "promo-used-error" : undefined} />
             <FieldError id="promo-used-error">{fieldErrors.promo_used}</FieldError>
-          </label>
+          </div>
+          <div className="field field-wide">
+            <span id="payment-mode-label">Payment mode <em>required</em></span>
+            <SegmentedControl name="payment-mode" labelId="payment-mode-label" value={values.payment_mode} options={paymentOptions} onChange={(value) => change("payment_mode", value)} invalid={Boolean(fieldErrors.payment_mode)} describedBy={fieldErrors.payment_mode ? "payment-mode-error" : undefined} />
+            <FieldError id="payment-mode-error">{fieldErrors.payment_mode}</FieldError>
+          </div>
         </div>
 
         {requestError && <div className="inline-error" role="alert"><Icon name="wifi" /><span>{requestError}</span></div>}
@@ -277,6 +259,7 @@ export function PredictionForm({ mode }: { mode: Mode }) {
             <div className="result-number">{etaResult.eta_minutes.toFixed(1)}<small>min</small></div>
             <h2>Estimated delivery time</h2>
             <p>This is the saved model's estimate for the inputs above. It is not a guaranteed arrival time.</p>
+            {resultRequest && <RequestSummary request={resultRequest} />}
             <ModelStamp version={etaResult.model_version} />
             <div className="result-actions">
               <button className="button button-soft" type="button" onClick={() => void copyResult()}><Icon name={copied ? "check" : "copy"} size={16} />{copied ? "Copied" : "Copy result"}</button>
@@ -295,6 +278,7 @@ export function PredictionForm({ mode }: { mode: Mode }) {
             <div className="risk-scale-labels"><span>0%</span><span>Saved threshold {threshold.toFixed(1)}%</span><span>100%</span></div>
             <p>The returned flag is the model's threshold decision. A prediction is not proof that an order will be cancelled; review any action with a person.</p>
             <div className="risk-flag"><span className={cancellationResult.flag ? "risk-indicator risk-indicator-warning" : "risk-indicator"} />{cancellationResult.flag ? "Flagged by model" : "Not flagged by model"}</div>
+            {resultRequest && <RequestSummary request={resultRequest} />}
             <ModelStamp version={cancellationResult.model_version} />
             <div className="result-actions">
               <button className="button button-soft" type="button" onClick={() => void copyResult()}><Icon name={copied ? "check" : "copy"} size={16} />{copied ? "Copied" : "Copy result"}</button>
@@ -329,6 +313,27 @@ export function PredictionForm({ mode }: { mode: Mode }) {
         )}
       </aside>
     </div>
+  );
+}
+
+const weatherLabels: Record<string, string> = { clear: "Clear", rain: "Rain", heavy_rain: "Heavy rain" };
+const paymentLabels: Record<string, string> = { upi: "UPI", card: "Card", cod: "Cash on delivery", wallet: "Wallet" };
+
+function RequestSummary({ request }: { request: OrderPredictionRequest }) {
+  const rows: [string, string][] = [
+    ["Restaurant", "#" + request.restaurant_id],
+    ["City", request.city],
+    ["Distance", request.distance_km + " km"],
+    ["Items", String(request.items)],
+    ["Value", "₹" + request.order_value_inr.toLocaleString("en-IN")],
+    ["Weather", weatherLabels[request.weather] ?? request.weather],
+    ["Payment", paymentLabels[request.payment_mode] ?? request.payment_mode],
+    ["Promo", request.promo_used ? "Yes" : "No"],
+  ];
+  return (
+    <dl className="request-summary" aria-label="Inputs sent to the model">
+      {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>
   );
 }
 
