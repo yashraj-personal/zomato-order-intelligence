@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { Icon } from "@/components/icons";
+import { MascotLoader } from "@/components/mascot-loader";
 
 export type NoticeKind = "loading" | "offline" | "error" | "stale" | "empty" | "info";
 
-const ICONS: Record<NoticeKind, "refresh" | "wifi" | "close" | "clock" | "spark" | "check"> = {
-  loading: "refresh",
+const ICONS: Record<Exclude<NoticeKind, "loading">, "wifi" | "close" | "clock" | "spark" | "check"> = {
   offline: "wifi",
   error: "close",
   stale: "clock",
@@ -13,6 +13,7 @@ const ICONS: Record<NoticeKind, "refresh" | "wifi" | "close" | "clock" | "spark"
 };
 
 export function StatusNotice({ kind, title, children, actions }: { kind: NoticeKind; title: string; children?: ReactNode; actions?: ReactNode }) {
+  if (kind === "loading") return <MascotLoader compact label={title} />;
   const urgent = kind === "error" || kind === "offline";
   return (
     <div className={"status-notice status-notice-" + kind} role={urgent ? "alert" : "status"}>

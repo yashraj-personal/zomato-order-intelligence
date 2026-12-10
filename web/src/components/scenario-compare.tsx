@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
+import { MascotLoader } from "@/components/mascot-loader";
 import { StatusNotice } from "@/components/status-notice";
 import { predictCancellation, predictETA } from "@/lib/api-client";
 import type { CancellationResponse, ETAResponse, OrderPredictionRequest } from "@/lib/api-types";
@@ -91,16 +92,16 @@ export function ScenarioCompare({ mode, values, apiBaseUrl, isOnline, onRecord }
       {blocked && <StatusNotice kind={!apiBaseUrl ? "info" : "offline"} title={blocked} />}
       <div className="form-actions">
         <button className="button button-primary" type="button" onClick={() => void run()} disabled={running || selected.length === 0 || Boolean(blocked)}>
-          <Icon name="chart" size={16} /> {running ? "Comparing…" : "Compare " + (selected.length + 1) + " scenarios"}
+          <Icon name="chart" size={16} /> Compare {selected.length + 1} scenarios
         </button>
         {selected.length > 0 && !running && <button className="button button-quiet" type="button" onClick={() => setSelected([])}>Clear presets</button>}
       </div>
+      {running && <MascotLoader compact label="Comparing scenarios" />}
       {rows.length > 0 && (
         <ul className="scenario-results" aria-live="polite" aria-label="Scenario comparison results">
           {rows.map((row) => (
             <li key={row.label} className={"scenario-result" + (row.state === "error" ? " scenario-result-failed" : "")}>
               <span className="scenario-result-name"><strong>{row.label}</strong><small>{row.detail}</small></span>
-              {row.state === "pending" && <span className="scenario-result-meta">Waiting for the model…</span>}
               {row.state === "error" && <span className="scenario-result-meta">{row.message}</span>}
               {row.state === "ok" && (
                 <>

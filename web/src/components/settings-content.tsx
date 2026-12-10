@@ -132,7 +132,7 @@ export function SettingsContent() {
         <div className="surface-card api-settings-card">
           <div className="section-heading">
             <div><span className="eyebrow">Backend connection</span><h2>FastAPI base URL</h2></div>
-            <span className={"connection-state state-" + connectionStatus}><span className={"status-dot status-" + connectionStatus} />{formatApiStatus(connectionStatus)}</span>
+            <div className={"connection-state state-" + connectionStatus}>{connectionStatus === "connecting" ? <MascotLoader inline label="Checking backend connection" /> : <><span className={"status-dot status-" + connectionStatus} />{formatApiStatus(connectionStatus)}</>}</div>
           </div>
           <p>This value is saved in this browser only. No credentials are stored here.</p>
           {!isOnline && <div className="setup-hint" role="status"><span className="hint-mark">i</span><span>The device is offline. You can still save the backend address and test it after reconnecting.</span></div>}
@@ -145,7 +145,7 @@ export function SettingsContent() {
             </label>
             <div className="form-actions">
               <button className="button button-primary" type="submit" disabled={testing}>
-                {testing ? "Checking…" : "Save URL and test"}
+                Save URL and test
               </button>
               <button className="button button-quiet" type="button" disabled={testing} onClick={() => { setDraft(""); setUrlError(""); saveApiBaseUrl(""); setTestMessage("The API URL was cleared. Add a URL before requesting live results."); }}>
                 Clear URL
@@ -153,7 +153,7 @@ export function SettingsContent() {
             </div>
           </form>
           {apiBaseUrl && <button className="button button-outline button-small settings-refresh" type="button" onClick={() => void refreshStatus()} disabled={testing}>
-            <Icon name="refresh" size={15} />{testing ? "Refreshing…" : "Refresh backend status"}
+            {testing ? <MascotLoader inline label="Refreshing backend status" /> : <Icon name="refresh" size={15} />}Refresh backend status
           </button>}
           {testing && <MascotLoader compact label="Checking the API routes" />}
           {testMessage && <div className={connectionStatus === "connected" || (connectionStatus === "unconfigured" && !apiBaseUrl) ? "inline-success" : "inline-error"} role="status"><Icon name={connectionStatus === "connected" || (connectionStatus === "unconfigured" && !apiBaseUrl) ? "check" : "wifi"} /><span>{testMessage}</span></div>}
@@ -245,7 +245,7 @@ export function SettingsContent() {
       </section>
 
       <section className="content-section">
-        <div className="section-heading"><div><span className="eyebrow">Model information</span><h2>Reported by GET /info</h2></div><span className={"status-tag" + (info ? " status-tag-live" : "")}>{info ? "Live response" : "Waiting for connection"}</span></div>
+        <div className="section-heading"><div><span className="eyebrow">Model information</span><h2>Reported by GET /info</h2></div><div className={"status-tag" + (info ? " status-tag-live" : "")}>{info ? "Live response" : connectionStatus === "connecting" ? <MascotLoader inline label="Loading model information" /> : "No connection"}</div></div>
         {info ? (
           <div className="model-info-grid">
             <ModelInfoCard title="Delivery time" name={info.eta_model.name} version={info.eta_model.version} features={info.eta_model.features} />
@@ -257,7 +257,7 @@ export function SettingsContent() {
               <small>Components: {info.available_components.join(", ") || "None reported"}</small>
             </article>
           </div>
-        ) : (
+        ) : connectionStatus === "connecting" ? <MascotLoader compact label="Loading model information" /> : (
           <div className="surface-card empty-model-info"><Icon name="chart" size={20} /><p>Model names, versions, features, and the saved cancellation threshold appear here after GET /info succeeds. Nothing is hardcoded as a live model value.</p></div>
         )}
       </section>

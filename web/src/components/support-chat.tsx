@@ -172,7 +172,7 @@ export function SupportChat() {
     }
     const selectedProviderLoading = providerChoice === "local_qwen" ? !localProvidersLoaded : providerChoice !== "auto" && !providersLoaded;
     if (selectedProviderLoading) {
-      setError("Checking the selected support provider. Try again in a moment.");
+      setError("");
       return;
     }
     const useLocal = providerChoice === "local_qwen";
@@ -280,19 +280,19 @@ export function SupportChat() {
       : providers.providers[option.value];
     const cloudUnavailable = (option.value === "gemini" || option.value === "cloudflare") && !isOnline;
     const available = option.value === "auto" || (!loading && status.available && !cloudUnavailable);
-    const state = option.value === "auto"
-      ? "Smart routing"
-      : cloudUnavailable
+    const state = loading
+      ? ""
+      : option.value === "auto"
+        ? "Smart routing"
+        : cloudUnavailable
         ? "Needs internet"
-        : loading
-          ? "Checking"
-        : status.available
-        ? status.reason.startsWith("configured;") ? option.value === "cloudflare" ? "Keys set · unverified" : "Configured" : "Ready"
-          : option.value === "local_qwen" && status.reason === "server not running" ? "Start local API" : "Unavailable";
+          : status.available
+            ? status.reason.startsWith("configured;") ? option.value === "cloudflare" ? "Keys set · unverified" : "Configured" : "Ready"
+            : option.value === "local_qwen" && status.reason === "server not running" ? "Start local API" : "Unavailable";
     const description = option.value === "cloudflare" && providers.models?.cloudflare
       ? `Workers AI · ${providers.models.cloudflare}`
       : option.description;
-    return { ...option, description, status, available, state };
+    return { ...option, description, status, available, loading, state };
   });
 
   const conversationCount = messages.length;
@@ -376,7 +376,7 @@ export function SupportChat() {
               </div>
             </article>
           ))}
-          {pending && <div className="chat-pending"><MascotLoader collection="support" supportSticker={2} compact label="Waiting for the real support response" /></div>}
+          {pending && <div className="chat-pending"><MascotLoader mascot={4} compact label="Waiting for the support response" /></div>}
           <div ref={lastMessage} />
         </div>
 
@@ -386,8 +386,8 @@ export function SupportChat() {
           <textarea ref={composer} id="support-question" value={question} placeholder="Ask a general or order-support question…" onChange={(event) => setQuestion(Array.from(event.target.value).slice(0, 1200).join(""))} onKeyDown={enterToSend} rows={1} />
           <div className="compose-footer">
             <span>{Array.from(question).length}/1,200 <span className="keyboard-hint">· Enter to send, Shift+Enter for a new line</span></span>
-            <button className="button button-primary send-button" type="submit" disabled={sendDisabled} aria-label="Send support question">
-              <Icon name="send" size={16} />
+            <button className="button button-primary send-button" type="submit" disabled={sendDisabled} aria-label={pending ? "Sending support question" : "Send support question"}>
+              {pending ? <MascotLoader inline label="Sending support question" /> : <Icon name="send" size={16} />}
             </button>
           </div>
         </form>
@@ -396,14 +396,14 @@ export function SupportChat() {
 
       <aside className="support-aside" aria-label="Support options">
         <fieldset className="provider-panel" aria-describedby="provider-panel-note">
-          <legend className="provider-panel-legend"><span>Response model</span><small>{isOnline ? "How answers are generated" : "Offline · choose a local route"}</small></legend>
-          <div className="provider-options">
+          <legend className="provider-panel-legend"><span>Response model</span>{providerChoices.some((option) => option.loading) ? <MascotLoader inline label="Loading support provider status" /> : <small>{isOnline ? "How answers are generated" : "Offline · choose a local route"}</small>}</legend>
+          <div className="provider-options" aria-busy={providerChoices.some((option) => option.loading)}>
             {providerChoices.map((option) => (
-              <label className={"provider-option" + (providerChoice === option.value ? " provider-option-selected" : "") + (!option.available ? " provider-option-unavailable" : "")} key={option.value} title={shortProviderReason(option.status)}>
+              <label className={"provider-option" + (providerChoice === option.value ? " provider-option-selected" : "") + (!option.available ? " provider-option-unavailable" : "")} key={option.value} title={option.loading ? undefined : shortProviderReason(option.status)}>
                 <input className="provider-radio" type="radio" name="support-provider" value={option.value} checked={providerChoice === option.value} disabled={!option.available} onChange={() => chooseProvider(option.value)} />
                 <span className="provider-option-icon"><Icon name={option.icon} size={16} /></span>
                 <span className="provider-option-copy"><strong>{option.label}</strong><small>{option.description}</small></span>
-                <span className={"provider-option-status" + (option.available ? " provider-option-status-ready" : "")}><i aria-hidden="true" />{option.state}</span>
+                {!option.loading && <span className={"provider-option-status" + (option.available ? " provider-option-status-ready" : "")}><i aria-hidden="true" />{option.state}</span>}
               </label>
             ))}
           </div>

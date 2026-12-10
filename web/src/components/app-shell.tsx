@@ -19,15 +19,6 @@ const navigation: { href: string; label: string; icon: IconName }[] = [
   { href: "/tutorial", label: "Help & tutorial", icon: "book" },
 ];
 
-const sectionLoadingLabels: Record<string, string> = {
-  eta: "Opening delivery time",
-  cancellation: "Opening cancellation risk",
-  support: "Opening AI support",
-  insights: "Opening customer intelligence",
-  settings: "Opening system settings",
-  tutorial: "Opening the help guide",
-};
-
 function ThemeButton() {
   const { theme, themePreference, setThemePreference } = useAppContext();
   const order = ["system", "light", "dark"] as const;
@@ -142,7 +133,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [showSplash, setShowSplash] = useState(true);
   const [showRouteLoading, setShowRouteLoading] = useState(false);
   const [mascotNumber, setMascotNumber] = useState(1);
-  const [routeLoadingLabel, setRouteLoadingLabel] = useState("Opening your workspace");
   const [moreOpen, setMoreOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -171,12 +161,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!showSplash && !showRouteLoading) return;
+    if (!showSplash && !showRouteLoading && connectionStatus !== "connecting") return;
     const interval = window.setInterval(() => {
       setMascotNumber((current) => (current === 8 ? 1 : current + 1));
     }, 400);
     return () => window.clearInterval(interval);
-  }, [showSplash, showRouteLoading]);
+  }, [connectionStatus, showSplash, showRouteLoading]);
 
   useEffect(() => () => {
     if (routeLoadingTimer.current !== null) window.clearTimeout(routeLoadingTimer.current);
@@ -192,8 +182,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     const destination = new URL(link.href, window.location.href);
     if (destination.origin !== window.location.origin || destination.pathname === window.location.pathname) return;
 
-    const section = destination.pathname.split("/").filter(Boolean).at(-1) ?? "";
-    setRouteLoadingLabel(sectionLoadingLabels[section] ?? "Opening your workspace");
     setMascotNumber(1);
     setShowRouteLoading(true);
     if (routeLoadingTimer.current !== null) window.clearTimeout(routeLoadingTimer.current);
@@ -263,10 +251,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className={"app-shell" + (sidebarCollapsed ? " sidebar-collapsed" : "")} onClickCapture={showRouteLoadingForClick}>
       <a className="skip-link" href="#main-content">Skip to main content</a>
       {(showSplash || showRouteLoading) && (
-        <div className="app-splash" role="status" aria-live="polite" aria-busy="true">
+        <div className="app-splash" role="status" aria-live="polite" aria-busy="true" aria-label={showSplash ? "Loading workspace" : "Opening selected page"}>
           <Image key={mascotNumber} className="splash-mascot" src={withBasePath(`/mascots/mascot-${mascotNumber}.webp`)} alt="" width={152} height={168} />
-          <strong>Zomato Order Intelligence</strong>
-          <span>{showSplash ? "Getting your workspace ready" : routeLoadingLabel}</span>
         </div>
       )}
       <aside className="desktop-sidebar">
@@ -285,8 +271,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-status">
-            <span className={"status-dot status-" + connectionStatus} />
-            <span><strong>{formatApiStatus(connectionStatus)}</strong><small>Backend connection</small></span>
+            {connectionStatus === "connecting" ? (
+              <Image key={mascotNumber} className="connection-mascot" src={withBasePath(`/mascots/mascot-${mascotNumber}.webp`)} alt="" width={28} height={28} />
+            ) : (
+              <><span className={"status-dot status-" + connectionStatus} /><span><strong>{formatApiStatus(connectionStatus)}</strong><small>Backend connection</small></span></>
+            )}
           </div>
           <p>Model signals, with people in the loop.</p>
         </div>
@@ -305,10 +294,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button className="command-trigger" type="button" onClick={() => { setCommandQuery(""); setCommandOpen(true); }} aria-label="Search pages and modules (Control or Command plus K)">
             <Icon name="search" size={16} /><span>Search pages and modules</span><kbd>Ctrl K</kbd>
           </button>
-          <Link className={"connection-pill connection-" + connectionStatus} href="/settings" aria-label={"Backend status: " + formatApiStatus(connectionStatus)} title={"Backend status: " + formatApiStatus(connectionStatus)}>
-            <span className={"status-dot status-" + connectionStatus} />
-            <span>{formatApiStatus(connectionStatus)}</span>
-            <span className="connection-detail">API</span>
+          <Link className={"connection-pill connection-" + connectionStatus} href="/settings" aria-label={"Backend status: " + formatApiStatus(connectionStatus)} title={connectionStatus === "connecting" ? undefined : "Backend status: " + formatApiStatus(connectionStatus)}>
+            {connectionStatus === "connecting" ? (
+              <Image key={mascotNumber} className="connection-mascot" src={withBasePath(`/mascots/mascot-${mascotNumber}.webp`)} alt="" width={28} height={28} />
+            ) : (
+              <><span className={"status-dot status-" + connectionStatus} /><span>{formatApiStatus(connectionStatus)}</span><span className="connection-detail">API</span></>
+            )}
           </Link>
           <InstallAction />
           <ThemeButton />

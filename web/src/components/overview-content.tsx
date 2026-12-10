@@ -117,7 +117,7 @@ export function OverviewContent() {
             <Link className="button button-outline" href="/cancellation">Check cancellation risk</Link>
             <Link className="text-link" href="/support">Ask AI Support <Icon name="arrow" size={15} /></Link>
           </div>
-          <div className="hero-note"><span className={"status-dot status-" + connectionStatus} />{apiBaseUrl ? formatApiStatus(connectionStatus) + " · status is checked against the configured backend" : "Set a backend URL to enable live model requests"}</div>
+          {connectionStatus === "connecting" ? <MascotLoader inline label="Checking backend connection" /> : <div className="hero-note"><span className={"status-dot status-" + connectionStatus} />{apiBaseUrl ? formatApiStatus(connectionStatus) + " · status is checked against the configured backend" : "Set a backend URL to enable live model requests"}</div>}
         </div>
         <div className="hero-art-wrap">
           <div className="hero-banner">
@@ -127,13 +127,16 @@ export function OverviewContent() {
         </div>
       </section>
 
-      <section className="service-strip" aria-label="Current model service status">
-        <ServiceStatus title="ETA model" label={info ? "Ready" : "Awaiting API"} available={Boolean(serviceStatus("eta_model"))} />
-        <ServiceStatus title="Cancellation model" label={info ? "Ready" : "Awaiting API"} available={Boolean(serviceStatus("cancellation_risk_model"))} />
-        <ServiceStatus title="Support retrieval" label={info?.support_assistant_status === "available" ? "Available" : info ? "Safe fallback" : "Awaiting API"} available={info?.support_assistant_status === "available"} />
-        <ServiceStatus title="Backend" label={formatApiStatus(connectionStatus)} available={connectionStatus === "connected"} />
-      </section>
-      {connectionStatus === "connecting" && <MascotLoader compact label="Checking backend health and model information" />}
+      {connectionStatus === "connecting" ? (
+        <MascotLoader compact label="Checking backend health and model information" />
+      ) : (
+        <section className="service-strip" aria-label="Current model service status">
+          <ServiceStatus title="ETA model" label={info ? "Ready" : "Awaiting API"} available={Boolean(serviceStatus("eta_model"))} />
+          <ServiceStatus title="Cancellation model" label={info ? "Ready" : "Awaiting API"} available={Boolean(serviceStatus("cancellation_risk_model"))} />
+          <ServiceStatus title="Support retrieval" label={info?.support_assistant_status === "available" ? "Available" : info ? "Safe fallback" : "Awaiting API"} available={info?.support_assistant_status === "available"} />
+          <ServiceStatus title="Backend" label={formatApiStatus(connectionStatus)} available={connectionStatus === "connected"} />
+        </section>
+      )}
 
       <section className="overview-snapshot" aria-label="Historical customer intelligence snapshot">
         <div className="section-heading dashboard-snapshot-heading">
