@@ -261,7 +261,7 @@ export function PredictionForm({ mode }: { mode: Mode }) {
           <div className="setup-hint"><span className="hint-mark">i</span><span>The API URL is not set yet. <Link href="/settings">Configure the backend</Link> to enable live predictions.</span></div>
         )}
         <div className="form-actions">
-          <button className="button button-primary submit-button" type="submit" disabled={loading || !apiBaseUrl || !isOnline}>
+          <button className="button button-primary submit-button" type="submit" data-activity={isEta ? "request_eta_prediction" : "request_cancellation_prediction"} disabled={loading || !apiBaseUrl || !isOnline}>
             <Icon name={isEta ? "clock" : "shield"} size={17} /> {isEta ? "Calculate delivery time" : "Check cancellation risk"}
           </button>
           <button className="button button-quiet" type="button" onClick={reset}>Reset inputs</button>

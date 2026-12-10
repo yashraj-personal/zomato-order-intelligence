@@ -91,7 +91,7 @@ export function ScenarioCompare({ mode, values, apiBaseUrl, isOnline, onRecord }
       </fieldset>
       {blocked && <StatusNotice kind={!apiBaseUrl ? "info" : "offline"} title={blocked} />}
       <div className="form-actions">
-        <button className="button button-primary" type="button" onClick={() => void run()} disabled={running || selected.length === 0 || Boolean(blocked)}>
+        <button className="button button-primary" type="button" data-activity="run_scenario_comparison" onClick={() => void run()} disabled={running || selected.length === 0 || Boolean(blocked)}>
           <Icon name="chart" size={16} /> Compare {selected.length + 1} scenarios
         </button>
         {selected.length > 0 && !running && <button className="button button-quiet" type="button" onClick={() => setSelected([])}>Clear presets</button>}

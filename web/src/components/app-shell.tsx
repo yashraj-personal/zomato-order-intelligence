@@ -8,6 +8,7 @@ import { formatApiStatus } from "@/lib/format";
 import { useAppContext } from "@/components/providers";
 import { Icon, type IconName } from "@/components/icons";
 import { withBasePath } from "@/lib/paths";
+import { ActivityLogger } from "@/components/activity-logger";
 
 const navigation: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: "Overview", icon: "home" },
@@ -25,7 +26,7 @@ function ThemeButton() {
   const next = order[(order.indexOf(themePreference) + 1) % order.length];
   const label = "Appearance: " + themePreference + ". Switch to " + next;
   return (
-    <button className="icon-button" type="button" onClick={() => setThemePreference(next)} aria-label={label} title={label}>
+    <button className="icon-button" type="button" data-activity="switch_theme" onClick={() => setThemePreference(next)} aria-label={label} title={label}>
       <Icon name={themePreference === "system" ? "settings" : theme === "light" ? "sun" : "moon"} size={18} />
     </button>
   );
@@ -71,11 +72,11 @@ function InstallAction() {
   return (
     <>
       {canInstall ? (
-        <button className="button button-soft button-small install-button" type="button" onClick={() => void installApp()}>
+        <button className="button button-soft button-small install-button" type="button" data-activity="install_app" onClick={() => void installApp()}>
           <Icon name="plus" size={16} /> Install App
         </button>
       ) : (
-        <button className="button button-soft button-small install-button" type="button" onClick={() => setOpen(true)}>
+        <button className="button button-soft button-small install-button" type="button" data-activity="show_install_instructions" onClick={() => setOpen(true)}>
           <Icon name="plus" size={16} /> Add to Home
         </button>
       )}
@@ -116,6 +117,7 @@ function NavigationLink({ href, label, icon, mobile = false, onClick }: {
   return (
     <Link
       aria-label={visibleLabel}
+      data-activity={"navigate_" + (href.replace(/^\/+|\/+$/g, "").replace(/\//g, "_") || "home")}
       aria-current={active ? "page" : undefined}
       className={"nav-link" + (active ? " nav-link-active" : "") + (mobile ? " nav-link-mobile" : "")}
       href={href}
@@ -249,6 +251,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className={"app-shell" + (sidebarCollapsed ? " sidebar-collapsed" : "")} onClickCapture={showRouteLoadingForClick}>
+      <ActivityLogger />
       <a className="skip-link" href="#main-content">Skip to main content</a>
       {(showSplash || showRouteLoading) && (
         <div className="app-splash" role="status" aria-live="polite" aria-busy="true" aria-label={showSplash ? "Loading workspace" : "Opening selected page"}>
@@ -262,7 +265,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Link>
         <div className="sidebar-title-row">
           <div className="sidebar-label">Workspace</div>
-          <button className="sidebar-collapse" type="button" aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} aria-pressed={sidebarCollapsed} title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => setSidebarCollapsed((current) => !current)}>
+          <button className="sidebar-collapse" type="button" data-activity="toggle_sidebar" aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} aria-pressed={sidebarCollapsed} title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => setSidebarCollapsed((current) => !current)}>
             <Icon name="chevron" size={16} />
           </button>
         </div>
@@ -291,7 +294,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span>Workspace</span>
             <strong>{activePage.label}</strong>
           </div>
-          <button className="command-trigger" type="button" onClick={() => { setCommandQuery(""); setCommandOpen(true); }} aria-label="Search pages and modules (Control or Command plus K)">
+          <button className="command-trigger" type="button" data-activity="open_page_search" onClick={() => { setCommandQuery(""); setCommandOpen(true); }} aria-label="Search pages and modules (Control or Command plus K)">
             <Icon name="search" size={16} /><span>Search pages and modules</span><kbd>Ctrl K</kbd>
           </button>
           <Link className={"connection-pill connection-" + connectionStatus} href="/settings" aria-label={"Backend status: " + formatApiStatus(connectionStatus)} title={connectionStatus === "connecting" ? undefined : "Backend status: " + formatApiStatus(connectionStatus)}>
@@ -316,7 +319,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <nav className="mobile-navigation" aria-label="Mobile navigation">
         {primaryMobile.map((item) => <NavigationLink key={item.href} {...item} mobile />)}
-        <button ref={moreButtonRef} className={"nav-link nav-link-mobile more-trigger" + (moreOpen || moreActive ? " nav-link-active" : "")} type="button" aria-expanded={moreOpen} aria-controls="mobile-more-menu" onClick={() => setMoreOpen((open) => !open)}>
+        <button ref={moreButtonRef} className={"nav-link nav-link-mobile more-trigger" + (moreOpen || moreActive ? " nav-link-active" : "")} type="button" data-activity="toggle_more_menu" aria-expanded={moreOpen} aria-controls="mobile-more-menu" onClick={() => setMoreOpen((open) => !open)}>
           <Icon name="plus" size={19} /><span>More</span>
         </button>
         {moreOpen && (

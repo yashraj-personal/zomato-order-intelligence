@@ -386,7 +386,7 @@ export function SupportChat() {
           <textarea ref={composer} id="support-question" value={question} placeholder="Ask a general or order-support question…" onChange={(event) => setQuestion(Array.from(event.target.value).slice(0, 1200).join(""))} onKeyDown={enterToSend} rows={1} />
           <div className="compose-footer">
             <span>{Array.from(question).length}/1,200 <span className="keyboard-hint">· Enter to send, Shift+Enter for a new line</span></span>
-            <button className="button button-primary send-button" type="submit" disabled={sendDisabled} aria-label={pending ? "Sending support question" : "Send support question"}>
+            <button className="button button-primary send-button" type="submit" data-activity="send_support_question" disabled={sendDisabled} aria-label={pending ? "Sending support question" : "Send support question"}>
               {pending ? <MascotLoader inline label="Sending support question" /> : <Icon name="send" size={16} />}
             </button>
           </div>
