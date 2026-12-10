@@ -12,7 +12,7 @@ const SESSION_LIFETIME_SECONDS = 4 * 60 * 60;
 
 function getViewerPassword(): string | null {
   const password = process.env.ACTIVITY_LOG_VIEW_PASSWORD;
-  return password && password.length >= 32 ? password : null;
+  return password && password.length >= 4 ? password : null;
 }
 
 function secureEquals(left: string, right: string): boolean {
