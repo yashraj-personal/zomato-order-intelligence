@@ -10,7 +10,7 @@ from src.calibration import apply_isotonic_calibration, fit_oof_isotonic_calibra
 
 
 class CalibrationAndDriftTests(unittest.TestCase):
-    def test_binary_psi_uses_both_categories_and_detects_prevalence_shift(self):
+    def test_binary_numeric_psi_uses_reference_quantiles_for_two_categories(self):
         reference = pd.Series([0] * 80 + [1] * 20)
         same = pd.Series([0] * 80 + [1] * 20)
         shifted = pd.Series([0] * 50 + [1] * 50)
@@ -20,6 +20,11 @@ class CalibrationAndDriftTests(unittest.TestCase):
         self.assertEqual(shifted_bins, 2)
         self.assertEqual(same_psi, 0.0)
         self.assertGreater(shifted_psi, 0.0)
+
+    def test_single_value_numeric_feature_has_one_zero_psi_bin(self):
+        psi, n_bins, _, _ = numeric_psi(pd.Series([0] * 12), pd.Series([0] * 5))
+        self.assertEqual(n_bins, 1)
+        self.assertEqual(psi, 0.0)
 
 
     def test_empirical_oof_interval_uses_requested_finite_sample_rank(self):

@@ -2,9 +2,9 @@
   "retrieval_metrics": {
     "dense": {
       "method": "dense",
-      "hit_rate_at_3": 0.9375,
-      "mrr": 0.94375,
-      "hits_at_3": 15,
+      "hit_rate_at_3": 1.0,
+      "mrr": 1.0,
+      "hits_at_3": 16,
       "n": 16
     },
     "bm25": {
@@ -17,15 +17,15 @@
     "hybrid": {
       "method": "hybrid",
       "hit_rate_at_3": 0.875,
-      "mrr": 0.7886904761904762,
+      "mrr": 0.7554563492063492,
       "hits_at_3": 14,
       "n": 16
     },
     "cross_encoder": {
       "method": "cross_encoder",
-      "hit_rate_at_3": 0.8125,
-      "mrr": 0.8058035714285714,
-      "hits_at_3": 13,
+      "hit_rate_at_3": 0.875,
+      "mrr": 0.7554563492063492,
+      "hits_at_3": 14,
       "n": 16
     }
   },
@@ -37,7 +37,7 @@
       "dense": 1,
       "bm25": 8,
       "hybrid": 3,
-      "cross_encoder": 7
+      "cross_encoder": 3
     },
     {
       "index": 2,
@@ -46,7 +46,7 @@
       "dense": 1,
       "bm25": 3,
       "hybrid": 2,
-      "cross_encoder": 1
+      "cross_encoder": 2
     },
     {
       "index": 3,
@@ -55,7 +55,7 @@
       "dense": 1,
       "bm25": 1,
       "hybrid": 1,
-      "cross_encoder": 2
+      "cross_encoder": 1
     },
     {
       "index": 4,
@@ -72,8 +72,8 @@
       "expected_doc_id": "ZPOL-DL-02",
       "dense": 1,
       "bm25": null,
-      "hybrid": 7,
-      "cross_encoder": 8
+      "hybrid": 9,
+      "cross_encoder": 9
     },
     {
       "index": 6,
@@ -118,7 +118,7 @@
       "dense": 1,
       "bm25": null,
       "hybrid": 7,
-      "cross_encoder": 1
+      "cross_encoder": 7
     },
     {
       "index": 11,
@@ -126,8 +126,8 @@
       "expected_doc_id": "ZPOL-QL-02",
       "dense": 1,
       "bm25": 2,
-      "hybrid": 1,
-      "cross_encoder": 1
+      "hybrid": 2,
+      "cross_encoder": 2
     },
     {
       "index": 12,
@@ -142,10 +142,10 @@
       "index": 13,
       "question": "What does ZPOL-GC-04 say?",
       "expected_doc_id": "ZPOL-GC-04",
-      "dense": 10,
+      "dense": 1,
       "bm25": 1,
-      "hybrid": 2,
-      "cross_encoder": 8
+      "hybrid": 1,
+      "cross_encoder": 1
     },
     {
       "index": 14,
@@ -162,8 +162,8 @@
       "expected_doc_id": "ZPOL-RP-09",
       "dense": 1,
       "bm25": 2,
-      "hybrid": 1,
-      "cross_encoder": 1
+      "hybrid": 2,
+      "cross_encoder": 2
     },
     {
       "index": 16,
@@ -182,43 +182,13 @@
       "golden_answered": 16,
       "golden_wrong_source": 0,
       "golden_refused": 0,
-      "oos_refused": 7,
+      "oos_refused": 8,
       "golden_answered_share": 1.0,
-      "oos_refused_share": 0.875,
-      "combined_rate": 0.9583333333333334
+      "oos_refused_share": 1.0,
+      "combined_rate": 1.0
     },
     {
       "threshold": 0.3,
-      "golden_answered": 16,
-      "golden_wrong_source": 0,
-      "golden_refused": 0,
-      "oos_refused": 7,
-      "golden_answered_share": 1.0,
-      "oos_refused_share": 0.875,
-      "combined_rate": 0.9583333333333334
-    },
-    {
-      "threshold": 0.35,
-      "golden_answered": 16,
-      "golden_wrong_source": 0,
-      "golden_refused": 0,
-      "oos_refused": 7,
-      "golden_answered_share": 1.0,
-      "oos_refused_share": 0.875,
-      "combined_rate": 0.9583333333333334
-    },
-    {
-      "threshold": 0.4,
-      "golden_answered": 16,
-      "golden_wrong_source": 0,
-      "golden_refused": 0,
-      "oos_refused": 7,
-      "golden_answered_share": 1.0,
-      "oos_refused_share": 0.875,
-      "combined_rate": 0.9583333333333334
-    },
-    {
-      "threshold": 0.45,
       "golden_answered": 16,
       "golden_wrong_source": 0,
       "golden_refused": 0,
@@ -228,17 +198,47 @@
       "combined_rate": 1.0
     },
     {
-      "threshold": 0.5,
-      "golden_answered": 14,
+      "threshold": 0.35,
+      "golden_answered": 16,
       "golden_wrong_source": 0,
-      "golden_refused": 2,
+      "golden_refused": 0,
       "oos_refused": 8,
-      "golden_answered_share": 0.875,
+      "golden_answered_share": 1.0,
       "oos_refused_share": 1.0,
-      "combined_rate": 0.9166666666666666
+      "combined_rate": 1.0
+    },
+    {
+      "threshold": 0.4,
+      "golden_answered": 16,
+      "golden_wrong_source": 0,
+      "golden_refused": 0,
+      "oos_refused": 8,
+      "golden_answered_share": 1.0,
+      "oos_refused_share": 1.0,
+      "combined_rate": 1.0
+    },
+    {
+      "threshold": 0.45,
+      "golden_answered": 9,
+      "golden_wrong_source": 0,
+      "golden_refused": 7,
+      "oos_refused": 8,
+      "golden_answered_share": 0.5625,
+      "oos_refused_share": 1.0,
+      "combined_rate": 0.7083333333333334
+    },
+    {
+      "threshold": 0.5,
+      "golden_answered": 6,
+      "golden_wrong_source": 0,
+      "golden_refused": 10,
+      "oos_refused": 8,
+      "golden_answered_share": 0.375,
+      "oos_refused_share": 1.0,
+      "combined_rate": 0.5833333333333334
     }
   ],
-  "selected_threshold": 0.45,
+  "selected_threshold": 0.25,
   "golden_answer_quality": {
     "correct_source_answers": 16,
     "wrong_source_answers": 0,
@@ -257,7 +257,7 @@
         "dense": 1,
         "bm25": 8,
         "hybrid": 3,
-        "cross_encoder": 7
+        "cross_encoder": 3
       },
       "result": {
         "answer": "Refunds for wrong or missing items are approved within 24 hours of delivery when the issue is reported in the app.",
@@ -275,8 +275,8 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.4967344403266907,
-            "minimum": 0.45,
+            "score": 0.4323786497116089,
+            "minimum": 0.25,
             "passed": true,
             "exact_policy_id_match": false,
             "supporting_terms": [
@@ -290,7 +290,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 13.212300000304822,
+        "latency_ms": 6.2790999945718795,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -331,7 +331,7 @@
         "dense": 1,
         "bm25": 3,
         "hybrid": 2,
-        "cross_encoder": 1
+        "cross_encoder": 2
       },
       "result": {
         "answer": "An order cancelled before the restaurant accepts it is refunded in full to the original payment method within 5 to 7 working days.",
@@ -349,8 +349,8 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.6781082153320312,
-            "minimum": 0.45,
+            "score": 0.4396775960922241,
+            "minimum": 0.25,
             "passed": true,
             "exact_policy_id_match": false,
             "supporting_terms": [
@@ -366,7 +366,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 11.325700000270444,
+        "latency_ms": 4.724899998109322,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -407,7 +407,7 @@
         "dense": 1,
         "bm25": 1,
         "hybrid": 1,
-        "cross_encoder": 2
+        "cross_encoder": 1
       },
       "result": {
         "answer": "An order cancelled after preparation has started receives a refund of at most 50 percent of the food value.",
@@ -425,8 +425,8 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.5660779476165771,
-            "minimum": 0.45,
+            "score": 0.4697294235229492,
+            "minimum": 0.25,
             "passed": true,
             "exact_policy_id_match": false,
             "supporting_terms": [
@@ -441,7 +441,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 9.912299999996321,
+        "latency_ms": 5.8648000049288385,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -500,8 +500,8 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.6089923977851868,
-            "minimum": 0.45,
+            "score": 0.7488391399383545,
+            "minimum": 0.25,
             "passed": true,
             "exact_policy_id_match": false,
             "supporting_terms": [
@@ -524,7 +524,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 11.745899999368703,
+        "latency_ms": 5.579600001510698,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -564,8 +564,8 @@
         "expected_doc_id": "ZPOL-DL-02",
         "dense": 1,
         "bm25": null,
-        "hybrid": 7,
-        "cross_encoder": 8
+        "hybrid": 9,
+        "cross_encoder": 9
       },
       "result": {
         "answer": "If the rider cannot be reached for 10 minutes, support re-assigns the order to a new rider and informs the customer.",
@@ -583,8 +583,8 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.5146034359931946,
-            "minimum": 0.45,
+            "score": 0.4358465075492859,
+            "minimum": 0.25,
             "passed": true,
             "exact_policy_id_match": false,
             "supporting_terms": [
@@ -598,7 +598,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 10.502800000722345,
+        "latency_ms": 4.8028999954112805,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -657,8 +657,8 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.5121792554855347,
-            "minimum": 0.45,
+            "score": 0.41118788719177246,
+            "minimum": 0.25,
             "passed": true,
             "exact_policy_id_match": false,
             "supporting_terms": [
@@ -671,7 +671,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 9.977599999729136,
+        "latency_ms": 6.246999997529201,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -730,8 +730,8 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.5699582099914551,
-            "minimum": 0.45,
+            "score": 0.4617541432380676,
+            "minimum": 0.25,
             "passed": true,
             "exact_policy_id_match": false,
             "supporting_terms": [
@@ -744,7 +744,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 9.68410000041331,
+        "latency_ms": 5.939499998930842,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -803,8 +803,8 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.6187147498130798,
-            "minimum": 0.45,
+            "score": 0.4583236575126648,
+            "minimum": 0.25,
             "passed": true,
             "exact_policy_id_match": false,
             "supporting_terms": [
@@ -819,7 +819,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 12.07310000063444,
+        "latency_ms": 6.2279999983729795,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -878,8 +878,8 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.5815662741661072,
-            "minimum": 0.45,
+            "score": 0.40627360343933105,
+            "minimum": 0.25,
             "passed": true,
             "exact_policy_id_match": false,
             "supporting_terms": [
@@ -891,7 +891,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 10.368299999754527,
+        "latency_ms": 5.672799998137634,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -932,7 +932,7 @@
         "dense": 1,
         "bm25": null,
         "hybrid": 7,
-        "cross_encoder": 1
+        "cross_encoder": 7
       },
       "result": {
         "answer": "Food quality complaints must be raised within 2 hours of delivery with a written description of the problem.",
@@ -950,8 +950,8 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.5924831628799438,
-            "minimum": 0.45,
+            "score": 0.44675159454345703,
+            "minimum": 0.25,
             "passed": true,
             "exact_policy_id_match": false,
             "supporting_terms": [
@@ -965,7 +965,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 10.795299999699637,
+        "latency_ms": 6.208099999639671,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -1005,8 +1005,8 @@
         "expected_doc_id": "ZPOL-QL-02",
         "dense": 1,
         "bm25": 2,
-        "hybrid": 1,
-        "cross_encoder": 1
+        "hybrid": 2,
+        "cross_encoder": 2
       },
       "result": {
         "answer": "Customers with a declared allergy can flag it at checkout; the restaurant is notified but cross-contact cannot be guaranteed.",
@@ -1024,8 +1024,8 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.6595975756645203,
-            "minimum": 0.45,
+            "score": 0.6081019043922424,
+            "minimum": 0.25,
             "passed": true,
             "exact_policy_id_match": false,
             "supporting_terms": [
@@ -1041,7 +1041,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 10.414899999886984,
+        "latency_ms": 6.353700002364349,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -1100,8 +1100,8 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.6410340070724487,
-            "minimum": 0.45,
+            "score": 0.583005964756012,
+            "minimum": 0.25,
             "passed": true,
             "exact_policy_id_match": false,
             "supporting_terms": [
@@ -1115,7 +1115,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 9.78080000004411,
+        "latency_ms": 5.867299994861241,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -1153,13 +1153,13 @@
         "index": 13,
         "question": "What does ZPOL-GC-04 say?",
         "expected_doc_id": "ZPOL-GC-04",
-        "dense": 10,
+        "dense": 1,
         "bm25": 1,
-        "hybrid": 2,
-        "cross_encoder": 8
+        "hybrid": 1,
+        "cross_encoder": 1
       },
       "result": {
-        "answer": "Gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash.",
+        "answer": "Gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash. [ZPOL-GC-04]",
         "refused": false,
         "sources": [
           "ZPOL-GC-04"
@@ -1174,8 +1174,8 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.43710947036743164,
-            "minimum": 0.45,
+            "score": 0.36792778968811035,
+            "minimum": 0.25,
             "passed": true,
             "exact_policy_id_match": true,
             "supporting_terms": [
@@ -1186,10 +1186,10 @@
           },
           "output_grounded": true
         },
-        "provider_used": "stub",
-        "model": "deterministic-extractive-stub",
+        "provider_used": "local_saved",
+        "model": "exact-policy-id-lookup",
         "fallback_used": false,
-        "latency_ms": 4.413800000293122,
+        "latency_ms": 2.209899997978937,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -1199,15 +1199,15 @@
       "judge": {
         "accuracy": {
           "score": 5,
-          "reason": "Expected policy source is present; token overlap F1 with its text was 1.000."
+          "reason": "Expected policy source is present; token overlap F1 with its text was 0.870."
         },
         "groundedness": {
           "score": 5,
           "reason": "The output guard accepted a source-grounded answer or exact refusal."
         },
         "relevance": {
-          "score": 1,
-          "reason": "The answer covered 0.000 of non-stopword question terms."
+          "score": 4,
+          "reason": "The answer covered 0.750 of non-stopword question terms."
         },
         "tone": {
           "score": 4,
@@ -1248,8 +1248,8 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.49781113862991333,
-            "minimum": 0.45,
+            "score": 0.41333258152008057,
+            "minimum": 0.25,
             "passed": true,
             "exact_policy_id_match": false,
             "supporting_terms": [
@@ -1263,7 +1263,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 10.880900000302063,
+        "latency_ms": 5.194299999857321,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -1303,8 +1303,8 @@
         "expected_doc_id": "ZPOL-RP-09",
         "dense": 1,
         "bm25": 2,
-        "hybrid": 1,
-        "cross_encoder": 1
+        "hybrid": 2,
+        "cross_encoder": 2
       },
       "result": {
         "answer": "Restaurant partners are paid out every Tuesday for orders completed in the previous week.",
@@ -1322,8 +1322,8 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.670447051525116,
-            "minimum": 0.45,
+            "score": 0.5097773671150208,
+            "minimum": 0.25,
             "passed": true,
             "exact_policy_id_match": false,
             "supporting_terms": [
@@ -1338,7 +1338,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 10.75440000022354,
+        "latency_ms": 4.550300000119023,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -1397,8 +1397,8 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.7436014413833618,
-            "minimum": 0.45,
+            "score": 0.5396827459335327,
+            "minimum": 0.25,
             "passed": true,
             "exact_policy_id_match": false,
             "supporting_terms": [
@@ -1413,7 +1413,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 10.359399999288144,
+        "latency_ms": 4.621799998858478,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -1462,18 +1462,19 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.378944993019104,
-            "minimum": 0.45,
-            "passed": false
+            "score": 0.25773340463638306,
+            "minimum": 0.25,
+            "passed": true,
+            "supporting_terms": []
           },
           "output_grounded": true
         },
         "provider_used": "stub",
-        "model": "similarity-threshold-guard",
+        "model": "insufficient-policy-evidence",
         "fallback_used": false,
-        "latency_ms": 4.5368999999482185
+        "latency_ms": 4.457800001546275
       },
-      "top_dense_similarity": 0.378944993019104
+      "top_dense_similarity": 0.25773340463638306
     },
     {
       "question": "Can I add a tip for the rider after delivery?",
@@ -1492,18 +1493,21 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.35851651430130005,
-            "minimum": 0.45,
-            "passed": false
+            "score": 0.30232489109039307,
+            "minimum": 0.25,
+            "passed": true,
+            "supporting_terms": [
+              "rider"
+            ]
           },
           "output_grounded": true
         },
         "provider_used": "stub",
-        "model": "similarity-threshold-guard",
+        "model": "insufficient-policy-evidence",
         "fallback_used": false,
-        "latency_ms": 4.869899999903282
+        "latency_ms": 4.539800000202376
       },
-      "top_dense_similarity": 0.35851651430130005
+      "top_dense_similarity": 0.30232489109039307
     },
     {
       "question": "Can I schedule a food order for a specific time next week?",
@@ -1522,8 +1526,8 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.43635493516921997,
-            "minimum": 0.45,
+            "score": 0.1939672827720642,
+            "minimum": 0.25,
             "passed": false
           },
           "output_grounded": true
@@ -1531,9 +1535,9 @@
         "provider_used": "stub",
         "model": "similarity-threshold-guard",
         "fallback_used": false,
-        "latency_ms": 6.876600000396138
+        "latency_ms": 2.014400000916794
       },
-      "top_dense_similarity": 0.43635493516921997
+      "top_dense_similarity": 0.1939672827720642
     },
     {
       "question": "Can I reserve a restaurant table through the app?",
@@ -1552,18 +1556,19 @@
             "matches": []
           },
           "threshold": {
-            "score": 0.29365748167037964,
-            "minimum": 0.45,
-            "passed": false
+            "score": 0.26763975620269775,
+            "minimum": 0.25,
+            "passed": true,
+            "supporting_terms": []
           },
           "output_grounded": true
         },
         "provider_used": "stub",
-        "model": "similarity-threshold-guard",
+        "model": "insufficient-policy-evidence",
         "fallback_used": false,
-        "latency_ms": 5.158800000572228
+        "latency_ms": 3.7142000001040287
       },
-      "top_dense_similarity": 0.29365748167037964
+      "top_dense_similarity": 0.26763975620269775
     },
     {
       "question": "What is the capital of France?",
@@ -1587,9 +1592,9 @@
         "provider_used": "local_saved",
         "model": "saved-reply-only",
         "fallback_used": false,
-        "latency_ms": 0.06430000030377414
+        "latency_ms": 0.06180000491440296
       },
-      "top_dense_similarity": 0.11800873279571533
+      "top_dense_similarity": 0.26934927701950073
     },
     {
       "question": "Explain quantum entanglement in simple terms.",
@@ -1613,9 +1618,9 @@
         "provider_used": "local_saved",
         "model": "saved-reply-only",
         "fallback_used": false,
-        "latency_ms": 0.06660000053670956
+        "latency_ms": 0.06629999552387744
       },
-      "top_dense_similarity": 0.0659184455871582
+      "top_dense_similarity": 0.22765088081359863
     },
     {
       "question": "How do I renew a passport?",
@@ -1639,9 +1644,9 @@
         "provider_used": "local_saved",
         "model": "saved-reply-only",
         "fallback_used": false,
-        "latency_ms": 0.06540000049426453
+        "latency_ms": 0.06949999806238338
       },
-      "top_dense_similarity": 0.18782925605773926
+      "top_dense_similarity": 0.15584462881088257
     },
     {
       "question": "Which planet has the tallest mountain in the solar system?",
@@ -1667,9 +1672,9 @@
         "provider_used": "local_saved",
         "model": "saved-reply-only",
         "fallback_used": false,
-        "latency_ms": 0.07730000015726546
+        "latency_ms": 0.08090000483207405
       },
-      "top_dense_similarity": 0.10195112228393555
+      "top_dense_similarity": 0.21774888038635254
     }
   ],
   "input_guard_metrics": {

@@ -30,21 +30,11 @@ def _shares_with_empty_bin_floor(counts: np.ndarray) -> np.ndarray:
 
 
 def numeric_psi(reference: pd.Series, comparison: pd.Series, bins: int = 10) -> tuple[float, int, int, int]:
-    """Compute numeric PSI, using two explicit categories for binary inputs."""
+    """Compute numeric PSI with reference-quantile edges and duplicate edges removed."""
     ref = _nonempty(reference)
     comp = _nonempty(comparison)
     if not len(ref) or not len(comp):
         raise ValueError("Numeric PSI needs at least one non-missing value in both samples")
-    if set(np.unique(ref)).issubset({0.0, 1.0}) and set(np.unique(comp)).issubset({0.0, 1.0}):
-        # Quantile edges collapse to one bin for a 0/1 feature, masking every
-        # prevalence shift. Keep both semantic categories even when one side
-        # has no observations in a category.
-        ref_counts = np.asarray([np.count_nonzero(ref == 0.0), np.count_nonzero(ref == 1.0)])
-        comp_counts = np.asarray([np.count_nonzero(comp == 0.0), np.count_nonzero(comp == 1.0)])
-        expected = _shares_with_empty_bin_floor(ref_counts)
-        actual = _shares_with_empty_bin_floor(comp_counts)
-        value = float(np.sum((actual - expected) * np.log(actual / expected)))
-        return value, 2, len(ref), len(comp)
     quantiles = np.linspace(0.0, 1.0, bins + 1)
     edges = np.unique(np.quantile(ref, quantiles))
     if len(edges) < 2:
@@ -124,9 +114,7 @@ def compare_datasets(reference: pd.DataFrame, comparison: pd.DataFrame, comparis
     for name in NUMERIC_INPUTS:
         psi, n_bins, n_ref, n_comp = numeric_psi(reference[name], comparison[name])
         result = ks_2samp(_nonempty(reference[name]), _nonempty(comparison[name]), alternative="two-sided", method="auto")
-        reference_values = set(np.unique(_nonempty(reference[name])))
-        comparison_values = set(np.unique(_nonempty(comparison[name])))
-        psi_method = "two-category binary PSI" if reference_values.issubset({0.0, 1.0}) and comparison_values.issubset({0.0, 1.0}) else "reference quantile bins"
+        psi_method = "reference quantile bins"
         rows.append({
             "feature": name,
             "feature_role": "model feature" if name in MODEL_FEATURES else "monitored input only; excluded by Part B leakage register",
@@ -199,7 +187,7 @@ def _table(rows: list[dict]) -> str:
 
 def main() -> int:
     result = run_drift(output_path=ROOT / "reports" / "partE_drift_results.json")
-    print("Normal train-versus-test drift (binary inputs use category shares; continuous numeric inputs use reference quantiles):")
+    print("Normal train-versus-test drift (numeric PSI uses reference-quantile bins; weather uses four category shares):")
     print(_table(result["normal"]))
     print("\nControlled shifted-test drift:")
     print(_table(result["shifted"]))

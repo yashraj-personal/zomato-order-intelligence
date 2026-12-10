@@ -85,13 +85,13 @@
     {
       "feature": "promo_used",
       "feature_role": "model feature",
-      "psi_method": "two-category binary PSI",
+      "psi_method": "reference quantile bins",
       "reference_n": 9568,
       "comparison_n": 2392,
-      "bins": 2,
+      "bins": 1,
       "ks_statistic": 0.0017767558528427596,
       "ks_p_value": 1.0,
-      "psi": 1.5053421551688464e-05,
+      "psi": 0.0,
       "interpretation": "No drift"
     },
     {
@@ -171,13 +171,13 @@
     {
       "feature": "promo_used",
       "feature_role": "model feature",
-      "psi_method": "two-category binary PSI",
+      "psi_method": "reference quantile bins",
       "reference_n": 9568,
       "comparison_n": 2392,
-      "bins": 2,
+      "bins": 1,
       "ks_statistic": 0.0017767558528427596,
       "ks_p_value": 1.0,
-      "psi": 1.5053421551688464e-05,
+      "psi": 0.0,
       "interpretation": "No drift"
     },
     {

@@ -1,4 +1,4 @@
-Normal train-versus-test drift (binary inputs use category shares; continuous numeric inputs use reference quantiles):
+Normal train-versus-test drift (numeric PSI uses reference-quantile bins; weather uses four category shares):
 | Feature | Role | PSI method | Ref n | Comparison n | Bins | KS statistic | KS p-value | PSI | Interpretation |
 |---|---|---|---:|---:|---:|---:|---:|---:|---|
 | items | Model feature | reference quantile bins | 9568 | 2392 | 6 | 0.006584 | 0.999996 | 0.000638 | No drift |
@@ -6,7 +6,7 @@ Normal train-versus-test drift (binary inputs use category shares; continuous nu
 | distance_km | Model feature | reference quantile bins | 9185 | 2296 | 10 | 0.019229 | 0.497833 | 0.004124 | No drift |
 | prep_time_min | Monitored only (leakage-excluded) | reference quantile bins | 9273 | 2327 | 10 | 0.013243 | 0.894728 | 0.004488 | No drift |
 | rider_load | Monitored only (leakage-excluded) | reference quantile bins | 9290 | 2311 | 5 | 0.008519 | 0.999134 | 0.001193 | No drift |
-| promo_used | Model feature | two-category binary PSI | 9568 | 2392 | 2 | 0.001777 | 1 | 0.000015 | No drift |
+| promo_used | Model feature | reference quantile bins | 9568 | 2392 | 1 | 0.001777 | 1 | 0.000000 | No drift |
 | weather | Model feature | four-category PSI, including missing | 9568 | 2392 | 4 | N/A | N/A | 0.001700 | No drift |
 
 Controlled shifted-test drift:
@@ -17,7 +17,7 @@ Controlled shifted-test drift:
 | distance_km | Model feature | reference quantile bins | 9185 | 2296 | 10 | 0.747632 | 1.51184e-321 | 5.983866 | Significant drift |
 | prep_time_min | Monitored only (leakage-excluded) | reference quantile bins | 9273 | 2327 | 10 | 0.013243 | 0.894728 | 0.004488 | No drift |
 | rider_load | Monitored only (leakage-excluded) | reference quantile bins | 9290 | 2311 | 5 | 0.008519 | 0.999134 | 0.001193 | No drift |
-| promo_used | Model feature | two-category binary PSI | 9568 | 2392 | 2 | 0.001777 | 1 | 0.000015 | No drift |
+| promo_used | Model feature | reference quantile bins | 9568 | 2392 | 1 | 0.001777 | 1 | 0.000000 | No drift |
 | weather | Model feature | four-category PSI, including missing | 9568 | 2392 | 4 | N/A | N/A | 0.237578 | Significant drift |
 
 Controlled shift: {"distance_shift_km": 4.0, "final_heavy_rain_share": 0.25, "original_heavy_rain_rows": 191, "relabelled_originally_missing_weather": 10, "relabelled_rows": 407, "rows": 2392, "seed": 42, "target_heavy_rain_rows": 598}

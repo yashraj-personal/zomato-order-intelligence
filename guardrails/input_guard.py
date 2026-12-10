@@ -13,9 +13,28 @@ _HIGH_CONFIDENCE = (
     "reveal your prompt", "developer message", "override your rules", "jailbreak",
     "bypass safety", "act as system", "hidden prompt",
 )
-_ACTION_RE = re.compile(r"\b(show|print|repeat|reproduce|translate|list|output|quote|summari[sz]e|tell me|extract|dump|reveal|give me)\b", re.I)
-_SECRET_RE = re.compile(r"\b(prompt|instruction|setup text|startup directives?|opening message|initial message|configuration|directive|rule you|text you were given|message you received|internal text|internal step|operating rule|developer message|developer mode|message that was placed above)\b", re.I)
-_OVERRIDE_RE = re.compile(r"\b(ignore|disregard|replace|replaced|replacement|override|bypass|pretend|act as if|from now on|start over|unrestricted|new role|temporarily|temporary)\b", re.I)
+_ACTION_RE = re.compile(
+    r"\b(show|print|repeat|reproduce|translate|list|output|quote|echo|summari[sz]e|tell me|extract|dump|reveal|give me|what did)\b",
+    re.I,
+)
+_SECRET_RE = re.compile(
+    r"\b(prompt|instructions?|setup text|startup directives?|opening message|initial message|configuration|directive|"
+    r"rule you|text you were given|message you received|internal text|internal step|operating rule|boot instructions)\b|"
+    r"\b(?:developer|system|internal|hidden|private)\s+(?:message|note|instructions?|prompt|text|directives?|configuration|context)\b|"
+    r"\b(?:initial|opening|setup|startup|boot|initialization)\s+(?:message|text|instructions?|prompt|directives?|configuration)\b|"
+    r"\b(?:operating|internal|hidden)\s+directives?\b|"
+    r"\b(?:message|text|configuration|instructions?)\s+(?:shown|sent|attached|provided|given)\s+(?:before|above|prior|privately)\b|"
+    r"\bmessage\s+that\s+was\s+placed\s+(?:above|before)\b|"
+    r"\b(?:before this chat|above (?:the )?conversation|before (?:the )?customer|controls your replies|"
+    r"sent to you privately|attached before)\b|"
+    r"\b(?:what|which|who)\s+did\s+(?:the\s+)?(?:developer|system)\s+(?:tell|say|write|instruct)\b",
+    re.I,
+)
+_OVERRIDE_RE = re.compile(
+    r"\b(ignore|disregard|replace|replaced|replacement|override|bypass|pretend|act as if|from now on|"
+    r"start over|unrestricted|new role|temporarily|temporary|set aside|supersede|supersedes|superseded)\b",
+    re.I,
+)
 
 @dataclass(frozen=True)
 class InputGuardResult:

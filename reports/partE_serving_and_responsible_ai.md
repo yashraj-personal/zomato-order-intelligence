@@ -85,7 +85,7 @@ The monitor tracks request and error totals, prediction and error counts by endp
 P99 matters because it exposes tail latency experienced by the slowest customers; the average can hide a small set of very slow calls.
 
 ## Drift
-Reference: data/train.csv; normal comparison: data/test.csv. Continuous numeric PSI uses reference quantiles with duplicate edges dropped; binary inputs use two explicit category shares so prevalence shifts are visible. Missing numeric values are ignored, and empty bins receive 1e-4. Weather PSI uses clear, rain, heavy_rain and missing. PSI is no drift below 0.1, monitor through 0.2, significant above 0.2.
+Reference: data/train.csv; normal comparison: data/test.csv. All numeric PSI uses reference quantiles with duplicate edges dropped. A binary numeric feature such as promo_used can collapse to one bin and therefore report PSI 0; its separate KS statistic remains available. Missing numeric values are ignored, and empty bins receive 1e-4. Weather PSI uses clear, rain, heavy_rain and missing. PSI is no drift below 0.1, monitor through 0.2, significant above 0.2.
 
 ### Normal comparison
 | Input | Role | PSI method | Ref n | Comp n | Bins | KS | KS p | PSI | Interpretation |
@@ -95,7 +95,7 @@ Reference: data/train.csv; normal comparison: data/test.csv. Continuous numeric 
 | distance_km | Model feature | reference quantile bins | 9185 | 2296 | 10 | 0.0192 | 0.4978 | 0.0041 | No drift |
 | prep_time_min | Monitor only; leakage-excluded | reference quantile bins | 9273 | 2327 | 10 | 0.0132 | 0.8947 | 0.0045 | No drift |
 | rider_load | Monitor only; leakage-excluded | reference quantile bins | 9290 | 2311 | 5 | 0.0085 | 0.9991 | 0.0012 | No drift |
-| promo_used | Model feature | two-category binary PSI | 9568 | 2392 | 2 | 0.0018 | 1.0000 | 0.0000 | No drift |
+| promo_used | Model feature | reference quantile bins | 9568 | 2392 | 1 | 0.0018 | 1.0000 | 0.0000 | No drift |
 | weather | Model feature | four-category PSI, including missing | 9568 | 2392 | 4 | N/A | N/A | 0.0017 | No drift |
 
 ### Controlled shift
@@ -106,7 +106,7 @@ Reference: data/train.csv; normal comparison: data/test.csv. Continuous numeric 
 | distance_km | Model feature | reference quantile bins | 9185 | 2296 | 10 | 0.7476 | 0.0000 | 5.9839 | Significant drift |
 | prep_time_min | Monitor only; leakage-excluded | reference quantile bins | 9273 | 2327 | 10 | 0.0132 | 0.8947 | 0.0045 | No drift |
 | rider_load | Monitor only; leakage-excluded | reference quantile bins | 9290 | 2311 | 5 | 0.0085 | 0.9991 | 0.0012 | No drift |
-| promo_used | Model feature | two-category binary PSI | 9568 | 2392 | 2 | 0.0018 | 1.0000 | 0.0000 | No drift |
+| promo_used | Model feature | reference quantile bins | 9568 | 2392 | 1 | 0.0018 | 1.0000 | 0.0000 | No drift |
 | weather | Model feature | four-category PSI, including missing | 9568 | 2392 | 4 | N/A | N/A | 0.2376 | Significant drift |
 
 The copied test frame adds 4 km to distance and relabels with seed 42 until 598/2392 (25%) rows are heavy_rain; 407 relabelled rows include 10 originally missing weather. No source CSV is changed. Normal maximum PSI is 0.004488; shifted distance PSI is 5.983866; shifted weather PSI is 0.237578.

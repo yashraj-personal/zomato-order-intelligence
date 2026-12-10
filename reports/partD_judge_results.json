@@ -330,15 +330,15 @@
     "judge": {
       "accuracy": {
         "score": 5,
-        "reason": "Expected policy source is present; token overlap F1 with its text was 1.000."
+        "reason": "Expected policy source is present; token overlap F1 with its text was 0.870."
       },
       "groundedness": {
         "score": 5,
         "reason": "The output guard accepted a source-grounded answer or exact refusal."
       },
       "relevance": {
-        "score": 1,
-        "reason": "The answer covered 0.000 of non-stopword question terms."
+        "score": 4,
+        "reason": "The answer covered 0.750 of non-stopword question terms."
       },
       "tone": {
         "score": 4,

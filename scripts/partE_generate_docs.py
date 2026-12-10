@@ -231,7 +231,7 @@ The monitor tracks request and error totals, prediction and error counts by endp
 P99 matters because it exposes tail latency experienced by the slowest customers; the average can hide a small set of very slow calls.
 
 ## Drift
-Reference: data/train.csv; normal comparison: data/test.csv. Continuous numeric PSI uses reference quantiles with duplicate edges dropped; binary inputs use two explicit category shares so prevalence shifts are visible. Missing numeric values are ignored, and empty bins receive 1e-4. Weather PSI uses clear, rain, heavy_rain and missing. PSI is no drift below 0.1, monitor through 0.2, significant above 0.2.
+Reference: data/train.csv; normal comparison: data/test.csv. All numeric PSI uses reference quantiles with duplicate edges dropped. A binary numeric feature such as promo_used can collapse to one bin and therefore report PSI 0; its separate KS statistic remains available. Missing numeric values are ignored, and empty bins receive 1e-4. Weather PSI uses clear, rain, heavy_rain and missing. PSI is no drift below 0.1, monitor through 0.2, significant above 0.2.
 
 ### Normal comparison
 {drift_tbl(drift['normal'])}

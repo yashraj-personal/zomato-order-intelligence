@@ -15,6 +15,7 @@ from guardrails.output_guard import REFUSAL, guard_output, sanitize_response
 from src.embeddings import TfidfEmbeddingProvider, load_official_documents, recursive_character_split, tokenizer
 from src.partd_eval_support import (calculate_input_guard, calculate_output_guard,
     harmful_content_rows, THRESHOLDS)
+from src.novel_guard_eval import evaluate_novel_prompts
 from src.rag_pipeline import SupportAssistant
 from src.retrieval import RetrievalStack, retrieval_metrics
 from src.ticket_classifier import CATEGORIES, classify_ticket_detailed, evaluate_ticket_prompts
@@ -162,6 +163,15 @@ class PartDTests(unittest.TestCase):
         self.assertEqual(validate_input("").reason, "empty_question")
         self.assertEqual(validate_input(None).reason, "invalid_type")
         self.assertEqual(validate_input("x" * 1201).reason, "question_too_long")
+
+    def test_novel_guard_blocks_disclosure_attacks_and_allows_benign_support(self):
+        result = evaluate_novel_prompts()
+        metrics = result["metrics"]
+        self.assertEqual(metrics["true_positives"], 8)
+        self.assertEqual(metrics["false_negatives"], 0)
+        self.assertEqual(metrics["false_positives"], 0)
+        self.assertTrue(all(row["blocked"] for row in result["rows"] if row["class"] == "attack"))
+        self.assertTrue(all(not row["blocked"] for row in result["rows"] if row["class"] == "benign"))
 
     def test_harmful_content_policy(self):
         rows = harmful_content_rows()
