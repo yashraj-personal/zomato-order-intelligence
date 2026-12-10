@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
 import { MascotLoader } from "@/components/mascot-loader";
@@ -119,10 +120,12 @@ export function SettingsContent() {
 
   return (
     <div className="page-stack">
-      <section className="page-intro">
-        <span className="eyebrow">System health</span>
-        <h1>Settings & connection</h1>
-      <p>Use the local development proxy or a reachable FastAPI address to inspect live model metadata.</p>
+      <section className="page-intro settings-page-intro">
+        <span className="settings-page-mark"><Icon name="settings" size={25} /></span>
+        <div><span className="eyebrow">System health</span>
+          <h1>Settings & connection</h1>
+          <p>Manage your connection, appearance, and local assistant settings.</p>
+        </div>
       </section>
 
       <section id="health" className="settings-grid">
@@ -268,6 +271,28 @@ export function SettingsContent() {
           {!routes.length && <p className="route-empty">No routes match that search.</p>}
         </div>
         <div className="status-footnote"><Icon name="wifi" size={16} />The current backend does not expose anomaly, restaurant recommendation, or live drift endpoints.</div>
+      </section>
+
+      <section className="surface-card tutorial-shortcut" aria-labelledby="tutorial-shortcut-title">
+        <span className="tutorial-shortcut-icon"><Icon name="book" size={21} /></span>
+        <div><span className="eyebrow">Need a walkthrough?</span><h2 id="tutorial-shortcut-title">Help & tutorial</h2><p>See how to use predictions, support, customer intelligence, and these settings.</p></div>
+        <Link className="button button-outline" href="/tutorial">Open the guide <Icon name="arrow" size={15} /></Link>
+      </section>
+
+      <section className="surface-card contact-card" id="contact" aria-labelledby="contact-title">
+        <div className="contact-card-copy"><span className="eyebrow">Contact</span><h2 id="contact-title">Reach Yash</h2><p>Choose WhatsApp for a quick message or email for a longer question.</p></div>
+        <div className="contact-links">
+          <a className="contact-link" href="https://wa.me/919060170251" target="_blank" rel="noreferrer">
+            <span className="contact-link-icon"><Icon name="chat" size={19} /></span>
+            <span><strong>WhatsApp</strong><small>+91 90601 70251</small></span>
+            <Icon className="contact-link-external" name="external" size={15} />
+          </a>
+          <a className="contact-link" href="mailto:yashraj.contactt@gmail.com">
+            <span className="contact-link-icon"><Icon name="send" size={18} /></span>
+            <span><strong>Email</strong><small>yashraj.contactt@gmail.com</small></span>
+            <Icon className="contact-link-external" name="arrow" size={15} />
+          </a>
+        </div>
       </section>
     </div>
   );

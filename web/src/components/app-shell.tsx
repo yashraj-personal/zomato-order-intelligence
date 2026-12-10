@@ -16,6 +16,7 @@ const navigation: { href: string; label: string; icon: IconName }[] = [
   { href: "/support", label: "AI Support", icon: "chat" },
   { href: "/insights", label: "Customer intelligence", icon: "chart" },
   { href: "/settings", label: "System & settings", icon: "settings" },
+  { href: "/tutorial", label: "Help & tutorial", icon: "book" },
 ];
 
 const sectionLoadingLabels: Record<string, string> = {
@@ -24,6 +25,7 @@ const sectionLoadingLabels: Record<string, string> = {
   support: "Opening AI support",
   insights: "Opening customer intelligence",
   settings: "Opening system settings",
+  tutorial: "Opening the help guide",
 };
 
 function ThemeButton() {
@@ -303,7 +305,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button className="command-trigger" type="button" onClick={() => { setCommandQuery(""); setCommandOpen(true); }} aria-label="Search pages and modules (Control or Command plus K)">
             <Icon name="search" size={16} /><span>Search pages and modules</span><kbd>Ctrl K</kbd>
           </button>
-          <Link className={"connection-pill connection-" + connectionStatus} href="/settings" aria-label={"Backend status: " + formatApiStatus(connectionStatus)}>
+          <Link className={"connection-pill connection-" + connectionStatus} href="/settings" aria-label={"Backend status: " + formatApiStatus(connectionStatus)} title={"Backend status: " + formatApiStatus(connectionStatus)}>
             <span className={"status-dot status-" + connectionStatus} />
             <span>{formatApiStatus(connectionStatus)}</span>
             <span className="connection-detail">API</span>

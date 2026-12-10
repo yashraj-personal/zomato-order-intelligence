@@ -11,14 +11,14 @@ import { formatApiStatus } from "@/lib/format";
 import { anomalyEvaluation, customerSegments, recommenderResults } from "@/lib/insights-data";
 import { withBasePath } from "@/lib/paths";
 
-const features: { title: string; detail: string; href: string; icon: IconName; badge: string; state: "live" | "offline" | "limited"; mascot?: 2 | 3 | 4 }[] = [
+const features: { title: string; detail: string; href: string; icon: IconName; badge: string; state: "live" | "offline" | "limited"; mascot: 2 | 3 | 4 | 5 | 6 | 7 | 8 }[] = [
   { title: "Delivery time intelligence", detail: "Estimate delivery minutes from the saved ETA model.", href: "/eta", icon: "clock", badge: "Model API", state: "live", mascot: 2 },
   { title: "Cancellation risk", detail: "Review the returned probability and the saved decision threshold.", href: "/cancellation", icon: "shield", badge: "Model API", state: "live", mascot: 3 },
   { title: "AI Support Assistant", detail: "Ask about the supported order, refund, payment, and delivery policies.", href: "/support", icon: "chat", badge: "Support API", state: "limited", mascot: 4 },
-  { title: "Customer intelligence", detail: "Explore the verified customer segments from Part C.", href: "/insights#segments", icon: "chart", badge: "Offline analysis", state: "offline" },
-  { title: "Anomaly detection", detail: "Compare the tested methods against the labelled project set.", href: "/insights#anomalies", icon: "spark", badge: "Offline analysis", state: "offline" },
-  { title: "Restaurant recommendations", detail: "Review the measured item-based recommendation results.", href: "/insights#recommendations", icon: "arrowUp", badge: "Offline analysis", state: "offline" },
-  { title: "System monitoring", detail: "Check API health and reported model metadata.", href: "/settings#health", icon: "settings", badge: "API status only", state: "limited" },
+  { title: "Customer intelligence", detail: "Explore the verified customer segments from Part C.", href: "/insights#segments", icon: "chart", badge: "Offline analysis", state: "offline", mascot: 5 },
+  { title: "Anomaly detection", detail: "Compare the tested methods against the labelled project set.", href: "/insights#anomalies", icon: "spark", badge: "Offline analysis", state: "offline", mascot: 6 },
+  { title: "Restaurant recommendations", detail: "Review the measured item-based recommendation results.", href: "/insights#recommendations", icon: "arrowUp", badge: "Offline analysis", state: "offline", mascot: 7 },
+  { title: "System monitoring", detail: "Check API health and reported model metadata.", href: "/settings#health", icon: "settings", badge: "API status only", state: "limited", mascot: 8 },
 ];
 
 const customerProfileCount = customerSegments.reduce((total, segment) => total + segment.customers, 0);
@@ -198,7 +198,7 @@ export function OverviewContent() {
           {features.map((feature) => (
             <Link className={"surface-card feature-card" + (feature.mascot ? " feature-card-has-mascot" : "")} href={feature.href} key={feature.title}>
               <div className="feature-card-top"><span className="feature-icon"><Icon name={feature.icon} size={20} /></span><span className={"feature-badge feature-" + feature.state}>{feature.badge}</span></div>
-              {feature.mascot && <Image className="feature-mascot" src={withBasePath(`/mascots/mascot-${feature.mascot}.webp`)} alt="" width={40} height={48} />}
+              <Image className="feature-mascot" src={withBasePath(`/mascots/mascot-${feature.mascot}.webp`)} alt="" width={52} height={62} />
               <h3>{feature.title}</h3><p>{feature.detail}</p>
               <span className="feature-link">Open section <Icon name="arrow" size={15} /></span>
             </Link>

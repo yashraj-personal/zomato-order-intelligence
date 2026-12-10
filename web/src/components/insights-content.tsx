@@ -43,7 +43,7 @@ export function InsightsContent() {
         <div className="segment-grid">
           {customerSegments.map((segment, index) => (
             <article className="surface-card segment-card" key={segment.id}>
-              <div className="segment-card-top"><span className={"segment-index segment-index-" + index}>0{segment.id}</span><Image className="segment-sticker" src={withBasePath(`/mascots/mascot-${index + 5}.webp`)} alt="" width={48} height={58} /><strong>{segment.customers.toLocaleString("en-IN")}<small> customers</small></strong></div>
+              <div className="segment-card-top"><span className={"segment-index segment-index-" + index}>{String(index + 1).padStart(2, "0")}</span><Image className="segment-sticker" src={withBasePath(`/mascots/mascot-${index + 5}.webp`)} alt="" width={48} height={58} /><strong>{segment.customers.toLocaleString("en-IN")}<small> customers</small></strong></div>
               <h3>{segment.title}</h3>
               <p>{segment.profile}</p>
               <div className="segment-bar" role="img" aria-label={segment.customers + " customers, " + formatPercent(segment.customers / totalCustomers) + " of the analyzed set"}>

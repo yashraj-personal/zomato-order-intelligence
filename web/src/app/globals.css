@@ -214,10 +214,11 @@ img { max-width: 100%; }
 .feature-live { background: var(--green-soft); color: var(--green); }
 .feature-limited { background: var(--amber-soft); color: var(--amber); }
 .feature-card h3 { margin: 15px 0 5px; font-size: 13px; font-weight: 760; letter-spacing: -.2px; }
-.feature-card p { margin: 0; color: var(--ink-muted); font-size: 11px; line-height: 1.55; }
+.feature-card p { max-width: calc(100% - 56px); margin: 0; color: var(--ink-muted); font-size: 11px; line-height: 1.55; }
 .feature-link { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 14px; color: var(--brand); font-size: 10px; font-weight: 760; }
-.feature-card-has-mascot .feature-link { padding-right: 43px; }
-.feature-mascot { position: absolute; right: 10px; bottom: 8px; width: 40px; height: 48px; object-fit: contain; }
+.feature-card-has-mascot .feature-link { padding-right: 59px; }
+.feature-mascot { position: absolute; right: 10px; bottom: 8px; width: 52px; height: 62px; object-fit: contain; filter: drop-shadow(0 5px 7px rgba(45, 26, 27, .09)); transition: transform .2s ease; }
+.feature-card:hover .feature-mascot { transform: translateY(-3px) rotate(2deg); }
 .home-footnote { display: flex; align-items: center; gap: 13px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-muted); }
 .footnote-mark { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border-radius: 12px; background: var(--surface); color: var(--brand); }
 .home-footnote > div:nth-child(2) { flex: 1; }
@@ -1790,4 +1791,159 @@ html[data-transparency="reduced"] .chart-frame-backdrop { background: rgba(9, 12
 @media (prefers-reduced-motion: reduce) {
   .toast, .chart-data-table { animation: none; }
   .toast-dismiss, .chart-frame-table-toggle { transition: none; }
+}
+
+/* Help, contact, and settings surfaces */
+.settings-page-intro { display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: start; gap: 15px; max-width: none; }
+.settings-page-mark, .tutorial-shortcut-icon, .contact-link-icon, .tutorial-guide-icon, .tutorial-trouble-mark { display: grid; flex: 0 0 auto; place-items: center; border: 1px solid color-mix(in srgb, var(--brand) 14%, var(--border)); background: var(--brand-soft); color: var(--brand); }
+.settings-page-mark { width: 52px; height: 52px; border-radius: 17px; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 5px 16px color-mix(in srgb, var(--brand) 10%, transparent); }
+.settings-page-mark svg { width: 25px; height: 25px; stroke-width: 1.9; }
+.settings-page-intro h1 { margin-top: 5px; }
+.settings-page-intro p { max-width: 700px; margin: 0; color: var(--ink-muted); font-size: 14px; line-height: 1.6; }
+.tutorial-shortcut, .tutorial-contact-callout { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 19px 21px; }
+.tutorial-shortcut-icon { width: 46px; height: 46px; border-radius: 15px; }
+.tutorial-shortcut h2, .tutorial-contact-callout h2, .contact-card h2 { margin: 4px 0 3px; font-size: 18px; letter-spacing: -.45px; }
+.tutorial-shortcut p, .tutorial-contact-callout p, .contact-card-copy p { margin: 0; color: var(--ink-muted); font-size: 12px; line-height: 1.55; }
+.tutorial-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 27px 30px; overflow: hidden; }
+.tutorial-hero-copy { max-width: 760px; }
+.tutorial-hero h1 { max-width: 700px; margin: 8px 0 10px; font-size: clamp(32px, 4vw, 46px); font-weight: 790; letter-spacing: -1.7px; line-height: 1.1; }
+.tutorial-hero-copy > p { max-width: 680px; margin: 0; color: var(--ink-muted); font-size: 14px; line-height: 1.65; }
+.tutorial-hero-mascot { width: clamp(108px, 14vw, 160px); height: auto; object-fit: contain; filter: drop-shadow(0 10px 16px rgba(45, 26, 27, .12)); }
+.tutorial-hero-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 19px; }
+.tutorial-steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+.tutorial-step-card { position: relative; display: grid; align-content: start; justify-items: start; gap: 11px; min-height: 160px; padding: 20px; }
+.tutorial-step-card > svg { color: var(--brand); }
+.tutorial-step-number { position: absolute; top: 16px; right: 17px; color: var(--brand); font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+.tutorial-step-card h3, .tutorial-guide-card h3, .tutorial-trouble-card h3 { margin: 0; color: var(--ink); font-size: 15px; font-weight: 760; letter-spacing: -.25px; }
+.tutorial-step-card p { margin: 0; color: var(--ink-muted); font-size: 12px; line-height: 1.6; }
+.tutorial-guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.tutorial-guide-card { display: flex; min-width: 0; flex-direction: column; gap: 12px; padding: 20px; scroll-margin-top: 100px; }
+.tutorial-guide-heading { display: flex; min-width: 0; align-items: center; gap: 12px; }
+.tutorial-guide-icon { width: 42px; height: 42px; border-radius: 14px; }
+.tutorial-guide-heading .eyebrow { font-size: 9px; }
+.tutorial-guide-card h3 { margin-top: 3px; font-size: 17px; }
+.tutorial-guide-card > p { margin: 0; color: var(--ink-muted); font-size: 12px; line-height: 1.6; }
+.tutorial-guide-card ol { display: grid; gap: 8px; margin: 0; padding-left: 20px; color: var(--ink-muted); font-size: 12px; line-height: 1.55; }
+.tutorial-guide-card li { padding-left: 3px; }
+.tutorial-guide-card li::marker { color: var(--brand); font-weight: 750; }
+.tutorial-page-link { display: inline-flex; width: fit-content; align-items: center; gap: 7px; margin-top: auto; padding-top: 4px; color: var(--brand); font-size: 12px; font-weight: 750; }
+.tutorial-page-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tutorial-trouble-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tutorial-trouble-card { display: flex; min-width: 0; align-items: flex-start; gap: 12px; padding: 17px; }
+.tutorial-trouble-mark { width: 34px; height: 34px; border-radius: 12px; }
+.tutorial-trouble-card > div { min-width: 0; }
+.tutorial-trouble-card h3 { font-size: 13px; }
+.tutorial-trouble-card p { margin: 6px 0 0; color: var(--ink-muted); font-size: 11px; line-height: 1.6; }
+.contact-card { display: grid; grid-template-columns: minmax(170px, .75fr) minmax(0, 1.25fr); align-items: center; gap: 22px; padding: 23px; }
+.contact-card-copy h2 { font-size: 20px; }
+.contact-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.contact-link { display: flex; min-width: 0; min-height: 70px; align-items: center; gap: 11px; padding: 11px 13px; border: 1px solid var(--border); border-radius: 15px; background: var(--surface-muted); color: var(--ink); transition: border-color .18s ease, background .18s ease, transform .18s ease; }
+.contact-link:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--brand) 34%, var(--border)); background: var(--surface); }
+.contact-link-icon { width: 38px; height: 38px; border-radius: 13px; }
+.contact-link > span:nth-child(2) { display: grid; min-width: 0; gap: 4px; }
+.contact-link strong { font-size: 12px; }
+.contact-link small { overflow-wrap: anywhere; color: var(--ink-muted); font-size: 10px; }
+.contact-link-external { flex: 0 0 auto; margin-left: auto; color: var(--ink-faint); }
+
+/* Phone layout: legible one-column tools, compact status panels, and safe sticky bars. */
+@media (max-width: 780px) {
+  .main-content { padding: 20px 16px 28px; }
+  .page-stack { gap: 20px; }
+  .page-intro-row { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .section-heading { align-items: flex-start; flex-wrap: wrap; gap: 8px 12px; }
+  .source-note { text-align: left; }
+  .topbar { background-color: color-mix(in srgb, var(--surface) 96%, transparent); box-shadow: 0 7px 22px rgba(28, 37, 55, .09); }
+  .mobile-navigation { background-color: color-mix(in srgb, var(--surface) 97%, transparent); box-shadow: 0 -7px 24px rgba(28, 37, 55, .08); }
+  .overview-hero { grid-template-columns: minmax(0, 1fr); gap: 17px; padding: 18px; }
+  .hero-copy h1 { font-size: clamp(36px, 9vw, 47px); }
+  .hero-actions { display: flex; flex-wrap: wrap; }
+  .service-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .service-item + .service-item { border-left: 0; }
+  .service-item:nth-child(even) { border-left: 1px solid var(--border); }
+  .service-item:nth-child(n+3) { border-top: 1px solid var(--border); }
+  .overview-snapshot-widgets { grid-template-columns: minmax(0, 1fr); }
+  .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .feature-card { min-height: 208px; padding: 15px; border-radius: 18px; }
+  .feature-card-top { align-items: flex-start; gap: 6px; }
+  .feature-icon { width: 35px; height: 35px; flex: 0 0 auto; }
+  .feature-badge { max-width: calc(100% - 41px); }
+  .feature-card h3 { margin-top: 13px; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+  .feature-card p { padding-right: 38px; font-size: 11px; line-height: 1.5; }
+  .feature-link { padding-top: 12px; }
+  .feature-card-has-mascot .feature-link { padding-right: 47px; }
+  .feature-mascot { right: 8px; bottom: 8px; width: 46px; height: 56px; filter: drop-shadow(0 5px 6px rgba(45, 26, 27, .1)); }
+  .settings-page-intro { grid-template-columns: 46px minmax(0, 1fr); gap: 12px; }
+  .settings-page-intro p { font-size: 13px; }
+  .settings-page-mark { width: 44px; height: 44px; border-radius: 14px; }
+  .tutorial-hero { padding: 22px; }
+  .tutorial-steps-grid, .tutorial-trouble-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tutorial-guide-grid { grid-template-columns: 1fr; }
+  .contact-card { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+}
+
+@media (max-width: 520px) {
+  .main-content { padding: 17px 14px 26px; }
+  .app-footer { padding: 0 14px 20px; }
+  .topbar { height: 58px; gap: 6px; margin: 7px 8px 0; padding: 0 10px; border-radius: 21px; }
+  .mobile-brand-copy { max-width: 100px; }
+  .command-trigger { width: 36px; min-width: 36px; height: 36px; }
+  .icon-button { width: 36px; min-width: 36px; height: 36px; min-height: 36px; }
+  .connection-pill { min-height: 34px; padding: 0 8px; }
+  .hero-copy { padding: 2px 1px 0; }
+  .hero-copy h1 { font-size: clamp(34px, 10vw, 43px); }
+  .hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .hero-actions .button, .hero-actions .text-link { width: 100%; justify-content: center; }
+  .service-item { min-height: 61px; padding: 10px 9px; }
+  .service-item strong { font-size: 9px; }
+  .service-item small { font-size: 9px; }
+  .overview-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .overview-snapshot-widgets { grid-template-columns: minmax(0, 1fr); }
+  .feature-grid { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+  .feature-card { min-height: 174px; padding: 17px 18px; }
+  .feature-card h3 { max-width: calc(100% - 48px); font-size: 15px; }
+  .feature-card p { max-width: calc(100% - 54px); padding-right: 0; font-size: 12px; }
+  .feature-card-has-mascot .feature-link { padding-right: 62px; }
+  .feature-mascot { right: 13px; bottom: 10px; width: 54px; height: 64px; }
+  .segment-grid, .model-info-grid { grid-template-columns: minmax(0, 1fr); }
+  .segment-card:last-child { grid-column: auto; }
+  .metric-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .settings-page-intro { grid-template-columns: 42px minmax(0, 1fr); gap: 10px; }
+  .settings-page-mark { width: 40px; height: 40px; border-radius: 13px; }
+  .settings-page-mark svg { width: 22px; height: 22px; }
+  .tutorial-hero { grid-template-columns: minmax(0, 1fr) 64px; gap: 4px; padding: 19px 16px; }
+  .tutorial-hero h1 { font-size: clamp(30px, 8.5vw, 37px); letter-spacing: -1.25px; }
+  .tutorial-hero-copy > p { font-size: 12px; }
+  .tutorial-hero-mascot { width: 62px; }
+  .tutorial-hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .tutorial-hero-actions .button { justify-content: center; }
+  .tutorial-steps-grid, .tutorial-trouble-grid { grid-template-columns: minmax(0, 1fr); }
+  .tutorial-step-card { min-height: 0; padding: 17px; }
+  .tutorial-guide-card { padding: 17px; }
+  .tutorial-shortcut, .tutorial-contact-callout { grid-template-columns: 42px minmax(0, 1fr); gap: 12px; padding: 16px; }
+  .tutorial-shortcut-icon { width: 40px; height: 40px; border-radius: 13px; }
+  .tutorial-shortcut .button, .tutorial-contact-callout .button { grid-column: 1 / -1; width: 100%; justify-content: center; }
+  .contact-card { gap: 13px; padding: 17px; }
+  .contact-links { grid-template-columns: minmax(0, 1fr); }
+  .contact-link { min-height: 64px; }
+  .section-heading > .button, .section-heading > .route-search { width: 100%; }
+}
+
+@media (max-width: 390px) {
+  .topbar { gap: 5px; padding: 0 8px; }
+  .mobile-brand-copy { max-width: 86px; }
+  .connection-pill { width: 34px; min-width: 34px; justify-content: center; padding: 0; }
+  .connection-pill > span:not(.status-dot) { display: none; }
+  .feature-card { padding-right: 15px; padding-left: 15px; }
+  .tutorial-hero { grid-template-columns: minmax(0, 1fr) 54px; }
+  .tutorial-hero-mascot { width: 54px; }
+  .route-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .route-row code { overflow-wrap: anywhere; }
+  .route-row > span:last-of-type { grid-column: 2; }
+  .route-copy { grid-column: 3; grid-row: 1 / span 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-link, .feature-mascot { transition: none; }
+  .contact-link:hover { transform: none; }
+  .feature-card:hover .feature-mascot { transform: none; }
 }
