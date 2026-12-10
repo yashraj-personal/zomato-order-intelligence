@@ -1,5 +1,5 @@
 const ACTIVITY_SHEET_NAME = "Activity Log";
-constSA ACTIVITY_HEADERS = ["Timestamp (UTC)", "Anonymous session", "Event", "Page", "Action"];
+const ACTIVITY_HEADERS = ["Timestamp (UTC)", "Anonymous session", "Event", "Page", "Action"];
 const ALLOWED_EVENTS = new Set(["page_view", "ui_action"]);
 const SESSION_ID_PATTERN = /^[a-f0-9-]{36}$/;
 const PAGE_PATTERN = /^\/(?:[A-Za-z0-9_-]+\/?)*$/;
