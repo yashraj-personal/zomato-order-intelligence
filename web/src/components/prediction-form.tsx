@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 
 import { Icon } from "@/components/icons";
 import { MascotLoader } from "@/components/mascot-loader";
 import { useAppContext } from "@/components/providers";
+import { useToast } from "@/components/toast";
 import { predictCancellation, predictETA } from "@/lib/api-client";
 import type { CancellationResponse, ETAResponse, OrderPredictionRequest } from "@/lib/api-types";
 import { localDateTimeValue, shortVersion, waitForMinimumLoadingTime } from "@/lib/format";
@@ -41,6 +42,7 @@ function FieldError({ children, id }: { children?: string; id: string }) {
 
 export function PredictionForm({ mode }: { mode: Mode }) {
   const { apiBaseUrl, isOnline } = useAppContext();
+  const { notify } = useToast();
   const [values, setValues] = useState<OrderFormValues>(createDefaultOrderValues);
   const [fieldErrors, setFieldErrors] = useState<FormErrors>({});
   const [requestError, setRequestError] = useState("");
@@ -140,9 +142,10 @@ export function PredictionForm({ mode }: { mode: Mode }) {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
+      notify("Result copied to clipboard");
       window.setTimeout(() => setCopied(false), 1_800);
     } catch {
-      setRequestError("This browser did not allow copying. Select the result text to copy it.");
+      notify("Copy was blocked by this browser. Select the result text instead.", "error");
     }
   }
 
@@ -163,6 +166,7 @@ export function PredictionForm({ mode }: { mode: Mode }) {
     anchor.click();
     anchor.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+    notify("Prediction exported as JSON");
   }
 
   const isEta = mode === "eta";

@@ -27,7 +27,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-const themeBootstrap = "(function(){try{var t=localStorage.getItem('zoi.theme');if(t==='dark'){document.documentElement.dataset.theme='dark';document.documentElement.style.colorScheme='dark'}}catch(e){}})();";
+const themeBootstrap = "(function(){var d=document.documentElement;try{var t=localStorage.getItem('zoi.theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}d.dataset.theme=t;d.style.colorScheme=t;if(localStorage.getItem('zoi.transparency')==='reduced'||window.matchMedia('(prefers-reduced-transparency: reduce)').matches){d.dataset.transparency='reduced'}}catch(e){}})();";
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

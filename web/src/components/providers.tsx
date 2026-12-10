@@ -14,8 +14,12 @@ import { API_URL_STORAGE_KEY, ENV_API_BASE_URL, LOCAL_API_URL_STORAGE_KEY, getIn
 import { getHealth, getInfo, getRoot } from "@/lib/api-client";
 import type { ApiInfo } from "@/lib/api-types";
 import { withBasePath } from "@/lib/paths";
+import { ToastProvider } from "@/components/toast";
 
 export type Theme = "light" | "dark";
+export type ThemePreference = "system" | "light" | "dark";
+export const THEME_STORAGE_KEY = "zoi.theme";
+export const TRANSPARENCY_STORAGE_KEY = "zoi.transparency";
 export type ConnectionStatus = "unconfigured" | "connecting" | "connected" | "offline" | "error";
 
 interface ConnectionCheck {
@@ -32,6 +36,10 @@ interface AppContextValue {
   info: ApiInfo | null;
   isOnline: boolean;
   theme: Theme;
+  themePreference: ThemePreference;
+  reduceTransparency: boolean;
+  systemReducesTransparency: boolean;
+  reducedMotion: boolean;
   canInstall: boolean;
   isIos: boolean;
   isStandalone: boolean;
@@ -39,6 +47,8 @@ interface AppContextValue {
   saveLocalApiBaseUrl: (value: string) => void;
   refreshConnection: (value?: string) => Promise<ConnectionCheck>;
   setTheme: (value: Theme) => void;
+  setThemePreference: (value: ThemePreference) => void;
+  setReduceTransparency: (value: boolean) => void;
   installApp: () => Promise<void>;
 }
 
@@ -56,7 +66,13 @@ export function useAppContext(): AppContextValue {
 }
 
 export function AppProviders({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("light");
+  const [themePreference, setThemePreferenceState] = useState<ThemePreference>("system");
+  const [systemDark, setSystemDark] = useState(false);
+  const [reduceTransparency, setReduceTransparencyState] = useState(false);
+  const [systemReducesTransparency, setSystemReducesTransparency] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [prefsReady, setPrefsReady] = useState(false);
+  const theme: Theme = themePreference === "system" ? (systemDark ? "dark" : "light") : themePreference;
   const [apiBaseUrl, setApiBaseUrl] = useState(getInitialApiBaseUrl);
   const [localApiBaseUrl, setLocalApiBaseUrl] = useState(getInitialLocalApiBaseUrl);
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>(
@@ -117,19 +133,23 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let storedTheme: string | null = null;
+    let storedTransparency: string | null = null;
     let savedUrl: string | null = null;
     let savedLocalUrl: string | null = null;
     try {
-      storedTheme = localStorage.getItem("zoi.theme");
+      storedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      storedTransparency = localStorage.getItem(TRANSPARENCY_STORAGE_KEY);
       savedUrl = localStorage.getItem(API_URL_STORAGE_KEY);
       savedLocalUrl = localStorage.getItem(LOCAL_API_URL_STORAGE_KEY);
     } catch {
       // The app remains usable if browser storage is disabled.
     }
-    const savedTheme = storedTheme === "dark" ? "dark" : "light";
-    setThemeState(savedTheme);
-    document.documentElement.dataset.theme = savedTheme;
-    document.documentElement.style.colorScheme = savedTheme;
+    setThemePreferenceState(storedTheme === "dark" || storedTheme === "light" ? storedTheme : "system");
+    setSystemDark(window.matchMedia("(prefers-color-scheme: dark)").matches);
+    setReduceTransparencyState(storedTransparency === "reduced");
+    setSystemReducesTransparency(window.matchMedia("(prefers-reduced-transparency: reduce)").matches);
+    setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    setPrefsReady(true);
 
     const savedApiUrl = savedUrl === null ? getInitialApiBaseUrl() : normalizeApiBaseUrl(savedUrl);
     const savedLocalApiUrl = savedLocalUrl === null ? getInitialLocalApiBaseUrl() : normalizeApiBaseUrl(savedLocalUrl);
@@ -225,12 +245,52 @@ export function AppProviders({ children }: { children: ReactNode }) {
     setLocalApiBaseUrl(normalized);
   }, []);
 
-  const setTheme = useCallback((value: Theme) => {
-    setThemeState(value);
-    document.documentElement.dataset.theme = value;
-    document.documentElement.style.colorScheme = value;
+  useEffect(() => {
+    const queries = [
+      ["(prefers-color-scheme: dark)", setSystemDark],
+      ["(prefers-reduced-transparency: reduce)", setSystemReducesTransparency],
+      ["(prefers-reduced-motion: reduce)", setReducedMotion],
+    ] as const;
+    const cleanups = queries.map(([query, setter]) => {
+      const list = window.matchMedia(query);
+      const onChange = (event: MediaQueryListEvent) => setter(event.matches);
+      list.addEventListener("change", onChange);
+      return () => list.removeEventListener("change", onChange);
+    });
+    return () => cleanups.forEach((cleanup) => cleanup());
+  }, []);
+
+  useEffect(() => {
+    if (!prefsReady) return;
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme;
+  }, [prefsReady, theme]);
+
+  const transparencyReduced = reduceTransparency || systemReducesTransparency;
+  useEffect(() => {
+    if (!prefsReady) return;
+    if (transparencyReduced) document.documentElement.dataset.transparency = "reduced";
+    else delete document.documentElement.dataset.transparency;
+  }, [prefsReady, transparencyReduced]);
+
+  const setThemePreference = useCallback((value: ThemePreference) => {
+    setThemePreferenceState(value);
     try {
-      localStorage.setItem("zoi.theme", value);
+      if (value === "system") localStorage.removeItem(THEME_STORAGE_KEY);
+      else localStorage.setItem(THEME_STORAGE_KEY, value);
+    } catch {
+      // The selection still applies for this page session.
+    }
+  }, []);
+
+  const setTheme = useCallback((value: Theme) => setThemePreference(value), [setThemePreference]);
+
+  const setReduceTransparency = useCallback((value: boolean) => {
+    setReduceTransparencyState(value);
+    try {
+      if (value) localStorage.setItem(TRANSPARENCY_STORAGE_KEY, "reduced");
+      else localStorage.removeItem(TRANSPARENCY_STORAGE_KEY);
     } catch {
       // The selection still applies for this page session.
     }
@@ -251,6 +311,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
     info,
     isOnline,
     theme,
+    themePreference,
+    reduceTransparency: transparencyReduced,
+    systemReducesTransparency,
+    reducedMotion,
     canInstall: Boolean(promptEvent) && !isStandalone,
     isIos,
     isStandalone,
@@ -258,6 +322,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
     saveLocalApiBaseUrl,
     refreshConnection,
     setTheme,
+    setThemePreference,
+    setReduceTransparency,
     installApp,
   }), [
     apiBaseUrl,
@@ -267,6 +333,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
     info,
     isOnline,
     theme,
+    themePreference,
+    transparencyReduced,
+    systemReducesTransparency,
+    reducedMotion,
     promptEvent,
     isIos,
     isStandalone,
@@ -274,8 +344,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
     saveLocalApiBaseUrl,
     refreshConnection,
     setTheme,
+    setThemePreference,
+    setReduceTransparency,
     installApp,
   ]);
 
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  return <AppContext.Provider value={value}><ToastProvider>{children}</ToastProvider></AppContext.Provider>;
 }

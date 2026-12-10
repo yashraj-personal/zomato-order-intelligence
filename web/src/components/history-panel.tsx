@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { StatusNotice } from "@/components/status-notice";
+import { useToast } from "@/components/toast";
 import { describeResult, type HistoryEntry, type PredictionMode } from "@/lib/history";
 import { shortVersion } from "@/lib/format";
 
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export function HistoryPanel({ mode, entries, ready, storageFailed, onClear }: Props) {
+  const { notify } = useToast();
   const [confirming, setConfirming] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const visible = (showAll ? entries : entries.filter((entry) => entry.mode === mode));
@@ -34,6 +36,7 @@ export function HistoryPanel({ mode, entries, ready, storageFailed, onClear }: P
     anchor.click();
     anchor.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+    notify("History exported as JSON");
   }
 
   return (
@@ -50,7 +53,7 @@ export function HistoryPanel({ mode, entries, ready, storageFailed, onClear }: P
           <button className="button button-outline button-small" type="button" onClick={exportHistory} disabled={entries.length === 0}><Icon name="download" size={14} /> Export JSON</button>
           {confirming ? (
             <>
-              <button className="button button-primary button-small" type="button" onClick={() => { onClear(); setConfirming(false); }}>Confirm clear</button>
+              <button className="button button-primary button-small" type="button" onClick={() => { onClear(); setConfirming(false); notify("Saved predictions cleared", "info"); }}>Confirm clear</button>
               <button className="button button-quiet button-small" type="button" onClick={() => setConfirming(false)}>Cancel</button>
             </>
           ) : (

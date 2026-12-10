@@ -81,7 +81,14 @@ export function InsightsContent() {
           </div>
           <div className="method-note"><strong>Recommended review queue</strong><span>Z-score flags {anomalyResults[0].flagged} of {anomalyEvaluation.totalOrders.toLocaleString("en-IN")} rows ({formatPercent(anomalyResults[0].flagged / anomalyEvaluation.totalOrders)}). The report also notes that strong right skew can make a mean-and-standard-deviation threshold less reliable on other data.</span></div>
         </div>
-        <ChartFrame title="Anomaly metric comparison">
+        <ChartFrame
+          title="Anomaly metric comparison"
+          table={{
+            caption: "Anomaly detection precision, recall and F1 by method",
+            columns: ["Method", "Flagged", "Precision", "Recall", "F1"],
+            rows: anomalyResults.map((row) => [row.method, row.flagged.toLocaleString("en-IN"), row.precision.toFixed(4), row.recall.toFixed(4), row.f1.toFixed(4)]),
+          }}
+        >
         <div className="surface-card anomaly-chart-card" aria-label="Anomaly metric comparison">
           <div className="anomaly-chart-heading"><div><span className="eyebrow">Model comparison</span><h3>Precision, recall and F1</h3></div><small>Offline · synthetic labelled set</small></div>
           <div className="anomaly-chart-grid">
@@ -111,7 +118,17 @@ export function InsightsContent() {
             <strong>of possible user–restaurant ratings were unobserved</strong>
             <p>The recommender mean-centres ratings by user, then uses up to ten positively similar restaurants. The report tested 3,939 held-out ratings and found lower RMSE than the global-mean baseline.</p>
           </article>
-          <ChartFrame title="Recommendation model RMSE comparison">
+          <ChartFrame
+            title="Recommendation model RMSE comparison"
+            table={{
+              caption: "Test RMSE by model (lower is better)",
+              columns: ["Model", "RMSE"],
+              rows: [
+                ["Global training mean", recommenderResults.globalMeanRmse.toFixed(6)],
+                ["Item-based model", recommenderResults.itemBasedRmse.toFixed(6)],
+              ],
+            }}
+          >
           <article className="surface-card rmse-card">
             <div className="rmse-row"><span>Global training mean</span><strong>{recommenderResults.globalMeanRmse.toFixed(6)}</strong></div>
             <div className="rmse-row rmse-row-active"><span>Item-based model</span><strong>{recommenderResults.itemBasedRmse.toFixed(6)}</strong></div>
