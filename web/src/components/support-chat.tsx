@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { askSupport, getSupportProviders } from "@/lib/api-client";
@@ -9,6 +10,7 @@ import { useToast } from "@/components/toast";
 import { Icon } from "@/components/icons";
 import { MascotLoader } from "@/components/mascot-loader";
 import { waitForMinimumLoadingTime } from "@/lib/format";
+import { withBasePath } from "@/lib/paths";
 import { supportSuggestions } from "@/lib/support-suggestions";
 
 interface ChatMessage {
@@ -302,7 +304,7 @@ export function SupportChat() {
     <div className="support-workspace">
       <section className="surface-card chat-card">
         <div className="chat-toolbar">
-          <div className="chat-assistant-mark"><span className="chat-brand-mark" aria-hidden="true">Z</span><span className="assistant-online" /></div>
+          <div className="chat-assistant-mark"><Image src={withBasePath("/brand/icon.webp")} alt="" width={30} height={30} /><span className="assistant-online" /></div>
           <div className="chat-toolbar-copy"><strong>Order Intelligence Support</strong><span>{latestResponse ? "Last reply · " + latestResponse.provider_used + " · " + latestResponse.model : "Cloud AI chats generally; Local AI uses saved replies"}</span></div>
           <button className="button button-quiet button-small" type="button" onClick={clearConversation} disabled={!messages.length && !pending}><Icon name="close" size={14} />Clear</button>
         </div>
@@ -318,7 +320,7 @@ export function SupportChat() {
         <div className="chat-window" role="log" aria-live="polite" aria-relevant="additions text" aria-busy={pending} aria-label="Support conversation">
           {!messages.length && !pending && (
             <div className="chat-empty">
-              <div className="support-welcome-sticker" aria-hidden="true"><Icon name="chat" size={48} /></div>
+              <div className="support-welcome-sticker"><Image src={withBasePath("/mascots/support-1.webp")} alt="Support agent ready to help" width={88} height={116} /></div>
               <span className="eyebrow">Welcome to support</span>
               <h2>What can we help with?</h2>
               <p>Ask a general question or get help with delivery, refunds, payments, and saved support policies.</p>
@@ -333,7 +335,7 @@ export function SupportChat() {
           )}
           {messages.map((message) => (
             <article className={"chat-message chat-message-" + message.role + (message.response?.refused ? " chat-message-refused" : "")} key={message.id}>
-              <div className="chat-avatar" aria-hidden="true">{message.role === "user" ? "Y" : <Icon name="chat" size={15} />}</div>
+              <div className="chat-avatar" aria-hidden="true">{message.role === "user" ? <Image src={withBasePath("/brand/yash-avatar.webp")} alt="" width={28} height={28} /> : <Image src={withBasePath("/mascots/support-4.webp")} alt="" width={28} height={28} />}</div>
               <div className="chat-bubble">
                 <div className="chat-meta">
                   <span className="chat-sender">{message.role === "user" ? "You" : "Support assistant"}</span>
