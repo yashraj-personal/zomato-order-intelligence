@@ -280,11 +280,11 @@ export function SettingsContent() {
       </section>
 
       <section className="surface-card contact-card" id="contact" aria-labelledby="contact-title">
-        <div className="contact-card-copy"><span className="eyebrow">Contact</span><h2 id="contact-title">Reach Yash</h2><p>Choose WhatsApp for a quick message or email for a longer question.</p></div>
+        <div className="contact-card-copy"><span className="eyebrow">Contact</span><h2 id="contact-title">Reach Yash</h2><p>Choose Discord for a quick message or email for a longer question.</p></div>
         <div className="contact-links">
-          <a className="contact-link" href="https://wa.me/919060170251" target="_blank" rel="noreferrer">
+          <a className="contact-link" href="https://discord.com/users/1454488371622576231" target="_blank" rel="noreferrer">
             <span className="contact-link-icon"><Icon name="chat" size={19} /></span>
-            <span><strong>WhatsApp</strong><small>+91 90601 70251</small></span>
+            <span><strong>Discord</strong><small>Yash.raj_31</small></span>
             <Icon className="contact-link-external" name="external" size={15} />
           </a>
           <a className="contact-link" href="mailto:yashraj.contactt@gmail.com">

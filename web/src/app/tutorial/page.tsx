@@ -161,7 +161,7 @@ export default function TutorialPage() {
 
       <section className="tutorial-contact-callout surface-card">
         <span className="tutorial-shortcut-icon"><Icon name="chat" size={21} /></span>
-        <div><span className="eyebrow">Still need help?</span><h2>Contact Yash from Settings</h2><p>The WhatsApp and email links are at the bottom of the Settings page.</p></div>
+        <div><span className="eyebrow">Still need help?</span><h2>Contact Yash from Settings</h2><p>The Discord and email links are at the bottom of the Settings page.</p></div>
         <Link className="button button-outline" href="/settings#contact">Go to contact options <Icon name="arrow" size={15} /></Link>
       </section>
     </div>
