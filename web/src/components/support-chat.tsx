@@ -16,6 +16,7 @@ interface ChatMessage {
   id: number;
   role: "user" | "assistant";
   text: string;
+  createdAt: number;
   response?: SupportResponse;
 }
 
@@ -88,6 +89,22 @@ export function SupportChat() {
   const requestController = useRef<AbortController | null>(null);
   const messageSequence = useRef(0);
   const requestActive = useRef(false);
+  const composer = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    const field = composer.current;
+    if (!field) return;
+    field.style.height = "auto";
+    field.style.height = Math.min(field.scrollHeight, 180) + "px";
+  }, [question]);
+
+  function fillComposer(text: string) {
+    setQuestion(text);
+    window.requestAnimationFrame(() => {
+      composer.current?.focus();
+      composer.current?.setSelectionRange(text.length, text.length);
+    });
+  }
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -180,7 +197,7 @@ export function SupportChat() {
 
     const id = retry?.messageId ?? ++messageSequence.current;
     if (!retry) {
-      setMessages((current) => [...current, { id, role: "user", text }]);
+      setMessages((current) => [...current, { id, role: "user", text, createdAt: Date.now() }]);
       setQuestion("");
     }
     setError("");
@@ -193,7 +210,7 @@ export function SupportChat() {
       const response = await askSupport(text, requestBase, controller.signal, providerChoice);
       await waitForMinimumLoadingTime(startedAt);
       if (requestController.current === controller && !controller.signal.aborted) {
-        setMessages((current) => [...current, { id: ++messageSequence.current, role: "assistant", text: response.answer, response }]);
+        setMessages((current) => [...current, { id: ++messageSequence.current, role: "assistant", text: response.answer, createdAt: Date.now(), response }]);
       }
     } catch (caught) {
       const message = useLocal
@@ -239,7 +256,7 @@ export function SupportChat() {
   }
 
   function enterToSend(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing && event.keyCode !== 229) {
       event.preventDefault();
       void send();
     }
@@ -275,127 +292,157 @@ export function SupportChat() {
     return { ...option, description, status, available, state };
   });
 
+  const conversationCount = messages.length;
+  const answeredCount = messages.filter((message) => message.role === "assistant").length;
+  const groundedCount = messages.filter((message) => message.response && !message.response.refused && message.response.sources.length > 0).length;
+  const sendDisabled = pending || selectedProviderLoading || !question.trim() || !(providerChoice === "local_qwen" ? localApiBaseUrl : apiBaseUrl) || (providerChoice !== "auto" && !(providerChoice === "local_qwen" ? localProviders.providers.local_qwen.available : providers.providers[providerChoice].available && isOnline));
+
   return (
-    <section className="surface-card chat-card">
-      <div className="chat-toolbar">
-        <div className="chat-assistant-mark"><Image src={withBasePath("/brand/icon.webp")} alt="" width={30} height={30} /><span className="assistant-online" /></div>
-        <div className="chat-toolbar-copy"><strong>Zomato Order Intelligence Support</strong><span>Cloud AI chats generally; Local AI uses saved replies</span></div>
-        <button className="button button-quiet button-small" type="button" onClick={clearConversation} disabled={!messages.length && !pending}>Clear conversation</button>
-      </div>
-
-      <fieldset className="provider-panel" aria-describedby="provider-panel-note">
-        <legend className="provider-panel-legend"><Icon name="spark" size={15} /><span>Response model</span><small>{isOnline ? "Choose how support answers are generated" : "Offline · choose a configured local route"}</small></legend>
-        <div className="provider-options">
-          {providerChoices.map((option) => (
-            <label className={"provider-option" + (providerChoice === option.value ? " provider-option-selected" : "") + (!option.available ? " provider-option-unavailable" : "")} key={option.value} title={shortProviderReason(option.status)}>
-              <input
-                className="provider-radio"
-                type="radio"
-                name="support-provider"
-                value={option.value}
-                checked={providerChoice === option.value}
-                disabled={!option.available}
-                onChange={() => chooseProvider(option.value)}
-              />
-              <span className="provider-option-top">
-                <span className="provider-option-icon"><Icon name={option.icon} size={16} /></span>
-                <span className="provider-option-copy"><strong>{option.label}</strong><small>{option.description}</small></span>
-              </span>
-              <span className="provider-option-bottom">
-                <span className={"provider-option-status" + (option.available ? " provider-option-status-ready" : "")}><i aria-hidden="true" />{option.state}</span>
-                {providerChoice === option.value && <Icon name="check" size={14} />}
-              </span>
-            </label>
-          ))}
+    <div className="support-workspace">
+      <section className="surface-card chat-card">
+        <div className="chat-toolbar">
+          <div className="chat-assistant-mark"><Image src={withBasePath("/brand/icon.webp")} alt="" width={30} height={30} /><span className="assistant-online" /></div>
+          <div className="chat-toolbar-copy"><strong>Order Intelligence Support</strong><span>{latestResponse ? "Last reply · " + latestResponse.provider_used + " · " + latestResponse.model : "Cloud AI chats generally; Local AI uses saved replies"}</span></div>
+          <button className="button button-quiet button-small" type="button" onClick={clearConversation} disabled={!messages.length && !pending}><Icon name="close" size={14} />Clear</button>
         </div>
-        <p className="provider-panel-note" id="provider-panel-note">
-          {providerChoice === "auto"
-            ? "Auto selects an available configured provider; every reply identifies the model that answered."
-            : providerChoice === "local_qwen"
-              ? "Local AI uses only pre-saved chat replies and saved policy text. It does not generate new answers."
-              : providerChoice === "cloudflare"
-                ? "Cloudflare AI uses the model configured on the server. A 402 response means Cloudflare billing/payment needs attention; it does not by itself prove the keys are wrong."
-                : "Cloud providers need an internet connection and valid server configuration."}
-        </p>
-      </fieldset>
 
-      {providerChoice === "local_qwen" && !localProviders.providers.local_qwen.available && (
-        <div className="provider-hint" role="status">
-          {localProviders.providers.local_qwen.reason === "server not running"
-            ? "Local AI only works when the FastAPI server runs on your own computer."
-            : "Local Qwen is unavailable: " + shortProviderReason(localProviders.providers.local_qwen) + "."}
-        </div>
-      )}
-
-      <div className="chat-window" role="log" aria-live="polite" aria-relevant="additions text" aria-busy={pending} aria-label="Support conversation">
-        {!messages.length && !pending && (
-          <div className="chat-empty">
-            <div className="support-welcome-sticker"><Image src={withBasePath("/mascots/support-1.webp")} alt="Support agent ready to help" width={88} height={116} /><Icon name="chat" size={22} /></div>
-            <span className="eyebrow">Welcome to support</span>
-            <h2>What can we help with?</h2>
-          <p>Ask a general question or get help with delivery, refunds, payments, and saved support policies.</p>
-            <div className="suggestion-list">
-              {supportSuggestions.map((suggestion) => <button className="suggestion-chip" key={suggestion} type="button" disabled={selectedProviderLoading} onClick={() => void send(undefined, suggestion)}>{suggestion}<Icon name="arrowUp" size={14} /></button>)}
-            </div>
+        {providerChoice === "local_qwen" && !localProviders.providers.local_qwen.available && (
+          <div className="provider-hint" role="status">
+            {localProviders.providers.local_qwen.reason === "server not running"
+              ? "Local AI only works when the FastAPI server runs on your own computer."
+              : "Local Qwen is unavailable: " + shortProviderReason(localProviders.providers.local_qwen) + "."}
           </div>
         )}
-        {messages.map((message) => (
-          <article className={"chat-message chat-message-" + message.role + (message.response?.refused ? " chat-message-refused" : "")} key={message.id}>
-            <div className="chat-avatar" aria-hidden="true">{message.role === "user" ? <Image src={withBasePath("/brand/yash-avatar.webp")} alt="" width={28} height={28} /> : <Image src={withBasePath("/mascots/support-4.webp")} alt="" width={28} height={28} />}</div>
-            <div className="chat-bubble">
-              <span className="chat-sender">{message.role === "user" ? "You" : "Zomato Order Intelligence"}</span>
-              <p>{message.text}</p>
-              <button className="chat-copy-message" type="button" onClick={() => void copyMessage(message)} aria-label={copiedMessageId === message.id ? "Message copied" : "Copy message text"}>
-                <Icon name={copiedMessageId === message.id ? "check" : "copy"} size={13} />{copiedMessageId === message.id ? "Copied" : "Copy"}
-              </button>
-              {message.response && (
-                <div className="response-details">
+
+        <div className="chat-window" role="log" aria-live="polite" aria-relevant="additions text" aria-busy={pending} aria-label="Support conversation">
+          {!messages.length && !pending && (
+            <div className="chat-empty">
+              <div className="support-welcome-sticker"><Image src={withBasePath("/mascots/support-1.webp")} alt="Support agent ready to help" width={88} height={116} /></div>
+              <span className="eyebrow">Welcome to support</span>
+              <h2>What can we help with?</h2>
+              <p>Ask a general question or get help with delivery, refunds, payments, and saved support policies.</p>
+              <div className="suggestion-grid">
+                {supportSuggestions.slice(0, 6).map((suggestion) => (
+                  <button className="suggestion-card" key={suggestion} type="button" disabled={selectedProviderLoading} onClick={() => fillComposer(suggestion)}>
+                    <span>{suggestion}</span><Icon name="arrowUp" size={14} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {messages.map((message) => (
+            <article className={"chat-message chat-message-" + message.role + (message.response?.refused ? " chat-message-refused" : "")} key={message.id}>
+              <div className="chat-avatar" aria-hidden="true">{message.role === "user" ? <Image src={withBasePath("/brand/yash-avatar.webp")} alt="" width={28} height={28} /> : <Image src={withBasePath("/mascots/support-4.webp")} alt="" width={28} height={28} />}</div>
+              <div className="chat-bubble">
+                <div className="chat-meta">
+                  <span className="chat-sender">{message.role === "user" ? "You" : "Support assistant"}</span>
+                  <time dateTime={new Date(message.createdAt).toISOString()}>{new Date(message.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time>
+                </div>
+                {message.response && <ResponseStatus response={message.response} />}
+                <p>{message.text}</p>
+                {message.response && message.response.sources.length > 0 && (
+                  <ul className="source-cards" aria-label="Policy sources">
+                    {message.response.sources.map((source, index) => <li className="source-card" key={source + index}><Icon name="shield" size={14} /><span>{source}</span></li>)}
+                  </ul>
+                )}
+                {message.response && (
                   <div className="response-badges" aria-label="Response provider details">
                     <span className="response-provider-badge">{message.response.provider_used}</span>
                     <span>{message.response.model}</span>
                     <span>{message.response.latency_ms.toFixed(0)} ms</span>
-                    {message.response.sources.map((source) => <span className="source-chip" key={source}>{source}</span>)}
                     {message.response.fallback_used && <span className="fallback-badge">fallback used</span>}
                     {message.response.fallback_reason && <span className="fallback-badge">{fallbackReasonLabel(message.response.fallback_reason)}</span>}
                   </div>
-                  {message.response.refused && <div className="refusal-note"><Image src={withBasePath("/mascots/support-3.webp")} alt="" width={22} height={24} /><span>The assistant declined this question.</span></div>}
-                  <button className="details-toggle" type="button" aria-expanded={expanded === message.id} onClick={() => setExpanded((current) => current === message.id ? null : message.id)}>
-                    Sources and guardrail details <Icon name={expanded === message.id ? "close" : "chevron"} size={15} />
+                )}
+                <div className="chat-bubble-actions">
+                  <button className="chat-copy-message" type="button" onClick={() => void copyMessage(message)} aria-label={copiedMessageId === message.id ? "Message copied" : "Copy message text"}>
+                    <Icon name={copiedMessageId === message.id ? "check" : "copy"} size={13} />{copiedMessageId === message.id ? "Copied" : "Copy"}
                   </button>
-                  {expanded === message.id && (
-                    <div className="response-extra">
-                      <strong>Sources returned</strong>
-                      {message.response.sources.length
-                        ? <div className="source-list">{message.response.sources.map((source, index) => <span className="source-chip" key={source + index}>{source}</span>)}</div>
-                        : <p className="muted-copy">The backend did not return source records for this answer.</p>}
-                      <strong>Guardrail decisions</strong>
-                      <pre>{JSON.stringify(message.response.guardrail_decisions, null, 2)}</pre>
-                    </div>
+                  {message.response && (
+                    <button className="details-toggle" type="button" aria-expanded={expanded === message.id} onClick={() => setExpanded((current) => current === message.id ? null : message.id)}>
+                      Guardrail details <Icon name={expanded === message.id ? "close" : "chevron"} size={13} />
+                    </button>
                   )}
                 </div>
-              )}
-            </div>
-          </article>
-        ))}
-        {pending && <div className="chat-pending"><MascotLoader collection="support" supportSticker={2} compact label="Waiting for the real support response" /></div>}
-        <div ref={lastMessage} />
-      </div>
-
-      {error && <div className="inline-error chat-error" role="alert"><Icon name="wifi" /><span>{error}</span>{!(providerChoice === "local_qwen" ? localApiBaseUrl : apiBaseUrl) && <Link href="/settings">Settings</Link>}{failedRequest && <button className="button button-quiet button-small" type="button" onClick={() => void send(undefined, undefined, failedRequest)} disabled={pending}>Retry</button>}</div>}
-      <form className="chat-compose" onSubmit={(event) => void send(event)}>
-        <label className="sr-only" htmlFor="support-question">Your support question</label>
-        <textarea id="support-question" value={question} placeholder="Ask a general or order-support question…" onChange={(event) => setQuestion(Array.from(event.target.value).slice(0, 1200).join(""))} onKeyDown={enterToSend} rows={2} />
-        <div className="compose-footer">
-          <span>{Array.from(question).length}/1,200 <span className="keyboard-hint">· Enter to send, Shift+Enter for a new line</span></span>
-          <button className="button button-primary send-button" type="submit" disabled={pending || selectedProviderLoading || !question.trim() || !(providerChoice === "local_qwen" ? localApiBaseUrl : apiBaseUrl) || (providerChoice !== "auto" && !(providerChoice === "local_qwen" ? localProviders.providers.local_qwen.available : providers.providers[providerChoice].available && isOnline))} aria-label="Send support question">
-            <span>Send</span><Icon name="send" size={16} />
-          </button>
+                {message.response && expanded === message.id && (
+                  <div className="response-extra">
+                    <strong>Guardrail decisions</strong>
+                    <pre>{JSON.stringify(message.response.guardrail_decisions, null, 2)}</pre>
+                  </div>
+                )}
+              </div>
+            </article>
+          ))}
+          {pending && <div className="chat-pending"><MascotLoader collection="support" supportSticker={2} compact label="Waiting for the real support response" /></div>}
+          <div ref={lastMessage} />
         </div>
-      </form>
-      <p className="chat-privacy">Questions stay in this browser session and are not saved by the frontend.</p>
-      <p className="provider-footer">{latestResponse
-        ? "Last answer came from " + latestResponse.provider_used + " (" + latestResponse.model + ")."
-        : "Selected provider: " + (providerChoice === "local_qwen" ? "Local AI (saved replies)" : providerChoice === "cloudflare" ? "Cloudflare AI" : providerChoice === "gemini" ? "Gemini 3.5 Flash-Lite" : "Auto") + ". Each answer shows the provider that responded."}</p>
-    </section>
+
+        {error && <div className="inline-error chat-error" role="alert"><Icon name="wifi" /><span>{error}</span>{!(providerChoice === "local_qwen" ? localApiBaseUrl : apiBaseUrl) && <Link href="/settings">Settings</Link>}{failedRequest && <button className="button button-quiet button-small" type="button" onClick={() => void send(undefined, undefined, failedRequest)} disabled={pending}>Retry</button>}</div>}
+        <form className="chat-compose" onSubmit={(event) => void send(event)}>
+          <label className="sr-only" htmlFor="support-question">Your support question</label>
+          <textarea ref={composer} id="support-question" value={question} placeholder="Ask a general or order-support question…" onChange={(event) => setQuestion(Array.from(event.target.value).slice(0, 1200).join(""))} onKeyDown={enterToSend} rows={1} />
+          <div className="compose-footer">
+            <span>{Array.from(question).length}/1,200 <span className="keyboard-hint">· Enter to send, Shift+Enter for a new line</span></span>
+            <button className="button button-primary send-button" type="submit" disabled={sendDisabled} aria-label="Send support question">
+              <Icon name="send" size={16} />
+            </button>
+          </div>
+        </form>
+        <p className="chat-privacy">Questions stay in this browser session and are not saved by the frontend.</p>
+      </section>
+
+      <aside className="support-aside" aria-label="Support options">
+        <fieldset className="provider-panel" aria-describedby="provider-panel-note">
+          <legend className="provider-panel-legend"><span>Response model</span><small>{isOnline ? "How answers are generated" : "Offline · choose a local route"}</small></legend>
+          <div className="provider-options">
+            {providerChoices.map((option) => (
+              <label className={"provider-option" + (providerChoice === option.value ? " provider-option-selected" : "") + (!option.available ? " provider-option-unavailable" : "")} key={option.value} title={shortProviderReason(option.status)}>
+                <input className="provider-radio" type="radio" name="support-provider" value={option.value} checked={providerChoice === option.value} disabled={!option.available} onChange={() => chooseProvider(option.value)} />
+                <span className="provider-option-icon"><Icon name={option.icon} size={16} /></span>
+                <span className="provider-option-copy"><strong>{option.label}</strong><small>{option.description}</small></span>
+                <span className={"provider-option-status" + (option.available ? " provider-option-status-ready" : "")}><i aria-hidden="true" />{option.state}</span>
+              </label>
+            ))}
+          </div>
+          <p className="provider-panel-note" id="provider-panel-note">
+            {providerChoice === "auto"
+              ? "Auto selects an available configured provider; every reply identifies the model that answered."
+              : providerChoice === "local_qwen"
+                ? "Local AI uses only pre-saved chat replies and saved policy text. It does not generate new answers."
+                : providerChoice === "cloudflare"
+                  ? "Cloudflare AI uses the model configured on the server. A 402 response means billing needs attention; it does not by itself prove the keys are wrong."
+                  : "Cloud providers need an internet connection and valid server configuration."}
+          </p>
+        </fieldset>
+
+        <section className="support-aside-card" aria-labelledby="suggested-topics-heading">
+          <h2 id="suggested-topics-heading">Suggested questions</h2>
+          <ul className="topic-list">
+            {supportSuggestions.slice(6, 12).map((suggestion) => (
+              <li key={suggestion}><button type="button" onClick={() => fillComposer(suggestion)}><span>{suggestion}</span><Icon name="arrowUp" size={13} /></button></li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="support-aside-card" aria-labelledby="conversation-info-heading">
+          <h2 id="conversation-info-heading">This conversation</h2>
+          <dl className="conversation-stats">
+            <div><dt>Messages</dt><dd>{conversationCount}</dd></div>
+            <div><dt>Replies</dt><dd>{answeredCount}</dd></div>
+            <div><dt>Policy-grounded</dt><dd>{groundedCount}</dd></div>
+          </dl>
+        </section>
+      </aside>
+    </div>
   );
+}
+
+function ResponseStatus({ response }: { response: SupportResponse }) {
+  const tone = response.refused ? "declined" : response.sources.length ? "grounded" : "general";
+  const label = response.refused
+    ? "Declined by guardrails"
+    : response.sources.length
+      ? "Grounded in " + response.sources.length + (response.sources.length === 1 ? " policy source" : " policy sources")
+      : "General answer · no policy sources";
+  return <span className={"response-status response-status-" + tone}><i aria-hidden="true" />{label}</span>;
 }
