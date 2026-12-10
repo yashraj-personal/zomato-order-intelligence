@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
 import { MascotLoader } from "@/components/mascot-loader";
-import { useAppContext } from "@/components/providers";
+import { useAppContext, type ThemePreference } from "@/components/providers";
+import { useToast } from "@/components/toast";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { formatApiStatus, shortVersion, waitForMinimumLoadingTime } from "@/lib/format";
 
 function validHttpUrl(value: string): boolean {
@@ -32,7 +34,14 @@ export function SettingsContent() {
     refreshConnection,
     saveApiBaseUrl,
     saveLocalApiBaseUrl,
+    themePreference,
+    setThemePreference,
+    reduceTransparency,
+    systemReducesTransparency,
+    reducedMotion,
+    setReduceTransparency,
   } = useAppContext();
+  const { notify } = useToast();
   const [draft, setDraft] = useState(apiBaseUrl);
   const [localDraft, setLocalDraft] = useState(localApiBaseUrl);
   const [testing, setTesting] = useState(false);
@@ -65,6 +74,8 @@ export function SettingsContent() {
     try {
       const result = await refreshConnection(normalized);
       await waitForMinimumLoadingTime(startedAt);
+      if (result.status === "connected") notify("API address saved and connected");
+      else notify("API address saved, but the backend did not respond", "error");
       setTestMessage(result.status === "connected"
         ? "The root, health, and model information routes responded."
         : result.status === "offline"
@@ -165,6 +176,47 @@ export function SettingsContent() {
         </aside>
       </section>
 
+      <section className="surface-card appearance-card" aria-labelledby="appearance-title">
+        <div className="section-heading"><div><span className="eyebrow">Appearance</span><h2 id="appearance-title">Theme and glass</h2></div></div>
+        <p>These choices are saved in this browser only.</p>
+        <div className="appearance-grid">
+          <div className="field">
+            <span id="theme-pref-label">Color scheme</span>
+            <SegmentedControl
+              name="theme-preference"
+              labelId="theme-pref-label"
+              value={themePreference}
+              options={[
+                { value: "system", label: "System" },
+                { value: "light", label: "Light" },
+                { value: "dark", label: "Dark" },
+              ]}
+              onChange={(value) => setThemePreference(value as ThemePreference)}
+            />
+            <small>System follows your device and updates when it changes.</small>
+          </div>
+          <div className="field">
+            <span id="transparency-pref-label">Surfaces</span>
+            <SegmentedControl
+              name="transparency-preference"
+              labelId="transparency-pref-label"
+              value={reduceTransparency ? "solid" : "glass"}
+              options={[
+                { value: "glass", label: "Glass" },
+                { value: "solid", label: "Solid" },
+              ]}
+              onChange={(value) => setReduceTransparency(value === "solid")}
+            />
+            <small>
+              {systemReducesTransparency
+                ? "Your device asks for reduced transparency, so surfaces stay solid."
+                : "Solid surfaces remove blur and translucency for easier reading."}
+            </small>
+          </div>
+        </div>
+        {reducedMotion && <div className="setup-hint" role="note"><span className="hint-mark">i</span><span>Your device asks for reduced motion, so animations are minimized.</span></div>}
+      </section>
+
       <section className="surface-card local-api-settings-card">
         <div className="section-heading"><div><span className="eyebrow">On-device assistant</span><h2>Local FastAPI address</h2></div></div>
         <p>This address is saved in this browser only. Local AI works only while FastAPI is running on your own computer.</p>
@@ -177,6 +229,7 @@ export function SettingsContent() {
           }
           setUrlError("");
           saveLocalApiBaseUrl(normalized);
+          notify("Local address saved");
         }}>
           <label className="field">
             <span>Local API URL</span>
@@ -243,13 +296,16 @@ function ModelInfoCard({ title, name, version, features, threshold }: {
 
 function Route({ method, path, label }: { method: "GET" | "POST"; path: string; label: string }) {
   const [copied, setCopied] = useState(false);
+  const { notify } = useToast();
   async function copyPath() {
     try {
       await navigator.clipboard.writeText(path);
       setCopied(true);
+      notify("Copied " + path);
       window.setTimeout(() => setCopied(false), 1_800);
     } catch {
       setCopied(false);
+      notify("Copy was blocked by this browser", "error");
     }
   }
   return <div className="route-row"><span className={"method method-" + method.toLowerCase()}>{method}</span><code>{path}</code><span>{label}</span><button className="icon-button route-copy" type="button" onClick={() => void copyPath()} aria-label={copied ? `Copied ${path}` : `Copy ${path}`} title={copied ? "Copied" : "Copy route path"}><Icon name={copied ? "check" : "copy"} size={15} /></button></div>;

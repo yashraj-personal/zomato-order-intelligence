@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "@/components/icons";
+import { useToast } from "@/components/toast";
 import { anomalyEvaluation, anomalyResults, customerSegments, driftResults, recommenderResults } from "@/lib/insights-data";
 
 function downloadJson(filename: string, value: unknown) {
@@ -17,6 +18,7 @@ function downloadJson(filename: string, value: unknown) {
 }
 
 export function InsightsReportExport() {
+  const { notify } = useToast();
   const [status, setStatus] = useState("");
 
   function exportReport() {
@@ -33,6 +35,7 @@ export function InsightsReportExport() {
     const date = new Date().toISOString().slice(0, 10);
     downloadJson(`zoi-customer-intelligence-${date}.json`, report);
     setStatus("The verified offline analysis report was downloaded as JSON.");
+    notify("Report exported as JSON");
   }
 
   return (

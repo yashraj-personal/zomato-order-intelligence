@@ -1,12 +1,44 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/icons";
 
-/** Adds an optional, keyboard-accessible fullscreen view around existing chart content. */
-export function ChartFrame({ title, children }: { title: string; children: ReactNode }) {
+export type ChartTable = {
+  caption: string;
+  columns: string[];
+  rows: (string | number)[][];
+};
+
+function ChartDataTable({ id, table }: { id: string; table: ChartTable }) {
+  return (
+    <div className="chart-data-table" id={id}>
+      <div className="table-scroll" tabIndex={0} role="region" aria-label={table.caption}>
+        <table>
+          <caption>{table.caption}</caption>
+          <thead>
+            <tr>{table.columns.map((column) => <th key={column} scope="col">{column}</th>)}</tr>
+          </thead>
+          <tbody>
+            {table.rows.map((row, rowIndex) => (
+              <tr key={rowIndex}>
+                {row.map((cell, cellIndex) => cellIndex === 0
+                  ? <th key={cellIndex} scope="row">{cell}</th>
+                  : <td key={cellIndex}>{cell}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/** Adds an optional, keyboard-accessible fullscreen view and data-table alternative around existing chart content. */
+export function ChartFrame({ title, children, table }: { title: string; children: ReactNode; table?: ChartTable }) {
   const [expanded, setExpanded] = useState(false);
+  const [showTable, setShowTable] = useState(false);
+  const tableId = useId();
   const modalRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
@@ -54,7 +86,19 @@ export function ChartFrame({ title, children }: { title: string; children: React
   return (
     <div className="chart-frame">
       {children}
+      {table && showTable && <ChartDataTable id={tableId} table={table} />}
       <div className="chart-frame-actions">
+        {table && (
+          <button
+            className="chart-frame-table-toggle"
+            type="button"
+            aria-expanded={showTable}
+            aria-controls={tableId}
+            onClick={() => setShowTable((value) => !value)}
+          >
+            {showTable ? "Hide data table" : "View as table"}
+          </button>
+        )}
         <button
           ref={triggerRef}
           className="icon-button chart-frame-button"

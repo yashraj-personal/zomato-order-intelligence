@@ -64,7 +64,6 @@ export function GlassSelect({
     if (searchable) searchRef.current?.focus();
     else listRef.current?.focus();
     // Only reposition when the popup opens; typing keeps its own active index.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   useEffect(() => {

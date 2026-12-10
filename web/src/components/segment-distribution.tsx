@@ -17,7 +17,14 @@ export function SegmentDistribution({ compact = false }: { compact?: boolean }) 
   }).join(", ");
 
   return (
-    <ChartFrame title="Customer segment distribution">
+    <ChartFrame
+      title="Customer segment distribution"
+      table={{
+        caption: "Customer segment sizes (historical project data)",
+        columns: ["Segment", "Customers", "Share"],
+        rows: customerSegments.map((segment) => [segment.title, segment.customers.toLocaleString("en-IN"), formatPercent(segment.customers / totalCustomers)]),
+      }}
+    >
     <article className={"surface-card segment-distribution" + (compact ? " segment-distribution-compact" : "")}>
       <div className="segment-distribution-heading">
         <div><span className="eyebrow">Customer mix</span><h3>Segment distribution</h3></div>

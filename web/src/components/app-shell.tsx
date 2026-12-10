@@ -27,11 +27,13 @@ const sectionLoadingLabels: Record<string, string> = {
 };
 
 function ThemeButton() {
-  const { theme, setTheme } = useAppContext();
-  const next = theme === "light" ? "dark" : "light";
+  const { theme, themePreference, setThemePreference } = useAppContext();
+  const order = ["system", "light", "dark"] as const;
+  const next = order[(order.indexOf(themePreference) + 1) % order.length];
+  const label = "Appearance: " + themePreference + ". Switch to " + next;
   return (
-    <button className="icon-button" type="button" onClick={() => setTheme(next)} aria-label={"Switch to " + next + " mode"} title={"Switch to " + next + " mode"}>
-      <Icon name={theme === "light" ? "moon" : "sun"} size={18} />
+    <button className="icon-button" type="button" onClick={() => setThemePreference(next)} aria-label={label} title={label}>
+      <Icon name={themePreference === "system" ? "settings" : theme === "light" ? "sun" : "moon"} size={18} />
     </button>
   );
 }
@@ -316,7 +318,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         )}
         <main id="main-content" className="main-content">{children}</main>
-        <footer className="app-footer">Made by Yash</footer>
+        <footer className="app-footer">© 2026 Yash. All rights reserved.</footer>
       </div>
 
       <nav className="mobile-navigation" aria-label="Mobile navigation">

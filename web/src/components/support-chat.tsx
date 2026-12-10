@@ -6,6 +6,7 @@ import Link from "next/link";
 import { askSupport, getSupportProviders } from "@/lib/api-client";
 import type { ProviderAvailability, SupportProvider, SupportProviderStatus, SupportResponse } from "@/lib/api-types";
 import { useAppContext } from "@/components/providers";
+import { useToast } from "@/components/toast";
 import { Icon } from "@/components/icons";
 import { MascotLoader } from "@/components/mascot-loader";
 import { waitForMinimumLoadingTime } from "@/lib/format";
@@ -72,6 +73,7 @@ function fallbackReasonLabel(reason: string): string {
 
 export function SupportChat() {
   const { apiBaseUrl, localApiBaseUrl, isOnline } = useAppContext();
+  const { notify } = useToast();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [question, setQuestion] = useState("");
   const [pending, setPending] = useState(false);
@@ -249,9 +251,10 @@ export function SupportChat() {
     try {
       await navigator.clipboard.writeText(message.text);
       setCopiedMessageId(message.id);
+      notify("Message copied to clipboard");
       window.setTimeout(() => setCopiedMessageId((current) => current === message.id ? null : current), 1_800);
     } catch {
-      setError("This browser did not allow copying. Select the message text to copy it.");
+      notify("Copy was blocked by this browser. Select the message text instead.", "error");
     }
   }
 
