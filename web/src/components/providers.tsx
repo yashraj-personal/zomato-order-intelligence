@@ -66,7 +66,7 @@ export function useAppContext(): AppContextValue {
 }
 
 export function AppProviders({ children }: { children: ReactNode }) {
-  const [themePreference, setThemePreferenceState] = useState<ThemePreference>("system");
+  const [themePreference, setThemePreferenceState] = useState<ThemePreference>("light");
   const [systemDark, setSystemDark] = useState(false);
   const [reduceTransparency, setReduceTransparencyState] = useState(false);
   const [systemReducesTransparency, setSystemReducesTransparency] = useState(false);
@@ -144,7 +144,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     } catch {
       // The app remains usable if browser storage is disabled.
     }
-    setThemePreferenceState(storedTheme === "dark" || storedTheme === "light" ? storedTheme : "system");
+    setThemePreferenceState(storedTheme === "dark" || storedTheme === "system" || storedTheme === "light" ? storedTheme : "light");
     setSystemDark(window.matchMedia("(prefers-color-scheme: dark)").matches);
     setReduceTransparencyState(storedTransparency === "reduced");
     setSystemReducesTransparency(window.matchMedia("(prefers-reduced-transparency: reduce)").matches);
@@ -277,8 +277,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
   const setThemePreference = useCallback((value: ThemePreference) => {
     setThemePreferenceState(value);
     try {
-      if (value === "system") localStorage.removeItem(THEME_STORAGE_KEY);
-      else localStorage.setItem(THEME_STORAGE_KEY, value);
+      localStorage.setItem(THEME_STORAGE_KEY, value);
     } catch {
       // The selection still applies for this page session.
     }
