@@ -1841,6 +1841,26 @@ html[data-transparency="reduced"] .chart-frame-backdrop { background: rgba(9, 12
 .contact-link small { overflow-wrap: anywhere; color: var(--ink-muted); font-size: 10px; }
 .contact-link-external { flex: 0 0 auto; margin-left: auto; color: var(--ink-faint); }
 
+.insights-more { border-top: 1px solid var(--border); padding-top: 11px; }
+.insights-more > summary, .website-logs-disclosure > summary { width: fit-content; color: var(--ink-muted); font-size: 11px; font-weight: 650; cursor: pointer; }
+.insights-more > summary:hover, .website-logs-disclosure > summary:hover { color: var(--ink); }
+.insights-more-content { display: grid; gap: 12px; padding-top: 12px; }
+.website-logs-disclosure { padding: 14px 16px; border: 1px solid var(--border); border-radius: 15px; background: color-mix(in srgb, var(--surface) 92%, var(--canvas)); }
+.website-logs-disclosure > summary { font-size: 12px; }
+.activity-logs-login, .activity-logs-content { display: grid; gap: 12px; padding-top: 13px; }
+.activity-logs-login > p, .activity-logs-toolbar > p, .activity-logs-note { margin: 0; color: var(--ink-muted); font-size: 11px; }
+.activity-logs-login form { display: flex; max-width: 620px; align-items: end; flex-wrap: wrap; gap: 9px; }
+.activity-logs-login label { display: grid; flex: 1 1 220px; gap: 5px; color: var(--ink-muted); font-size: 10px; font-weight: 650; }
+.activity-logs-login input { width: 100%; min-height: 38px; padding: 8px 11px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); color: var(--ink); }
+.activity-logs-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.activity-logs-toolbar > div { display: flex; align-items: center; gap: 6px; }
+.activity-logs-table-wrap { max-height: 520px; border: 1px solid var(--border); border-radius: 12px; }
+.activity-logs-table-wrap table { min-width: 680px; width: 100%; border-collapse: collapse; font-size: 10px; }
+.activity-logs-table-wrap th, .activity-logs-table-wrap td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+.activity-logs-table-wrap th { position: sticky; top: 0; background: var(--surface-muted); color: var(--ink-muted); font-weight: 700; }
+.activity-logs-table-wrap code { color: var(--ink-muted); font-size: 9px; }
+.activity-logs-error { margin: 0; color: var(--brand-strong); font-size: 11px; }
+
 /* Phone layout: legible one-column tools, compact status panels, and safe sticky bars. */
 @media (max-width: 780px) {
   .main-content { padding: 20px 16px 28px; }
@@ -1875,6 +1895,9 @@ html[data-transparency="reduced"] .chart-frame-backdrop { background: rgba(9, 12
   .tutorial-steps-grid, .tutorial-trouble-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tutorial-guide-grid { grid-template-columns: 1fr; }
   .contact-card { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+  .activity-logs-login form { display: grid; align-items: stretch; }
+  .activity-logs-login form .button { justify-content: center; }
+  .activity-logs-toolbar { align-items: flex-start; flex-direction: column; }
 }
 
 @media (max-width: 520px) {

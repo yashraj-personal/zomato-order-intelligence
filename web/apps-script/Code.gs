@@ -4,6 +4,7 @@ const ALLOWED_EVENTS = new Set(["page_view", "ui_action"]);
 const SESSION_ID_PATTERN = /^[a-f0-9-]{36}$/;
 const PAGE_PATTERN = /^\/(?:[A-Za-z0-9_-]+\/?)*$/;
 const ACTION_PATTERN = /^[a-z0-9][a-z0-9_-]{0,47}$/;
+const MAX_LOG_ROWS = 500;
 
 function doGet() {
   return jsonResponse_({ ok: true, service: "zoi-activity-log" });
@@ -11,7 +12,12 @@ function doGet() {
 
 function doPost(event) {
   try {
-    const record = parseRecord_(event);
+    const input = parseJsonBody_(event);
+    if (!input) return jsonResponse_({ ok: false, error: "Invalid request" });
+
+    if (input.action === "read_logs") return readLogs_(input.key);
+
+    const record = parseRecord_(input);
     if (!record) return jsonResponse_({ ok: false, error: "Invalid activity record" });
 
     if (isRateLimited_(record.sessionId)) {
@@ -26,18 +32,18 @@ function doPost(event) {
   }
 }
 
-function parseRecord_(event) {
+function parseJsonBody_(event) {
   const raw = event && event.postData && event.postData.contents;
   if (typeof raw !== "string" || raw.length > 2048) return null;
-
-  let input;
   try {
-    input = JSON.parse(raw);
+    const input = JSON.parse(raw);
+    return input && typeof input === "object" && !Array.isArray(input) ? input : null;
   } catch (_error) {
     return null;
   }
+}
 
-  if (!input || typeof input !== "object") return null;
+function parseRecord_(input) {
   const sessionId = typeof input.sessionId === "string" ? input.sessionId : "";
   const eventName = typeof input.event === "string" ? input.event : "";
   const page = typeof input.page === "string" ? input.page : "";
@@ -49,6 +55,42 @@ function parseRecord_(event) {
   if (eventName === "ui_action" && !ACTION_PATTERN.test(action)) return null;
 
   return { sessionId, event: eventName, page, action };
+}
+
+function readLogs_(candidateKey) {
+  const properties = PropertiesService.getScriptProperties();
+  const expectedKey = properties.getProperty("READ_KEY");
+  if (!constantTimeEquals_(candidateKey, expectedKey)) {
+    return jsonResponse_({ ok: false, error: "Unauthorized" });
+  }
+
+  const spreadsheetId = properties.getProperty("SPREADSHEET_ID");
+  if (!spreadsheetId) throw new Error("Set the SPREADSHEET_ID script property before reading logs.");
+  const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
+  const sheet = spreadsheet.getSheetByName(ACTIVITY_SHEET_NAME);
+  if (!sheet || sheet.getLastRow() < 2) return jsonResponse_({ ok: true, rows: [] });
+
+  const lastRow = sheet.getLastRow();
+  const firstRow = Math.max(2, lastRow - MAX_LOG_ROWS + 1);
+  const values = sheet.getRange(firstRow, 1, lastRow - firstRow + 1, ACTIVITY_HEADERS.length).getDisplayValues();
+  const rows = values.reverse().map((row) => ({
+    timestamp: row[0],
+    sessionId: row[1],
+    event: row[2],
+    page: row[3],
+    action: row[4],
+  }));
+  return jsonResponse_({ ok: true, rows });
+}
+
+function constantTimeEquals_(candidate, expected) {
+  if (typeof candidate !== "string" || typeof expected !== "string" || !candidate || !expected) return false;
+  let difference = candidate.length ^ expected.length;
+  const length = Math.max(candidate.length, expected.length);
+  for (let index = 0; index < length; index += 1) {
+    difference |= (candidate.charCodeAt(index) || 0) ^ (expected.charCodeAt(index) || 0);
+  }
+  return difference === 0;
 }
 
 function isRateLimited_(sessionId) {

@@ -6,6 +6,7 @@ import { InsightsReportExport } from "@/components/insights-report-export";
 import { anomalyEvaluation, anomalyResults, customerSegments, driftResults, recommenderResults } from "@/lib/insights-data";
 import { formatPercent } from "@/lib/format";
 import { withBasePath } from "@/lib/paths";
+import { MoreInsightsDetails } from "@/components/activity-logs-viewer";
 
 export function InsightsContent() {
   const totalCustomers = customerSegments.reduce((sum, segment) => sum + segment.customers, 0);
@@ -155,6 +156,8 @@ export function InsightsContent() {
         </div>
         <div className="status-footnote"><Icon name="wifi" size={16} />Live monitoring metrics are not exposed by the current FastAPI route list.</div>
       </section>
+
+      <MoreInsightsDetails />
     </div>
   );
 }

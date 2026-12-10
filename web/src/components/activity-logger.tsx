@@ -114,11 +114,11 @@ export function ActivityLogger() {
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
-      const control = event.target.closest<HTMLElement>("button, a[href], [role='button']");
+      const control = event.target.closest<HTMLElement>("button, a[href], [role='button'], summary");
       if (!control || (control instanceof HTMLButtonElement && control.disabled)) return;
 
       const explicitAction = control.dataset.activity;
-      const fallbackAction = control instanceof HTMLAnchorElement ? "link_click" : "button_click";
+      const fallbackAction = control instanceof HTMLAnchorElement ? "link_click" : control.tagName === "SUMMARY" ? "section_toggle" : "button_click";
       sendActivity("ui_action", window.location.pathname, explicitAction || fallbackAction);
     };
 
