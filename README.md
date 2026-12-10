@@ -2,11 +2,6 @@
 
 This capstone builds a local food-delivery Order Intelligence Platform from synthetic data: delivery-time regression, cancellation-risk classification with a neural challenger, customer segmentation, anomaly detection, restaurant recommendation, a retrieval-grounded support assistant, and a served API with monitoring and responsible-AI checks.
 
-## Project links
-
-- **Live web app:** [https://zomato-order-intelligence-yash.vercel.app/](https://zomato-order-intelligence-yash.vercel.app/)
-- **GitHub repository:** [https://github.com/yashraj-personal/zomato-order-intelligence](https://github.com/yashraj-personal/zomato-order-intelligence)
-
 The web app is an interactive demonstration of the project's saved analysis and prediction/support services. It is not a production Zomato service, and its training data is synthetic.
 
 ## Results at a glance

@@ -200,4 +200,4 @@ Dockerfile uses Python 3.12 slim, /app, installs requirements before application
 ## Data and history notes
 Regenerated data have 200 missing train weather rows and 39 missing test weather rows; test heavy_rain count is 191. The brief examples are 193, 46, and 184 respectively.
 
-Repository history currently contains 47 commits over 5 calendar dates. The 12-commit/eight-date criterion is not met; no commit dates are manufactured.
+At commit `1a92440`, repository history contained 59 commits over 6 calendar dates. The 12-commit/eight-date criterion was not met; no commit dates are manufactured. The fresh-checkout workflow now runs frontend checks and builds/runs the API Docker image; its result is recorded by the corresponding GitHub Actions run.

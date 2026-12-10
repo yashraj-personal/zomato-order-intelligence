@@ -1,13 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { formatApiStatus } from "@/lib/format";
 import { useAppContext } from "@/components/providers";
 import { Icon, type IconName } from "@/components/icons";
-import { withBasePath } from "@/lib/paths";
 
 const navigation: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: "Overview", icon: "home" },
@@ -139,7 +137,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { connectionStatus, isOnline } = useAppContext();
   const [showSplash, setShowSplash] = useState(true);
   const [showRouteLoading, setShowRouteLoading] = useState(false);
-  const [mascotNumber, setMascotNumber] = useState(1);
   const [routeLoadingLabel, setRouteLoadingLabel] = useState("Opening your workspace");
   const [moreOpen, setMoreOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -161,21 +158,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.clearTimeout(timer);
   }, []);
 
-  useEffect(() => {
-    for (let number = 1; number <= 8; number += 1) {
-      const image = new window.Image();
-      image.src = withBasePath(`/mascots/mascot-${number}.webp`);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!showSplash && !showRouteLoading) return;
-    const interval = window.setInterval(() => {
-      setMascotNumber((current) => (current === 8 ? 1 : current + 1));
-    }, 400);
-    return () => window.clearInterval(interval);
-  }, [showSplash, showRouteLoading]);
-
   useEffect(() => () => {
     if (routeLoadingTimer.current !== null) window.clearTimeout(routeLoadingTimer.current);
   }, []);
@@ -192,7 +174,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 
     const section = destination.pathname.split("/").filter(Boolean).at(-1) ?? "";
     setRouteLoadingLabel(sectionLoadingLabels[section] ?? "Opening your workspace");
-    setMascotNumber(1);
     setShowRouteLoading(true);
     if (routeLoadingTimer.current !== null) window.clearTimeout(routeLoadingTimer.current);
     routeLoadingTimer.current = window.setTimeout(() => {
@@ -262,14 +243,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a className="skip-link" href="#main-content">Skip to main content</a>
       {(showSplash || showRouteLoading) && (
         <div className="app-splash" role="status" aria-live="polite" aria-busy="true">
-          <Image key={mascotNumber} className="splash-mascot" src={withBasePath(`/mascots/mascot-${mascotNumber}.webp`)} alt="" width={152} height={168} />
+          <span className="splash-mark" aria-hidden="true">Z</span>
           <strong>Zomato Order Intelligence</strong>
           <span>{showSplash ? "Getting your workspace ready" : routeLoadingLabel}</span>
         </div>
       )}
       <aside className="desktop-sidebar">
         <Link className="brand-lockup" href="/" aria-label="Zomato Order Intelligence overview">
-          <Image className="brand-icon" src={withBasePath("/brand/icon.webp")} alt="" width={42} height={42} priority />
+          <span className="brand-icon" aria-hidden="true">Z</span>
           <span className="brand-copy"><strong>Zomato</strong><small>ORDER INTELLIGENCE</small></span>
         </Link>
         <div className="sidebar-title-row">
@@ -281,7 +262,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav className="side-navigation" aria-label="Main navigation">
           {navigation.map((item) => <NavigationLink key={item.href} {...item} />)}
         </nav>
-        <div className="sidebar-bottom">
+      <div className="sidebar-bottom">
           <div className="sidebar-status">
             <span className={"status-dot status-" + connectionStatus} />
             <span><strong>{formatApiStatus(connectionStatus)}</strong><small>Backend connection</small></span>
@@ -293,7 +274,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="app-main">
         <header className="topbar">
           <Link className="mobile-brand" href="/" aria-label="Zomato Order Intelligence overview">
-            <Image className="mobile-brand-icon" src={withBasePath("/brand/icon.webp")} alt="" width={32} height={32} priority />
+            <span className="mobile-brand-icon" aria-hidden="true">Z</span>
             <span className="mobile-brand-copy"><strong>Zomato</strong><small>Order Intelligence</small></span>
           </Link>
           <div className="topbar-context" aria-label={"Current page: " + activePage.label}>

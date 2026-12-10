@@ -35,4 +35,4 @@
 | Feature/category drift | Controlled shift: distance PSI 5.9839, weather PSI 0.2376 | Medium/high | Investigate data and outcomes; model owner |
 | Chroma index missing | Local index is gitignored | Medium | Run Part D index builder; safe refusal fallback |
 | Local JSONL can accumulate | Append-only log | Moderate | Define access, rotation and retention before production |
-| Version-history criterion not met | 47 commits across 5 calendar dates | Submission risk | Add genuine reviewable work over time; never fabricate dates |
+| Version-history criterion not met | At commit `1a92440`, 59 commits across 6 calendar dates | Submission risk | Add genuine reviewable work over time; never fabricate dates |

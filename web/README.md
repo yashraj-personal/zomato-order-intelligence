@@ -50,10 +50,10 @@ npm test
 npm run build
 ```
 
-`npm run build` creates the production frontend build. `npm run build:static` exports a static frontend to `web/out` for local packaging. Generated install icons are derived from the supplied icon and remain ignored by Git. The loading screens use still stickers, and the startup screen stays visible for two seconds.
+`npm run build` creates the production frontend build. `npm run build:static` exports a static frontend to `web/out` for local packaging. Install icons are generated from an inline text mark at build time and remain ignored by Git. Loading states use the app's existing icon set.
 
 ## Visual assets
 
-The demo includes the supplied 256×256 brand icon, 1600×600 banner, eight mascot stickers, and four support stickers in `public/brand/` and `public/mascots/`. These image files are included in this visual demo so a fresh clone renders the same design. Remove them before a submission that must follow the capstone brief's text-only asset rule.
+The interface uses text and CSS for its brand treatment and hero illustration. No raster image assets are committed. PWA icons are generated from inline SVG markup during build and remain ignored build output.
 
 To regenerate TypeScript model artifacts and the checked-in 200-row Python parity fixture after saved model changes, run `PYTHONPATH=. python web/tools/export_models.py` from the repository root, then run `npm test` and `npm run build` from `web/`. The exporter reads the saved pipelines and does not change `models/` or `data/`.

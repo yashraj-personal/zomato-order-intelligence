@@ -11,6 +11,30 @@ permissions:
   contents: read
 
 jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Typecheck, lint, test, and build the web app
+        run: |
+          npm run typecheck
+          npm run lint
+          npm test
+          npm run build
+
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -40,3 +64,29 @@ jobs:
         run: python tests/api_checks.py
       - name: Verify committed artifacts
         run: python scripts/verify_artifact_hashes.py
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Build the API image
+        run: docker build --tag zoi-capstone:ci .
+      - name: Start the API and verify health and prediction routes
+        run: |
+          docker run --detach --rm --name zoi-capstone-api -p 8000:8000 -e ZOI_OFFLINE=1 zoi-capstone:ci
+          trap 'docker rm --force zoi-capstone-api >/dev/null 2>&1 || true' EXIT
+          ready=0
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:8000/health; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" -eq 1
+          curl --fail --silent http://127.0.0.1:8000/info > /tmp/zoi-api-info.json
+          python -c 'import json; d=json.load(open("/tmp/zoi-api-info.json")); assert d["eta_model"]["name"]; assert d["cancellation_model"]["name"]'
+          curl --fail --silent --show-error -X POST http://127.0.0.1:8000/predict/eta -H 'Content-Type: application/json' -d '{"restaurant_id":101,"order_ts":"2026-04-15T19:30:00","city":"Bengaluru","items":3,"order_value_inr":620,"distance_km":2.4,"weather":"clear","payment_mode":"upi","promo_used":0}' > /tmp/zoi-eta.json
+          python -c 'import json; d=json.load(open("/tmp/zoi-eta.json")); assert d["eta_minutes"] > 0; assert d["model_version"]'
