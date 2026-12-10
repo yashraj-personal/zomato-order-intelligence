@@ -1,1 +1,1 @@
-Docker CLI unavailable locally. GitHub Actions `docker` job passed on commit 71f7ba2: image build, /health, /info, and ETA prediction smoke checks succeeded. Loopback Uvicorn smoke check passed.
+Docker CLI unavailable; container image build and run were not executed. Loopback Uvicorn smoke check passed.
