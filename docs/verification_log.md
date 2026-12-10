@@ -5,7 +5,7 @@
 - Installed versions: numpy 2.5.5; pandas 3.1.2; scikit-learn 1.9.1; fastapi 0.142.2; starlette 1.10.0; uvicorn 0.55.0; pydantic 2.14.4; torch 2.15.0+cpu; chromadb 1.5.9; optional local models: transformers 4.57.1, huggingface-hub 0.36.0, safetensors 0.7.0, sentencepiece 0.2.1.
 - `pip check`: No broken requirements found.
 - The seeded source data and Parts A–D artifacts were rebuilt together; calibration, API and report artifacts use the resulting current `train.csv`.
-- Docker probe: Docker CLI unavailable; container image build and run were not executed. Loopback Uvicorn smoke check passed.
+- Docker is not installed in the local audit environment. The Docker image and its API routes were subsequently built and exercised by GitHub Actions on commit `71f7ba2`; see the Docker verification below. Loopback Uvicorn smoke check also passed.
 
 | Saved model | Bytes | Version |
 |---|---:|---|
@@ -176,7 +176,7 @@ The test used TestClient as a context manager, checked all seven application end
 The actual API output above contains 20 sanitized JSONL samples. None contains a request body, source IDs, support free text, personal data, or keys. Successful ETA and cancellation predictions contain finite confidence values with explicit meanings; support and error records are typed separately.
 
 ## Local Uvicorn smoke
-Command: `python scripts\\partE_uvicorn_smoke.py`. Docker probe: Docker CLI unavailable; container image build and run were not executed. Loopback Uvicorn smoke check passed. The short-lived loopback server checked /health and /info, then stopped.
+Command: `python scripts\\partE_uvicorn_smoke.py`. Docker is not installed locally; the short-lived loopback Uvicorn smoke check passed and checked /health and /info.
 ```json
 {
   "status": "PASS",
@@ -195,7 +195,21 @@ Command: `python scripts\\partE_uvicorn_smoke.py`. Docker probe: Docker CLI unav
 ```
 
 ## Packaging
-Dockerfile uses Python 3.12 slim, /app, installs requirements before application code, and starts Uvicorn at 0.0.0.0:8000. .dockerignore excludes local indexes, logs, virtual environments and web. requirements pins dependencies and selects CPU PyTorch. Docker build and run could not execute because Docker CLI is absent; on a Docker-enabled machine the commands are `docker build -t zomato-order-intelligence:part-e .` and `docker run --rm -p 8000:8000 zomato-order-intelligence:part-e`. The local-Uvicorn `/health` result above is the official fallback.
+Dockerfile uses Python 3.12 slim, /app, installs requirements before application code, and starts Uvicorn at 0.0.0.0:8000. .dockerignore excludes local indexes, logs, virtual environments and web. Requirements pin dependencies and select CPU PyTorch. Docker CLI is absent locally, so the GitHub Actions runner builds and smoke-tests the image instead.
+
+### Docker image and API check (GitHub Actions)
+Commit: `71f7ba2` · workflow run: `48509732097` · result: **PASS**.
+
+Commands executed by the workflow:
+```sh
+docker build --tag zoi-capstone:ci .
+docker run --detach --rm --name zoi-capstone-api -p 8000:8000 -e ZOI_OFFLINE=1 zoi-capstone:ci
+curl --fail --silent http://127.0.0.1:8000/health
+curl --fail --silent http://127.0.0.1:8000/info
+curl --fail --silent --show-error -X POST http://127.0.0.1:8000/predict/eta -H 'Content-Type: application/json' -d '{"restaurant_id":101,"order_ts":"2026-04-15T19:30:00","city":"Bengaluru","items":3,"order_value_inr":620,"distance_km":2.4,"weather":"clear","payment_mode":"upi","promo_used":0}'
+```
+
+The workflow assertions passed: `/health` returned `{"status":"ok"}`; `/info` returned both model names; ETA returned a positive `eta_minutes` and non-empty `model_version`. The container was removed after the check.
 
 ## Data and history notes
 Regenerated data have 200 missing train weather rows and 39 missing test weather rows; test heavy_rain count is 191. The brief examples are 193, 46, and 184 respectively.

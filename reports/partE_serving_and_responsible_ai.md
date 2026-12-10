@@ -288,7 +288,7 @@ ETA and cancellation model cards are in docs/model_card_eta.md and docs/model_ca
 | Logs, metrics and 200-request latency | Verified | generated request IDs, transformed-feature hashes, non-null prediction confidence and endpoint counts |
 | Drift tables and controlled shift | Verified | normal PSI below 0.1; shifted distance PSI above 0.2 |
 | Fairness, privacy, oversight, cards, decisions | Verified | five-city and field-level reports |
-| Docker packaging | Dockerfile inspected; image not run | CLI unavailable; local Uvicorn fallback |
+| Docker packaging | Verified by GitHub Actions on `71f7ba2` | Image built; health, info and ETA checks passed. Docker CLI unavailable locally. |
 | 12 commits across 8 days | Not met | At commit `1a92440`: 59 commits across 6 repository-derived calendar dates |
 
 ## Remaining constraints

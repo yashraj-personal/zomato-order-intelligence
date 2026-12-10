@@ -32,7 +32,7 @@ Python 3.12 is required. The pinned stack includes NumPy 2.5.5, pandas 3.1.2, sc
 | Ticket triage and answer generation | Local Qwen weights loaded and evaluated on CPU. |
 | Retrieval embeddings | Local MiniLM embeddings were used. |
 | Reranking | Local cross-encoder reranking was used. |
-| Container | `Dockerfile` and build context are present; Docker CLI was unavailable, so no image build/run is claimed. |
+| Container | The Docker image and API health/model/ETA routes were built and verified by the `docker` GitHub Actions job on commit `71f7ba2`. |
 
 The measured Part A–E results below describe the committed local evaluation artifacts; the hosted UI may use configured server-side providers for support responses. Optional local weights are installed with `python -m pip install -r requirements-local-models.txt` followed by `python scripts/setup_local_models.py`; the evaluation is `python scripts/partD_real_model_evaluation.py`. Qwen falls back when available physical memory is below 4 GiB.
 
@@ -193,7 +193,7 @@ curl -X POST http://127.0.0.1:8000/support/ask -H 'Content-Type: application/jso
 
 Invalid inputs return HTTP 422 (for example, `items` below 1, an unsupported weather value, a missing required field, or an extra field). Prediction logs are written to the gitignored `logs/predictions.jsonl`; successful prediction records include generated request IDs, hashed transformed feature vectors, confidence values and their meanings, and no request bodies, source IDs, or support text. ETA uncertainty is a training-only empirical interval, not an instance confidence score. Cancellation decision confidence uses an out-of-fold-trained calibration map.
 
-The Dockerfile can be exercised with `docker build -t zomato-order-intelligence .` and `docker run --rm -p 8000:8000 -e ZOI_OFFLINE=1 zomato-order-intelligence`. Docker was unavailable during this audit, so these commands and the image are not reported as verified; the local Uvicorn smoke test passed.
+The Dockerfile can be exercised with `docker build -t zomato-order-intelligence .` and `docker run --rm -p 8000:8000 -e ZOI_OFFLINE=1 zomato-order-intelligence`. Docker is not installed in the local audit environment. The GitHub Actions `docker` job built the image, started it, and passed health, model-info, and ETA prediction checks on commit `71f7ba2`.
 
 ## Method summary
 
@@ -205,7 +205,7 @@ The Dockerfile can be exercised with `docker build -t zomato-order-intelligence 
 
 ## Limitations and responsible AI
 
-All records are synthetic. The seeded generator's current unique-order cancellation share and weather counts differ from worked figures in the brief; see `reports/partA_data_audit.md` and `reports/partE_serving_and_responsible_ai.md`. Direct grounded Qwen answers: 1/16; Qwen policy-ID selections rendered from saved text: 13/16; exact policy-fragment resolutions: 1/16; exact policy-ID lookups: 1/16; deterministic answer fallbacks: 0/16; judge overlap fallbacks: 16/16. Qwen judge output was invalid in 16/16 cases; the deterministic overlap judge supplied those values, so no Qwen-judge scores are claimed. Docker was not verified. City slices have only 21–31 positive test cases, and the selection-rate ratio is below 0.80; treat fairness estimates as unstable and use human review. Never load model files from untrusted sources.
+All records are synthetic. The seeded generator's current unique-order cancellation share and weather counts differ from worked figures in the brief; see `reports/partA_data_audit.md` and `reports/partE_serving_and_responsible_ai.md`. Direct grounded Qwen answers: 1/16; Qwen policy-ID selections rendered from saved text: 13/16; exact policy-fragment resolutions: 1/16; exact policy-ID lookups: 1/16; deterministic answer fallbacks: 0/16; judge overlap fallbacks: 16/16. Qwen judge output was invalid in 16/16 cases; the deterministic overlap judge supplied those values, so no Qwen-judge scores are claimed. Docker build and API smoke checks passed in GitHub Actions. City slices have only 21–31 positive test cases, and the selection-rate ratio is below 0.80; treat fairness estimates as unstable and use human review. Never load model files from untrusted sources.
 
 ## Version control
 
