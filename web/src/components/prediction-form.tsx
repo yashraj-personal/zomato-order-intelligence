@@ -12,9 +12,13 @@ import { createDefaultOrderValues, validateOrder, type FormErrors, type OrderFor
 import restaurantData from "@/lib/restaurants.json" with { type: "json" };
 import { GlassSelect, type GlassSelectOption } from "@/components/ui/glass-select";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { HistoryPanel } from "@/components/history-panel";
+import { ResultExplainer } from "@/components/result-explainer";
+import { ScenarioCompare } from "@/components/scenario-compare";
+import { StatusNotice } from "@/components/status-notice";
+import { usePredictionHistory } from "@/lib/history";
 
 type Mode = "eta" | "cancellation";
-type PredictionHistoryItem = { createdAt: string; request: OrderPredictionRequest; result: ETAResponse | CancellationResponse };
 type SampleRestaurant = { restaurant_id: number; cuisine: string; rating: number; avg_prep_min: number; price_tier: number };
 const sampleRestaurants = restaurantData as SampleRestaurant[];
 const restaurantOptions: GlassSelectOption[] = [...sampleRestaurants]
@@ -42,7 +46,7 @@ export function PredictionForm({ mode }: { mode: Mode }) {
   const [requestError, setRequestError] = useState("");
   const [result, setResult] = useState<ETAResponse | CancellationResponse | null>(null);
   const [resultRequest, setResultRequest] = useState<OrderPredictionRequest | null>(null);
-  const [history, setHistory] = useState<PredictionHistoryItem[]>([]);
+  const history = usePredictionHistory();
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const requestController = useRef<AbortController | null>(null);
@@ -99,7 +103,7 @@ export function PredictionForm({ mode }: { mode: Mode }) {
       if (requestController.current === controller && !controller.signal.aborted) {
         setResult(response);
         setResultRequest(requestPayload);
-        setHistory((current) => [{ createdAt: new Date().toISOString(), request: requestPayload, result: response }, ...current].slice(0, 5));
+        history.add({ mode, scenario: null, request: requestPayload, result: response });
       }
     } catch (error) {
       if (requestController.current === controller && !controller.signal.aborted) {
@@ -239,7 +243,16 @@ export function PredictionForm({ mode }: { mode: Mode }) {
           </div>
         </div>
 
-        {requestError && <div className="inline-error" role="alert"><Icon name="wifi" /><span>{requestError}</span></div>}
+        {!isOnline && <StatusNotice kind="offline" title="You are offline">Predictions need a live connection to the API. Your inputs are kept, and you can submit once you are back online.</StatusNotice>}
+        {requestError && (
+          <StatusNotice
+            kind="error"
+            title="The prediction did not complete"
+            actions={apiBaseUrl && isOnline ? <button className="button button-outline button-small" type="submit" disabled={loading}><Icon name="refresh" size={14} /> Retry</button> : undefined}
+          >
+            {requestError} No result is shown because none was returned by the model.
+          </StatusNotice>
+        )}
         {!apiBaseUrl && (
           <div className="setup-hint"><span className="hint-mark">i</span><span>The API URL is not set yet. <Link href="/settings">Configure the backend</Link> to enable live predictions.</span></div>
         )}
@@ -295,23 +308,12 @@ export function PredictionForm({ mode }: { mode: Mode }) {
             <div className="placeholder-note"><Icon name="check" size={15} /> Actual model output only</div>
           </section>
         )}
-        {history.length > 0 && (
-          <section className="prediction-history" aria-label="Recent prediction history">
-            <div className="prediction-history-heading"><span className="eyebrow">This page visit</span><h2>Recent assessments</h2><small>Last five successful API responses · clears on refresh</small></div>
-            <ol>
-              {history.map((item, index) => {
-                const historyResult = isEta ? item.result as ETAResponse : item.result as CancellationResponse;
-                return (
-                  <li key={item.createdAt + index}>
-                    <span className="prediction-history-mark"><Icon name={isEta ? "clock" : "shield"} size={15} /></span>
-                    <span><strong>{isEta ? `${(historyResult as ETAResponse).eta_minutes.toFixed(1)} min` : `${(((historyResult as CancellationResponse).cancellation_probability) * 100).toFixed(1)}% risk`}</strong><small>{new Date(item.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · {shortVersion(item.result.model_version)}</small></span>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
-        )}
+        <ResultExplainer mode={mode} />
       </aside>
+      <div className="prediction-extras">
+        <ScenarioCompare mode={mode} values={values} apiBaseUrl={apiBaseUrl} isOnline={isOnline} onRecord={history.add} />
+        <HistoryPanel mode={mode} entries={history.entries} ready={history.ready} storageFailed={history.storageFailed} onClear={history.clear} />
+      </div>
     </div>
   );
 }
