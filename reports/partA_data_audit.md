@@ -2,7 +2,7 @@
 
 ## Dataset overview
 
-The official generator was run with seed 2026 from the repository root. Dimensions and observed columns/keys are calculated from all eight outputs below. This run reports a cancellation rate of 0.0528 across the 12,000 unique generated orders. The attached brief gives 0.0653 as its reference figure; the generator semantics and observed labels are retained rather than adjusted to force agreement.
+The official generator was run with seed 2026 from the repository root. Dimensions and observed columns/keys are calculated from all eight outputs below. This run reports a cancellation rate of 0.0653 across the 12,000 unique generated orders. The attached brief gives 0.0653 as its reference figure; the generator semantics and observed labels are retained rather than adjusted to force agreement.
 
 | Generated file | Observed dimensions | Observed columns or keys |
 | --- | --- | --- |
@@ -49,10 +49,10 @@ Missing-cell totals include only `distance_km`, `prep_time_min`, `rider_load`, a
 | After step 2: strings standardized | 12,000 | 1,440 |
 | After step 3: types corrected | 12,000 | 1,440 |
 | After step 4: impossible rows removed | 11,960 | 1,437 |
-| After stratified split — training | 9,568 | 1,156 |
-| After stratified split — test | 2,392 | 281 |
-| After training-fitted outlier flag — training | 9,568 | 1,156 |
-| After training-fitted outlier flag — test | 2,392 | 281 |
+| After stratified split — training | 9,568 | 1,164 |
+| After stratified split — test | 2,392 | 273 |
+| After training-fitted outlier flag — training | 9,568 | 1,164 |
+| After training-fitted outlier flag — test | 2,392 | 273 |
 | After training-fitted imputation — training | 9,568 | 0 |
 | After training-fitted imputation — test | 2,392 | 0 |
 
@@ -70,17 +70,17 @@ Training rows: 9,568; test rows: 2,392; total: 11,960.
 
 | Partition | cancelled = 0 | cancelled = 1 | Rows |
 | --- | --- | --- | --- |
-| Training | 9,062 | 506 | 9,568 |
-| Test | 2,265 | 127 | 2,392 |
+| Training | 8,942 | 626 | 9,568 |
+| Test | 2,235 | 157 | 2,392 |
 
 ## Training-only outlier flags
 
-Training order values gave Q1 = 406.0000, Q3 = 1063.0000, and IQR = 657.0000. Applied fences: -579.5000 and 2048.5000. Flagged rows remain in both files.
+Training order values gave Q1 = 405.0000, Q3 = 1059.2500, and IQR = 654.2500. Applied fences: -576.3750 and 2040.6250. Flagged rows remain in both files.
 
 | Partition | Rows flagged `is_value_outlier` | Rows retained |
 | --- | --- | --- |
-| Training | 127 | 9,568 |
-| Test | 30 | 2,392 |
+| Training | 113 | 9,568 |
+| Test | 46 | 2,392 |
 
 ## Training-only imputation
 
@@ -88,15 +88,15 @@ Numeric medians and weather mode were learned from `data/train.csv` only and app
 
 | Training-learned value | Imputation value |
 | --- | --- |
-| distance_km | 2.8200 |
+| distance_km | 3.5500 |
 | prep_time_min | 18.2000 |
 | rider_load | 2.0000 |
 | weather_mode | clear |
 
 | Partition | Missing before imputation | Missing after imputation |
 | --- | --- | --- |
-| Training | 1,156 | 0 |
-| Test | 281 | 0 |
+| Training | 1,164 | 0 |
+| Test | 273 | 0 |
 
 ## Dataset merge validation
 
@@ -106,57 +106,57 @@ The imputed training frame was left-joined first to restaurants on `restaurant_i
 
 | city | weather | mean_delivery_time_min | order_count | cancellation_rate |
 | --- | --- | --- | --- | --- |
-| Bengaluru | clear | 47.9183 | 1364 | 0.0513 |
-| Bengaluru | rain | 54.2861 | 425 | 0.0424 |
-| Bengaluru | heavy_rain | 61.7839 | 155 | 0.1355 |
-| Mumbai | clear | 48.2426 | 1490 | 0.0497 |
-| Mumbai | rain | 53.5729 | 428 | 0.0421 |
-| Mumbai | heavy_rain | 60.9104 | 173 | 0.1445 |
-| Delhi | clear | 47.6423 | 1294 | 0.0386 |
-| Delhi | rain | 53.6427 | 417 | 0.0336 |
-| Delhi | heavy_rain | 60.8147 | 143 | 0.1189 |
-| Hyderabad | clear | 47.8116 | 1276 | 0.0462 |
-| Hyderabad | rain | 53.7902 | 338 | 0.0562 |
-| Hyderabad | heavy_rain | 62.1118 | 119 | 0.0756 |
-| Pune | clear | 48.0913 | 1378 | 0.0530 |
-| Pune | rain | 53.6440 | 409 | 0.0440 |
-| Pune | heavy_rain | 63.3780 | 159 | 0.1321 |
+| Bengaluru | clear | 51.8042 | 1379 | 0.0587 |
+| Bengaluru | rain | 57.1575 | 433 | 0.0485 |
+| Bengaluru | heavy_rain | 65.9500 | 148 | 0.1419 |
+| Mumbai | clear | 52.0586 | 1497 | 0.0675 |
+| Mumbai | rain | 56.9310 | 423 | 0.0520 |
+| Mumbai | heavy_rain | 64.8418 | 182 | 0.1538 |
+| Delhi | clear | 51.4950 | 1292 | 0.0573 |
+| Delhi | rain | 56.8700 | 400 | 0.0350 |
+| Delhi | heavy_rain | 64.9913 | 149 | 0.1544 |
+| Hyderabad | clear | 51.3973 | 1255 | 0.0598 |
+| Hyderabad | rain | 57.2504 | 341 | 0.0704 |
+| Hyderabad | heavy_rain | 66.3717 | 113 | 0.1504 |
+| Pune | clear | 51.7239 | 1361 | 0.0507 |
+| Pune | rain | 56.9500 | 428 | 0.0678 |
+| Pune | heavy_rain | 66.9575 | 167 | 0.1617 |
 
 ### Percentage of orders with delivery time above 60 minutes by city
 
 | city | percent_above_60 |
 | --- | --- |
-| Bengaluru | 20.524691 |
-| Mumbai | 21.042563 |
-| Delhi | 20.280475 |
-| Hyderabad | 19.099827 |
-| Pune | 20.811922 |
+| Bengaluru | 30.357143 |
+| Mumbai | 30.066603 |
+| Delhi | 30.581206 |
+| Hyderabad | 27.969573 |
+| Pune | 30.470348 |
 
 ## NumPy verification
 
 Boolean masks and axis reductions over NumPy arrays from the same imputed training frame reproduce the Pandas per-city percentages and 5 × 3 mean-delivery matrix.
 
-Maximum absolute difference across both comparisons: 4.97379915032e-14; required tolerance: 1e-6.
+Maximum absolute difference across both comparisons: 7.81597009336e-14; required tolerance: 1e-6.
 
 ### NumPy per-city percentage above 60 minutes
 
 | city | percent_above_60 |
 | --- | --- |
-| Bengaluru | 20.524691 |
-| Mumbai | 21.042563 |
-| Delhi | 20.280475 |
-| Hyderabad | 19.099827 |
-| Pune | 20.811922 |
+| Bengaluru | 30.357143 |
+| Mumbai | 30.066603 |
+| Delhi | 30.581206 |
+| Hyderabad | 27.969573 |
+| Pune | 30.470348 |
 
 ### NumPy mean delivery time (minutes), city × weather
 
 | City | clear | rain | heavy_rain |
 | --- | --- | --- | --- |
-| Bengaluru | 47.918255 | 54.286118 | 61.783871 |
-| Mumbai | 48.242617 | 53.572897 | 60.910405 |
-| Delhi | 47.642272 | 53.642686 | 60.814685 |
-| Hyderabad | 47.811599 | 53.790237 | 62.111765 |
-| Pune | 48.091292 | 53.644010 | 63.377987 |
+| Bengaluru | 51.804206 | 57.157506 | 65.950000 |
+| Mumbai | 52.058584 | 56.930969 | 64.841758 |
+| Delhi | 51.495046 | 56.870000 | 64.991275 |
+| Hyderabad | 51.397291 | 57.250440 | 66.371681 |
+| Pune | 51.723880 | 56.950000 | 66.957485 |
 
 ## Training-only exploratory analysis
 
@@ -164,8 +164,8 @@ Maximum absolute difference across both comparisons: 4.97379915032e-14; required
 
 | Variable | Original skewness | Skewness after log |
 | --- | --- | --- |
-| delivery_time_min | 0.626586 | -0.178297 |
-| order_value_inr | 10.318016 | 0.710127 |
+| delivery_time_min | 0.742197 | -0.097698 |
+| order_value_inr | 11.179683 | 0.573739 |
 
 ### Three strongest numeric correlations with delivery time
 
@@ -173,9 +173,9 @@ Ranked by absolute Pearson correlation on training rows; identifiers and the tar
 
 | Feature | Pearson correlation |
 | --- | --- |
-| distance_km | 0.730741 |
-| prep_time_min | 0.423104 |
-| rider_load | 0.217012 |
+| distance_km | 0.800720 |
+| prep_time_min | 0.369187 |
+| rider_load | 0.185232 |
 
 ### Data-quality dimensions
 
@@ -196,15 +196,15 @@ Significance level: α = 0.05. Normality was tested on separate random samples o
 
 | Sample | Shapiro-Wilk W | p-value | Normal at α = 0.05? |
 | --- | --- | --- | --- |
-| Clear | 0.98595311 | 9.46132e-05 | False |
-| Rain | 0.98220438 | 8.47791e-06 | False |
+| Clear | 0.97655036 | 3.43788e-07 | False |
+| Rain | 0.96342178 | 8.01813e-10 | False |
 
-Selected comparison: **Mann-Whitney U test (large-sample two-sided approximation, tie and continuity corrected)**. Sample means: clear 48.1920 minutes; rain 54.0214 minutes.
+Selected comparison: **Mann-Whitney U test (large-sample two-sided approximation, tie and continuity corrected)**. Sample means: clear 52.7084 minutes; rain 56.8852 minutes.
 
 - H0: Clear- and rain-weather delivery-time distributions are equal.
 - H1: Clear- and rain-weather delivery-time distributions differ.
-- Test statistic: 90009.50000000
-- p-value: 1.8285115e-14
+- Test statistic: 104460.50000000
+- p-value: 6.8710126e-06
 - Significance level: 0.05
 - Business decision: Reject H0; the observed weather-group difference is statistically detectable, so weather should be considered when setting delivery expectations.
 
@@ -212,12 +212,12 @@ The normality decision selects the test: either sample failing Shapiro-Wilk lead
 
 ### Test 2 — Delivery time across cities
 
-Selected test: **Kruskal-Wallis test**, following Test 1's normality decision. Training means: Bengaluru: 50.4159 min; Mumbai: 50.3817 min; Delhi: 50.0079 min; Hyderabad: 49.9596 min; Pune: 50.5073 min.
+Selected test: **Kruskal-Wallis test**, following Test 1's normality decision. Training means: Bengaluru: 54.0550 min; Mumbai: 54.1459 min; Delhi: 53.7552 min; Hyderabad: 53.5553 min; Pune: 54.1680 min.
 
 - H0: Delivery-time distributions are equal across the five cities.
 - H1: At least one city has a different delivery-time distribution.
-- Test statistic: 3.76658969 (chi-square(4))
-- p-value: 0.43851504
+- Test statistic: 3.79606228 (chi-square(4))
+- p-value: 0.43430877
 - Significance level: 0.05
 - Business decision: Do not reject H0; this analysis does not provide evidence of a city-level delivery-time difference.
 
@@ -227,30 +227,30 @@ Observed frequency table:
 
 | payment_mode | 0 | 1 |
 | --- | --- | --- |
-| upi | 4684 | 202 |
-| card | 1844 | 78 |
-| cod | 1664 | 196 |
-| wallet | 870 | 30 |
+| upi | 4648 | 244 |
+| card | 1820 | 97 |
+| cod | 1617 | 249 |
+| wallet | 857 | 36 |
 
 Expected frequency table under independence:
 
 | payment_mode | 0 | 1 |
 | --- | --- | --- |
-| upi | 4627.6058 | 258.3942 |
-| card | 1820.3558 | 101.6442 |
-| cod | 1761.6346 | 98.3654 |
-| wallet | 852.4038 | 47.5962 |
+| upi | 4571.9339 | 320.0661 |
+| card | 1791.5776 | 125.4224 |
+| cod | 1743.9143 | 122.0857 |
+| wallet | 834.5742 | 58.4258 |
 
 - H0: Payment mode and cancellation are independent.
 - H1: Payment mode and cancellation are associated.
-- Test statistic: χ²(3) = 127.99132799
-- p-value: 1.4652808e-27
+- Test statistic: χ²(3) = 176.61554386
+- p-value: 4.7458597e-38
 - Significance level: 0.05
 - Business interpretation: Reject H0; these synthetic orders show an association. Association does not establish causation because other order and customer conditions may influence both payment choice and cancellation.
 
 ### Test 4 — 95% confidence interval for mean delivery time
 
-For training rows, n = 9,568, x̄ = 50.265332 minutes, and s = 12.678247 minutes. The specified x̄ ± 1.96 × s/√n interval is **[50.011291, 50.519374] minutes**.
+For training rows, n = 9,568, x̄ = 53.951139 minutes, and s = 14.611658 minutes. The specified x̄ ± 1.96 × s/√n interval is **[53.658357, 54.243922] minutes**.
 
 Interpretation: over repeated samples constructed this way, 95% of such intervals would contain the population mean; it is not a 95% probability statement about a fixed mean.
 
@@ -258,8 +258,8 @@ For Test 1, a Type I error is declaring a clear-versus-rain difference when none
 
 ## Reproduction and scope
 
-The seeded generator output was compared with repository baseline `42828469e12cf7eb3766674ec7b374911931fca2`: 0 cells differ across 0 column(s); changed columns: none. The full order-ID/value reconciliation is in `reports/partA_generator_reconciliation.md`.
+The generator uses the required seeded distance formula `rng.gamma(2.2, 1.9, N)`, clipped to [0.4, 18] and rounded to two decimals. Source-file hashes are recorded in `reports/partA_generator_reconciliation.json`; the reproducibility test compares two isolated runs rather than the pre-correction repository dataset.
 
-Source data hashes are recorded in `reports/partA_generator_reconciliation.json`; a two-directory test confirms deterministic regeneration. The attached brief lists 193 missing training weather rows, 46 missing test weather rows, and 184 heavy-rain test rows; this run observed 200, 39, and 191, respectively. Statistical test statistics, p-values, confidence limits, and summary tables above are recalculated from this run's data. Worked-example discrepancies remain visible rather than being overwritten.
+The brief's worked sample counts are 193 missing training weather rows, 46 missing test weather rows, and 184 heavy-rain test rows; this run observed 195, 44, and 181, respectively. The formula and seed are retained exactly; the sampled counts are reported as generated. Statistical tests and summary tables are recalculated from this run's data.
 
 Run from the repository root in PowerShell: `$env:PYTHONPATH="."; python scripts\partA_clean_and_audit.py`. After intentionally regenerating data, rerun Parts A–E and their verification steps. Every reported numerical result is calculated by the executable pipeline.

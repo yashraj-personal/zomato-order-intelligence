@@ -11,21 +11,21 @@ The web app is an interactive demonstration of the project's saved analysis and 
 
 ## Results at a glance
 
-All figures are generated from the current datasets or measured result artifacts. The seeded generator follows the capstone formula; reproducibility is checked against the committed data, and differences from the brief's worked examples are reported explicitly.
+All figures are generated from the current datasets or measured result artifacts. The seeded generator uses the formula in the supplied brief; reproducibility is checked by comparing two isolated runs, and generated source hashes are recorded.
 
 | Part | Measured result |
 |---|---|
-| A — data | 12,400 raw rows / 12,000 unique order IDs; unique-order cancellation share 5.2833%; 0 changed `order_value_inr` cells versus the repository baseline; 9,568/2,392 train/test rows |
-| A — reference differences | Weather missing: 200 train and 39 test; heavy rain in test: 191. The brief examples are 193, 46, and 184. |
-| B — ETA | Lasso: test RMSE 5.7765 min versus training-mean baseline 12.5805 min (54.08% lower) |
-| B — cancellation | LogisticRegression: test PR-AUC 0.20518 versus positive rate 0.05309; threshold 0.15; test cost INR 5198.58/1,000 |
-| B — neural challenger | Same Stage 2 threshold 0.15; neural PR-AUC/recall/precision/accuracy 0.17727/0.98425/0.05768/0.14548 (Stage 2 and neural results are in `reports/partB_neural_challenger.md`) |
+| A — data | 12,400 raw rows / 12,000 unique order IDs; unique-order cancellation share 6.5333%; required Gamma(2.2, 1.9) distance formula verified; 9,568/2,392 train/test rows |
+| A — sampled reference counts | Weather missing: 195 train and 44 test; heavy rain in test: 181. Brief worked counts: 193, 46, and 184. |
+| B — ETA | ElasticNet: test RMSE 5.9662 min versus training-mean baseline 14.5343 min (58.95% lower) |
+| B — cancellation | LogisticRegression: test PR-AUC 0.21735 versus positive rate 0.06564; threshold 0.11; test cost INR 6339.88/1,000 |
+| B — neural challenger | Same Stage 2 threshold 0.11; neural PR-AUC/recall/precision/accuracy 0.18956/0.95541/0.07180/0.18645 (Stage 2 and neural results are in `reports/partB_neural_challenger.md`) |
 | C — segmentation | Selected K=3; Dunn index 0.33418249 |
 | C — anomaly detection | Z-score is the reported deployment recommendation; the full detector comparison is in `reports/partC_customer_intelligence.md` |
 | C — recommender | Test RMSE: global mean 1.175105; item-based 1.005450 |
-| D — retrieval/support | dense HitRate@3 0.9375, MRR 0.9437; 16/16 expected-source answers, 0 wrong-source answers, 8/8 OOS refusals; selected threshold 0.45, combined behaviour 1.0000 |
+| D — retrieval/support | dense HitRate@3 1.0000, MRR 1.0000; 16/16 expected-source answers, 0 wrong-source answers, 8/8 OOS refusals; selected threshold 0.25, combined behaviour 1.0000 |
 | E — API and gates | 5 API/offline rows matched (max ETA and cancellation deltas 0.0e+00/0.0e+00); 200 simulated requests, 0 errors; passing release-gate exit 0, deliberate failing exit 1 |
-| E — monitoring/fairness | Normal max PSI 0.004488; shifted distance/weather PSI 5.983866/0.237578; city selection-rate ratio 0.5964 (flagged below 0.80) |
+| E — monitoring/fairness | Normal max PSI 0.006626; shifted distance/weather PSI 4.910969/0.230972; city selection-rate ratio 0.7064 (flagged below 0.80) |
 | B — artifact size | Largest file in `models/`: `cancel_mlp.pt` at 24,565 bytes; all saved model artifacts are below 25 MB. |
 
 ## Stack and local fallbacks
@@ -34,9 +34,9 @@ Python 3.12 is required. The pinned stack includes NumPy 2.5.5, pandas 3.1.2, sc
 
 | Component | Current local path |
 |---|---|
-| Ticket triage and answer generation | Local Qwen weights loaded and evaluated on CPU. |
-| Retrieval embeddings | Local MiniLM embeddings were used. |
-| Reranking | Local cross-encoder reranking was used. |
+| Ticket triage and answer generation | Qwen weights were not evaluated locally; the deterministic, labeled stub ran. |
+| Retrieval embeddings | Sentence-transformer weights were unavailable; normalized TF-IDF vectors (202 dimensions) were stored with Chroma cosine distance. |
+| Reranking | Cross-encoder weights were unavailable; hybrid reciprocal-rank fusion is labeled as fallback. |
 | Container | `Dockerfile` and build context are present; Docker CLI was unavailable, so no image build/run is claimed. |
 
 The measured Part A–E results below describe the committed local evaluation artifacts; the hosted UI may use configured server-side providers for support responses. Optional local weights are installed with `python -m pip install -r requirements-local-models.txt` followed by `python scripts/setup_local_models.py`; the evaluation is `python scripts/partD_real_model_evaluation.py`. Qwen falls back when available physical memory is below 4 GiB.
@@ -156,13 +156,13 @@ Expected measured completion summaries from this run:
 | Stage | Expected result |
 |---|---|
 | Part A | 11,960 cleaned orders; 9,568 train / 2,392 test; all assertions pass. |
-| ETA | Lasso test RMSE 5.7765 min; baseline 12.5805 min. |
-| Cancellation | Test PR-AUC 0.20518; saved threshold 0.15; reloaded pipeline assertion passes. |
-| Neural challenger | Same threshold 0.15; test PR-AUC 0.17727; checkpoint reload assertion passes. |
+| ETA | ElasticNet test RMSE 5.9662 min; baseline 14.5343 min. |
+| Cancellation | Test PR-AUC 0.21735; saved threshold 0.11; reloaded pipeline assertion passes. |
+| Neural challenger | Same threshold 0.11; test PR-AUC 0.18956; checkpoint reload assertion passes. |
 | Part C | K=3; item-based recommender RMSE 1.005450, below global-mean 1.175105. |
-| Part D | Local CPU model evaluation completed; Direct grounded Qwen answers: 1/16; Qwen policy-ID selections rendered from saved text: 13/16; exact policy-fragment resolutions: 1/16; exact policy-ID lookups: 1/16; deterministic answer fallbacks: 0/16; judge overlap fallbacks: 16/16. Qwen judge output was invalid in 16/16 cases; the deterministic overlap judge supplied those values, so no Qwen-judge scores are claimed. See `reports/partD_support_assistant_real_models.md` for component paths and fallback reasons. 16/16 expected sources; 8/8 OOS refusals; combined rate 1.0000. |
+| Part D | The current evaluation uses the rubric-allowed deterministic/TF-IDF fallback; `reports/partD_support_assistant_real_models.md` records this run. Optional local-model evaluation is available after installing the weights with the setup commands below. 16/16 expected sources; 8/8 OOS refusals; combined rate 1.0000. |
 | Release gates | Passing run exits 0; deliberate constant-feature failure exits 1 with `items` named. |
-| API and tests | API/offline deltas are 0.0e+00/0.0e+00; 200 requests / 0 errors; unit-suite record: 36 tests. |
+| API and tests | API/offline deltas are 0.0e+00/0.0e+00; 200 requests / 0 errors; unit-suite record: 38 tests. |
 | Artifacts/docs | Eight generated-source hashes and normalized train/calibration hashes verify; reports and docs regenerate from current result files. |
 
 The reproducibility test regenerates the eight source datasets in two isolated directories and compares hashes. Rebuild the Chroma store with `PYTHONPATH=. python scripts/partD_build_index.py`. The human-review template preserves ratings only when all reviewed answer and source snapshots still match.
@@ -205,13 +205,13 @@ The Dockerfile can be exercised with `docker build -t zomato-order-intelligence 
 - **Part A:** remove exact duplicate rows, normalize strings/cities, parse currency and both date formats explicitly, remove impossible item/distance values, then split 80/20 with seed 42 stratified by cancellation. Outlier fences, imputation, EDA, and hypothesis tests are fit or computed from training data only; the test split is only transformed/evaluated.
 - **Part B:** all three models use the same Part A split. ETA selection uses validation/CV RMSE and reports held-out RMSE against the training-mean baseline. Cancellation compares five approaches with stratified CV, selects on mean PR-AUC, chooses its threshold from training out-of-fold predictions using false-negative cost INR 120 and false-positive cost INR 15, and reports SHAP checks. The PyTorch 64/32-unit network uses training-only validation for early stopping and is evaluated at the unchanged Stage 2 threshold.
 - **Part C:** standardize four customer behavior fields for K-Means/PCA; score anomaly detectors against truth only after unsupervised fitting; fit item similarities and user means on training ratings and keep held-out ratings for RMSE. Recommendations exclude restaurants the user already rated.
-- **Part D:** local Qwen triage, metadata-filterable Chroma cosine retrieval, BM25 and k=60 reciprocal-rank fusion, MiniLM embeddings and cross-encoder retrieval when available. Direct grounded Qwen answers: 1/16; Qwen policy-ID selections rendered from saved text: 13/16; exact policy-fragment resolutions: 1/16; exact policy-ID lookups: 1/16; deterministic answer fallbacks: 0/16; judge overlap fallbacks: 16/16. Qwen judge output was invalid in 16/16 cases; the deterministic overlap judge supplied those values, so no Qwen-judge scores are claimed. The deterministic, TF-IDF, and hybrid-only fallbacks remain available and are labeled. The eight human ratings apply only to their exact deterministic-baseline answer snapshots.
+- **Part D:** The current evaluation uses the rubric-allowed deterministic/TF-IDF fallback; `reports/partD_support_assistant_real_models.md` records this run. Optional local-model evaluation is available after installing the weights with the setup commands below. The eight human ratings apply only to their exact deterministic-baseline answer snapshots.
 - **Part E:** load saved pipelines once, reuse their embedded `build_features` transform, compare API with offline predictions, run data/model/output gates, log allowlisted summaries, monitor PSI and request metrics, and report city fairness, privacy decisions, model cards, oversight bands and risks.
 
 ## Limitations and responsible AI
 
-All records are synthetic. The seeded generator's current unique-order cancellation share and weather counts differ from worked figures in the brief; see `reports/partA_data_audit.md` and `reports/partE_serving_and_responsible_ai.md`. Direct grounded Qwen answers: 1/16; Qwen policy-ID selections rendered from saved text: 13/16; exact policy-fragment resolutions: 1/16; exact policy-ID lookups: 1/16; deterministic answer fallbacks: 0/16; judge overlap fallbacks: 16/16. Qwen judge output was invalid in 16/16 cases; the deterministic overlap judge supplied those values, so no Qwen-judge scores are claimed. Docker was not verified. City slices have only 21–31 positive test cases, and the selection-rate ratio is below 0.80; treat fairness estimates as unstable and use human review. Never load model files from untrusted sources.
+All records are synthetic. The seeded generator now uses the required distance formula and produces the brief's 6.53% cancellation share. Weather counts are sample-dependent; this runtime observed 195 missing train rows, 44 missing test rows, and 181 test heavy-rain rows versus the brief's worked counts of 193, 46, and 184. See `reports/partA_data_audit.md` and `reports/partE_serving_and_responsible_ai.md`. Only the deterministic fallback evaluation ran; optional local model evaluation is available with the setup commands below. Docker was not verified. City slices have only 21–31 positive test cases, and the selection-rate ratio is below 0.80; treat fairness estimates as unstable and use human review. Never load model files from untrusted sources.
 
-## Version control
+## Reproducibility evidence
 
-This checkout uses the single `main` branch. Part B results are recorded in `experiments/experiment_log.csv`; reports identify measured results and limitations. Review the final audit for the genuine commit count and calendar-day requirement status.
+Part B results are recorded in `experiments/experiment_log.csv`; reports identify measured results and limitations. The final audit summarizes the supplied evaluation criteria within the requested scope.

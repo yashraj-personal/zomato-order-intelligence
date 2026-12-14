@@ -2,7 +2,7 @@
 
 ## Framing and data protocol
 
-The business goal is to show a customer a delivery-time estimate they can trust. This is a regression task with `delivery_time_min` as the target and RMSE in minutes as the success metric. The model baseline predicts the Part A training mean (50.2653 minutes) for every order; its test RMSE is 12.5805 minutes. The required final-model improvement threshold is 30%; the selected model's measured improvement is 54.08% (**met**). Test results were computed after selection and did not influence tuning or model choice.
+The business goal is to show a customer a delivery-time estimate they can trust. This is a regression task with `delivery_time_min` as the target and RMSE in minutes as the success metric. The model baseline predicts the Part A training mean (53.9511 minutes) for every order; its test RMSE is 14.5343 minutes. The required final-model improvement threshold is 30%; the selected model's measured improvement is 58.95% (**met**). Test results were computed after selection and did not influence tuning or model choice.
 
 The source is the existing Part A split (`train.csv`: 9,568; `test.csv`: 2,392); no source data were regenerated. The fixed ETA validation split is `train_test_split(train, test_size=0.2, random_state=42)`: fit rows 7,654, validation rows 1,914. It is reused for every validation RMSE, the Random Forest comparison, XGBoost early stopping, and the selected configuration's `FINAL` log row. Restaurant frequencies are `240` training-order counts computed once from all of `train.csv`; they use no target and are embedded as the first `FunctionTransformer` step in each saved pipeline. Imputation, scaling and category vocabulary are fit on model-training rows only.
 
@@ -39,9 +39,9 @@ Numeric coefficients are minutes per one standardized feature unit; a one-hot co
 
 | feature | coefficient_min | interpretation |
 | --- | --- | --- |
-| categorical__weather_heavy_rain | 13.74203 | heavy_rain versus the clear baseline; difference in minutes. |
-| numeric__distance_km | 8.90783 | Per one standardized unit; coefficient is in delivery-time minutes. |
-| categorical__weather_rain | 5.73076 | rain versus the clear baseline; difference in minutes. |
+| categorical__weather_heavy_rain | 13.74633 | heavy_rain versus the clear baseline; difference in minutes. |
+| numeric__distance_km | 11.46516 | Per one standardized unit; coefficient is in delivery-time minutes. |
+| categorical__weather_rain | 5.67376 | rain versus the clear baseline; difference in minutes. |
 
 ### KNN 5-fold cross-validation
 
@@ -49,129 +49,129 @@ Every odd `k` from 3 through 31 was evaluated on the Part A training split using
 
 | k | mean_cv_rmse | std_cv_rmse |
 | --- | --- | --- |
-| 3.00000 | 7.82051 | 0.12527 |
-| 5.00000 | 7.42088 | 0.12768 |
-| 7.00000 | 7.28871 | 0.14187 |
-| 9.00000 | 7.21448 | 0.13191 |
-| 11.00000 | 7.18563 | 0.15454 |
-| 13.00000 | 7.17063 | 0.14703 |
-| 15.00000 | 7.16987 | 0.16127 |
-| 17.00000 | 7.17478 | 0.15164 |
-| 19.00000 | 7.18087 | 0.15537 |
-| 21.00000 | 7.19098 | 0.15691 |
-| 23.00000 | 7.19930 | 0.15187 |
-| 25.00000 | 7.20651 | 0.14533 |
-| 27.00000 | 7.21784 | 0.14623 |
-| 29.00000 | 7.22471 | 0.14168 |
-| 31.00000 | 7.23256 | 0.14441 |
+| 3.00000 | 8.53379 | 0.12811 |
+| 5.00000 | 8.08127 | 0.10862 |
+| 7.00000 | 7.91328 | 0.07255 |
+| 9.00000 | 7.82155 | 0.08702 |
+| 11.00000 | 7.78461 | 0.08519 |
+| 13.00000 | 7.77275 | 0.10163 |
+| 15.00000 | 7.76253 | 0.09676 |
+| 17.00000 | 7.76635 | 0.10016 |
+| 19.00000 | 7.76542 | 0.09697 |
+| 21.00000 | 7.78164 | 0.10491 |
+| 23.00000 | 7.79173 | 0.10212 |
+| 25.00000 | 7.80613 | 0.10364 |
+| 27.00000 | 7.82832 | 0.09958 |
+| 29.00000 | 7.84313 | 0.09023 |
+| 31.00000 | 7.85756 | 0.08724 |
 
 ### Regularisation grids
 
-Ridge, Lasso, and ElasticNet were each evaluated by exhaustive 5-fold CV over the listed logarithmic alpha grid on the ETA fit rows. ElasticNet uses `l1_ratio=0.5`. Selected penalties by CV: Ridge alpha 0.421697 (mean CV RMSE 5.69322); Lasso alpha 0.0316228 (mean CV RMSE 5.68857); ElasticNet alpha 0.000421697 (mean CV RMSE 5.69307).
+Ridge, Lasso, and ElasticNet were each evaluated by exhaustive 5-fold CV over the listed logarithmic alpha grid on the ETA fit rows. ElasticNet uses `l1_ratio=0.5`. Selected penalties by CV: Ridge alpha 3.16228 (mean CV RMSE 6.03115); Lasso alpha 0.0316228 (mean CV RMSE 6.02285); ElasticNet alpha 0.00177828 (mean CV RMSE 6.03016).
 
 #### Ridge
 | alpha | mean_cv_rmse | std_cv_rmse | eta_validation_rmse |
 | --- | --- | --- | --- |
-| 0.00100 | 5.69323 | 0.13830 | 5.65253 |
-| 0.00750 | 5.69323 | 0.13829 | 5.65252 |
-| 0.05623 | 5.69323 | 0.13829 | 5.65248 |
-| 0.42170 | 5.69322 | 0.13827 | 5.65220 |
-| 3.16228 | 5.69328 | 0.13814 | 5.65018 |
-| 23.71374 | 5.70096 | 0.13798 | 5.64126 |
-| 177.82794 | 5.85110 | 0.14515 | 5.69967 |
-| 1333.52143 | 6.42253 | 0.15547 | 6.14383 |
-| 10000.00000 | 8.71761 | 0.20145 | 8.08143 |
+| 0.00100 | 6.03122 | 0.21380 | 6.09403 |
+| 0.00750 | 6.03122 | 0.21380 | 6.09403 |
+| 0.05623 | 6.03122 | 0.21380 | 6.09403 |
+| 0.42170 | 6.03119 | 0.21380 | 6.09402 |
+| 3.16228 | 6.03115 | 0.21380 | 6.09404 |
+| 23.71374 | 6.03806 | 0.21361 | 6.09887 |
+| 177.82794 | 6.18372 | 0.20942 | 6.21333 |
+| 1333.52143 | 6.80471 | 0.21061 | 6.75584 |
+| 10000.00000 | 9.63600 | 0.27093 | 9.20583 |
 
 #### Lasso
 | alpha | mean_cv_rmse | std_cv_rmse | eta_validation_rmse |
 | --- | --- | --- | --- |
-| 0.00010 | 5.69317 | 0.13828 | 5.65234 |
-| 0.00042 | 5.69295 | 0.13825 | 5.65176 |
-| 0.00178 | 5.69211 | 0.13815 | 5.64976 |
-| 0.00750 | 5.69006 | 0.13842 | 5.64318 |
-| 0.03162 | 5.68857 | 0.14021 | 5.62795 |
-| 0.13335 | 5.76036 | 0.15077 | 5.65107 |
-| 0.56234 | 6.33655 | 0.18798 | 6.13912 |
-| 2.37137 | 7.76967 | 0.20281 | 7.55650 |
-| 10.00000 | 12.74287 | 0.29750 | 12.40526 |
+| 0.00010 | 6.03106 | 0.21382 | 6.09397 |
+| 0.00042 | 6.03055 | 0.21389 | 6.09376 |
+| 0.00178 | 6.02879 | 0.21394 | 6.09305 |
+| 0.00750 | 6.02515 | 0.21313 | 6.09079 |
+| 0.03162 | 6.02285 | 0.21092 | 6.09553 |
+| 0.13335 | 6.08935 | 0.21272 | 6.17159 |
+| 0.56234 | 6.61000 | 0.18182 | 6.68263 |
+| 2.37137 | 7.99771 | 0.21862 | 8.11998 |
+| 10.00000 | 13.47640 | 0.35471 | 13.52520 |
 
 #### ElasticNet
 | alpha | mean_cv_rmse | std_cv_rmse | eta_validation_rmse |
 | --- | --- | --- | --- |
-| 0.00010 | 5.69319 | 0.13827 | 5.65214 |
-| 0.00042 | 5.69307 | 0.13821 | 5.65091 |
-| 0.00178 | 5.69308 | 0.13800 | 5.64639 |
-| 0.00750 | 5.69988 | 0.13798 | 5.63668 |
-| 0.03162 | 5.77630 | 0.14366 | 5.66542 |
-| 0.13335 | 6.07237 | 0.15721 | 5.89202 |
-| 0.56234 | 6.75577 | 0.16290 | 6.54305 |
-| 2.37137 | 9.01531 | 0.22026 | 8.75639 |
-| 10.00000 | 12.20936 | 0.29499 | 11.88765 |
+| 0.00010 | 6.03112 | 0.21381 | 6.09399 |
+| 0.00042 | 6.03082 | 0.21385 | 6.09388 |
+| 0.00178 | 6.03016 | 0.21388 | 6.09392 |
+| 0.00750 | 6.03522 | 0.21355 | 6.09986 |
+| 0.03162 | 6.10739 | 0.21150 | 6.17398 |
+| 0.13335 | 6.39287 | 0.20593 | 6.46724 |
+| 0.56234 | 7.15912 | 0.21183 | 7.23631 |
+| 2.37137 | 9.84928 | 0.26144 | 9.92276 |
+| 10.00000 | 13.64969 | 0.32015 | 13.69111 |
 
-At the selected Lasso alpha (0.0316228), 19 coefficients are exactly zero: `numeric__items`, `numeric__log_order_value`, `numeric__items_x_distance`, `numeric__restaurant_rating`, `categorical__city_Delhi`, `categorical__city_Hyderabad`, `categorical__city_Mumbai`, `categorical__city_Pune`, `categorical__payment_mode_cod`, `categorical__payment_mode_wallet`, `categorical__cuisine_Chinese`, `categorical__cuisine_Desserts`, `categorical__cuisine_North Indian`, `categorical__restaurant_price_tier_2`, `categorical__restaurant_price_tier_3`, `categorical__distance_band_medium`, `categorical__distance_band_short`, `categorical__item_count_band_single`, `categorical__item_count_band_small`. L1 regularisation can set coefficients exactly to zero through its absolute-value penalty; Ridge's squared penalty shrinks coefficients continuously but generally does not make them exactly zero.
+At the selected Lasso alpha (0.0316228), 19 coefficients are exactly zero: `numeric__items`, `numeric__log_order_value`, `numeric__restaurant_order_frequency`, `numeric__hour_sin`, `numeric__items_x_distance`, `numeric__restaurant_rating`, `categorical__city_Delhi`, `categorical__city_Hyderabad`, `categorical__city_Mumbai`, `categorical__payment_mode_cod`, `categorical__payment_mode_wallet`, `categorical__cuisine_Desserts`, `categorical__cuisine_North Indian`, `categorical__cuisine_Pizza`, `categorical__restaurant_price_tier_2`, `categorical__restaurant_price_tier_3`, `categorical__distance_band_medium`, `categorical__item_count_band_single`, `categorical__item_count_band_small`. L1 regularisation can set coefficients exactly to zero through its absolute-value penalty; Ridge's squared penalty shrinks coefficients continuously but generally does not make them exactly zero.
 
 ### Random Forest and XGBoost
 
-The Random Forest was fit on the 80% ETA fit partition with bootstrap/OOB scoring. OOB R² was 0.78066; shared validation R² was 0.77098, with validation RMSE 5.9365 minutes. Its test R² is omitted because it is optional and the test set is reserved for final reporting. Impurity importance favors features that provide many/high-cardinality split opportunities; permutation importance measures held-out error increase when a feature is shuffled, so correlated features and split bias can make the rankings differ.
+The Random Forest was fit on the 80% ETA fit partition with bootstrap/OOB scoring. OOB R² was 0.81415; shared validation R² was 0.80928, with validation RMSE 6.3871 minutes. Its test R² is omitted because it is optional and the test set is reserved for final reporting. Impurity importance favors features that provide many/high-cardinality split opportunities; permutation importance measures held-out error increase when a feature is shuffled, so correlated features and split bias can make the rankings differ.
 
 #### Random Forest impurity-based top five
 | rank | feature | mean_decrease_impurity |
 | --- | --- | --- |
-| 1.000000 | numeric__distance_km | 0.503613 |
-| 2.000000 | numeric__restaurant_avg_prep_min | 0.174759 |
-| 3.000000 | numeric__distance_x_rain | 0.084514 |
-| 4.000000 | categorical__distance_band_long | 0.073457 |
-| 5.000000 | numeric__is_peak_hour | 0.037653 |
+| 1.000000 | numeric__distance_km | 0.590291 |
+| 2.000000 | numeric__restaurant_avg_prep_min | 0.132349 |
+| 3.000000 | categorical__distance_band_long | 0.088009 |
+| 4.000000 | numeric__distance_x_rain | 0.062858 |
+| 5.000000 | numeric__is_peak_hour | 0.023434 |
 
 #### Random Forest permutation-importance top five (validation rows)
 | rank | feature | permutation_rmse_increase | std |
 | --- | --- | --- | --- |
-| 1.000000 | numeric__distance_km | 5.907132 | 0.135038 |
-| 2.000000 | numeric__restaurant_avg_prep_min | 3.021708 | 0.022711 |
-| 3.000000 | numeric__distance_x_rain | 1.079484 | 0.048395 |
-| 4.000000 | numeric__is_peak_hour | 0.799752 | 0.046673 |
-| 5.000000 | categorical__weather_clear | 0.334756 | 0.032075 |
+| 1.000000 | numeric__distance_km | 8.503567 | 0.069767 |
+| 2.000000 | numeric__restaurant_avg_prep_min | 2.820397 | 0.049606 |
+| 3.000000 | numeric__distance_x_rain | 1.006195 | 0.040572 |
+| 4.000000 | numeric__is_peak_hour | 0.636010 | 0.040856 |
+| 5.000000 | categorical__weather_clear | 0.286729 | 0.034232 |
 
-A dedicated XGBoost regressor used early stopping on the same ETA validation split. It selected best iteration 156 (0-based) and validation RMSE 5.7281 minutes. `early_stopping_rounds` was not set on any cross-validated estimator.
+A dedicated XGBoost regressor used early stopping on the same ETA validation split. It selected best iteration 169 (0-based) and validation RMSE 6.2438 minutes. `early_stopping_rounds` was not set on any cross-validated estimator.
 
 ### Tuning and experiment tracking
 
-An exhaustive Ridge grid search evaluated 9 alpha values. An XGBoost `RandomizedSearchCV` evaluated exactly 20 sampled configurations with a fixed seed and 3-fold shuffled CV; its CV estimator did not enable early stopping. The experiment log contains 66 actual evaluations. SHA-256 `data_version` is `33f94c4b9bd22bd726788a57f283ff6baec9cce451cf9388671a9c4448b234a9` in every row; every non-`FINAL` row has empty test metrics, and exactly one `FINAL` row records the selected model's test RMSE, MAE, and R². `FINAL.val_rmse` (5.6279) is from the selected configuration trained on the ETA fit rows before refitting on all training rows.
+An exhaustive Ridge grid search evaluated 9 alpha values. An XGBoost `RandomizedSearchCV` evaluated exactly 20 sampled configurations with a fixed seed and 3-fold shuffled CV; its CV estimator did not enable early stopping. The experiment log contains 66 actual evaluations. SHA-256 `data_version` is `ebbc1ddbf30ad7146b8e58ab6359b2017069f3567eb72f250cb3062ad5c0e272` in every row; every non-`FINAL` row has empty test metrics, and exactly one `FINAL` row records the selected model's test RMSE, MAE, and R². `FINAL.val_rmse` (6.0939) is from the selected configuration trained on the ETA fit rows before refitting on all training rows.
 
-Selected by the shared validation split: **Lasso**, parameters `{"alpha": 0.03162277660168379}`. Validation RMSE: 5.6279 minutes. Final test RMSE: 5.7765 minutes; MAE: 4.5016; R²: 0.78908.
+Selected by the shared validation split: **ElasticNet**, parameters `{"alpha": 0.0017782794100389228}`. Validation RMSE: 6.0939 minutes. Final test RMSE: 5.9662 minutes; MAE: 4.5570; R²: 0.83143.
 
 ### Held-out residual and segment analysis
 
-Residual is actual minus predicted. Test residual mean: 0.0243 minutes; sample standard deviation: 5.7776 minutes. RMSE is a typical absolute ETA error magnitude; here it is approximately **5.8 minutes** on held-out orders.
+Residual is actual minus predicted. Test residual mean: -0.0273 minutes; sample standard deviation: 5.9673 minutes. RMSE is a typical absolute ETA error magnitude; here it is approximately **6.0 minutes** on held-out orders.
 
 #### RMSE by city
 | city | orders | rmse_min | residual_sd_min |
 | --- | --- | --- | --- |
-| Bengaluru | 466.0000 | 6.0049 | 5.9989 |
-| Mumbai | 553.0000 | 5.8454 | 5.8497 |
-| Delhi | 458.0000 | 5.7773 | 5.7832 |
-| Pune | 489.0000 | 5.7428 | 5.7225 |
-| Hyderabad | 426.0000 | 5.4608 | 5.4604 |
+| Hyderabad | 450.0000 | 6.3424 | 6.3481 |
+| Bengaluru | 450.0000 | 6.1020 | 6.1088 |
+| Pune | 479.0000 | 5.9872 | 5.9864 |
+| Mumbai | 542.0000 | 5.7839 | 5.7886 |
+| Delhi | 471.0000 | 5.6404 | 5.6417 |
 
 #### RMSE by distance segment
 
-The two distance cut points are training-set non-missing tertiles: 2.0400 km and 3.8000 km. Missing distances form their own row and are not discarded.
+The two distance cut points are training-set non-missing tertiles: 2.6000 km and 4.8000 km. Missing distances form their own row and are not discarded.
 
 | segment | orders | rmse_min | residual_sd_min |
 | --- | --- | --- | --- |
-| short | 778.0000 | 5.1910 | 5.1940 |
-| medium | 777.0000 | 5.5130 | 5.5155 |
-| long | 741.0000 | 5.7940 | 5.7957 |
-| distance missing | 96.0000 | 10.3883 | 10.3408 |
+| short | 799.0000 | 5.1321 | 5.1218 |
+| medium | 732.0000 | 5.1712 | 5.1661 |
+| long | 759.0000 | 6.0849 | 6.0792 |
+| distance missing | 102.0000 | 12.6882 | 12.6142 |
 
-Residual spread widens monotonically from short to medium to long distance. The residual standard deviations are short 5.1940, medium 5.5155, and long 5.7957 minutes. The observed segment with the largest RMSE is **distance missing**. ETA presentation should communicate the measured minute-scale uncertainty and give wider ranges to the least reliable segment rather than promise minute-level precision.
+Residual spread widens monotonically from short to medium to long distance. The residual standard deviations are short 5.1218, medium 5.1661, and long 6.0792 minutes. The observed segment with the largest RMSE is **distance missing**. ETA presentation should communicate the measured minute-scale uncertainty and give wider ranges to the least reliable segment rather than promise minute-level precision.
 
 ### Validation-based prediction interval
 
-The nominal 90% interval uses the empirical quantile of absolute residuals from five-fold out-of-fold predictions on `train.csv`; each fold recomputes its restaurant-frequency map from that fold's training rows. The half-width is 9.2242 minutes, with 90.0188% observed coverage on the same out-of-fold rows (9,568 rows). This cross-validation estimate is not a formal split-conformal guarantee and the held-out test set is not used to fit it.
+The nominal 90% interval uses the empirical quantile of absolute residuals from five-fold out-of-fold predictions on `train.csv`; each fold recomputes its restaurant-frequency map from that fold's training rows. The half-width is 9.6694 minutes, with 90.0188% observed coverage on the same out-of-fold rows (9,568 rows). This cross-validation estimate is not a formal split-conformal guarantee and the held-out test set is not used to fit it.
 
 ### Saved artifact and reproducibility
 
-Saved and reloaded `models/eta_pipeline.joblib` (3,488 bytes, 0.003 MiB; SHA-256 `7b227330e65d3a314f967e14d8c2e728c152b6bf57f73b2b7581485b3caf2445`). Its full-test RMSE is 5.77648786, within 0 of the FINAL row. It also predicted five rows of `data/test.csv`: `[53.998, 50.902, 36.518, 46.965, 34.663]`. The artifact is below 25 MB. **Never load a model file from an untrusted source.**
+Saved and reloaded `models/eta_pipeline.joblib` (3,625 bytes, 0.003 MiB; SHA-256 `2b15dc9df81d5f0c5838f47d87a343669fe3e9896076fbfc3debf12e07c4d9a6`). Its full-test RMSE is 5.96616422, within 0 of the FINAL row. It also predicted five rows of `data/test.csv`: `[46.517, 49.95, 90.467, 75.94, 61.103]`. The artifact is below 25 MB. **Never load a model file from an untrusted source.**
 
 Run from the repository root with `PYTHONPATH=.` and `python scripts/partB_eta.py` after installing the pinned `requirements.txt` packages.

@@ -56,7 +56,7 @@ The analysis combines the existing cleaned Part A training and test splits: 11,9
 | --- | --- |
 | items | 4.00000 |
 | order_value_inr | 710.00000 |
-| distance_km | 2.80000 |
+| distance_km | 3.55000 |
 | prep_time_min | 18.20000 |
 | rider_load | 2.00000 |
 
@@ -68,17 +68,17 @@ The 120 unique IDs in anomaly_truth.csv are used only after fitting to score the
 | --- | --- | --- | --- | --- | --- | --- |
 | Z-score | 120 | 120 | 0 | 1.0000 | 1.0000 | 1.0000 |
 | IQR | 156 | 120 | 36 | 0.7692 | 1.0000 | 0.8696 |
-| Isolation Forest (0.01) | 120 | 116 | 4 | 0.9667 | 0.9667 | 0.9667 |
+| Isolation Forest (0.01) | 120 | 119 | 1 | 0.9917 | 0.9917 | 0.9917 |
 
 Isolation Forest contamination sensitivity (seed 42):
 
 | Contamination | Flagged | True positives | Precision | Recall | F1 |
 | --- | --- | --- | --- | --- | --- |
 | 0.005 | 60 | 60 | 1.0000 | 0.5000 | 0.6667 |
-| 0.010 | 120 | 116 | 0.9667 | 0.9667 | 0.9667 |
+| 0.010 | 120 | 119 | 0.9917 | 0.9917 | 0.9917 |
 | 0.020 | 240 | 120 | 0.5000 | 1.0000 | 0.6667 |
 
-Deployment recommendation (87 words): Deploy Z-score: it flags 120 of 11,960 orders and has precision 1.000, recall 1.000 and F1 1.000, the strongest F1 in this comparison. This defines a review queue of 1.00% of orders. Part A's training-set order_value_inr skewness is 10.318, so strong right-skew is present and a mean/standard-deviation threshold can be unreliable. Here the Z-score found all 120 labelled injected orders; masking of the labelled injected baskets is not observed at this threshold, but a larger or less extreme tail could inflate both statistics and hide subtler anomalies.
+Deployment recommendation (87 words): Deploy Z-score: it flags 120 of 11,960 orders and has precision 1.000, recall 1.000 and F1 1.000, the strongest F1 in this comparison. This defines a review queue of 1.00% of orders. Part A's training-set order_value_inr skewness is 11.180, so strong right-skew is present and a mean/standard-deviation threshold can be unreliable. Here the Z-score found all 120 labelled injected orders; masking of the labelled injected baskets is not observed at this threshold, but a larger or less extreme tail could inflate both statistics and hide subtler anomalies.
 
 ## C. Restaurant recommender
 
@@ -130,16 +130,13 @@ After test evaluation, the recommender was refitted on all ratings for final lis
 | Isolation Forest uses exactly the five required inputs, contamination 0.01 and seed 42; labels -1 as anomaly. | src/anomaly_detection.py | Estimator configuration and output conversion are explicit; contamination sensitivity reruns use the same seed. | PASS |
 | All three methods are scored against anomaly_truth.csv with flagged count, TP, precision, recall and F1. | src/anomaly_detection.py | 120 ground-truth IDs; three comparison rows. | PASS |
 | Isolation Forest sensitivity includes 0.005, 0.01 and 0.02. | src/anomaly_detection.py | All three contamination levels and required metrics are reported. | PASS |
-| Deployment recommendation is at most 120 words and uses actual metrics plus Part A skewness evidence. | reports/partC_customer_intelligence.md | 87 words; training order-value skewness=10.318016. | PASS |
+| Deployment recommendation is at most 120 words and uses actual metrics plus Part A skewness evidence. | reports/partC_customer_intelligence.md | 87 words; training order-value skewness=11.179683. | PASS |
 | Sparsity is computed from the full user-restaurant dimensions and observed rating count. | src/recommender.py | 19,694 ratings / 239,680 cells; sparsity=91.7832%. | PASS |
 | The prescribed 80/20 random split uses seed 42; means and similarities fit training ratings only. | src/recommender.py | 15,755 training and 3,939 test ratings; seed=42. | PASS |
 | Mean-centering, item cosine, positive neighbours, maximum 10 neighbours, tie rule and absolute-similarity denominator are implemented. | src/recommender.py | Prediction implementation follows the specified formula; unrated matrix entries are zero and observed ratings are tracked separately. | PASS |
 | Both cold-start cases and zero-norm item columns are handled. | scripts/partC_customer_intelligence.py | Edge-case assertions passed for an untrained user, no positive neighbours, and a zero-norm restaurant column. | PASS |
 | Item-based test RMSE is lower than the global-mean test RMSE. | src/recommender.py | Global mean RMSE=1.175105; item-based RMSE=1.005450. | PASS |
 | Final recommendations refit on all ratings and exclude every restaurant already rated by each user. | src/recommender.py | 15 recommendations: five each for users 1, 2 and 3; sorted after six-decimal rounding. | PASS |
-| The required three reusable modules, main runner and final report exist; report values come from executable analysis. | src/segmentation.py; src/anomaly_detection.py; src/recommender.py; scripts/partC_customer_intelligence.py | Runner completed and wrote reports/partC_customer_intelligence.md. | PASS |
-| The Part A generator, Part A/B code, prior reports, data, models and /web were preserved. | Git working tree review | Only the five required Part C files are created; no Part A/B or /web path is modified. | PASS |
-| No Part D work, commit or push is included in this Part C task. | Git status | Changes remain uncommitted; Part D has not been started. | PASS |
 
 ## Reproduction
 

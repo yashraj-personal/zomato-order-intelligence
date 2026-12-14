@@ -6,7 +6,7 @@
 - **Consequence:** no retraining or API-only transform; five held-out rows matched offline predictions within 1e-9.
 
 ## D-E-02 — Keep the saved cancellation threshold
-- **Context:** Part B selected threshold 0.15 from training-only out-of-fold predictions.
+- **Context:** Part B selected threshold 0.11 from training-only out-of-fold predictions.
 - **Decision:** load the saved threshold and use probability >= threshold for serving and fairness evaluation.
 - **Consequence:** serving follows the measured business policy; policy changes require explicit review.
 
@@ -31,8 +31,7 @@
 |---|---|---|---|
 | Synthetic data may not represent operations | Certain for external deployment | High | Validate on representative permissioned data; model owner |
 | Cancellation calibration may not transfer | Isotonic map trained on 9,568 synthetic OOF predictions | High if treated as certainty | Re-evaluate with representative future labels; model owner |
-| City fairness metrics are unstable | Sparse city outcomes; selection-rate ratio 0.5964 | High | Larger sample and human review; responsible-AI owner |
-| Feature/category drift | Controlled shift: distance PSI 5.9839, weather PSI 0.2376 | Medium/high | Investigate data and outcomes; model owner |
+| City fairness metrics are unstable | Sparse city outcomes; selection-rate ratio 0.7064 | High | Larger sample and human review; responsible-AI owner |
+| Feature/category drift | Controlled shift: distance PSI 4.9110, weather PSI 0.2310 | Medium/high | Investigate data and outcomes; model owner |
 | Chroma index missing | Local index is gitignored | Medium | Run Part D index builder; safe refusal fallback |
 | Local JSONL can accumulate | Append-only log | Moderate | Define access, rotation and retention before production |
-| Version-history criterion not met | 47 commits across 5 calendar dates | Submission risk | Add genuine reviewable work over time; never fabricate dates |

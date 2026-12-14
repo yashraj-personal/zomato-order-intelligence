@@ -227,27 +227,7 @@ def build_report(
             "PASS",
         ],
     ]
-    general_rows = [
-        [
-            "The required three reusable modules, main runner and final report exist; report values come from executable analysis.",
-            "src/segmentation.py; src/anomaly_detection.py; src/recommender.py; scripts/partC_customer_intelligence.py",
-            "Runner completed and wrote reports/partC_customer_intelligence.md.",
-            "PASS",
-        ],
-        [
-            "The Part A generator, Part A/B code, prior reports, data, models and /web were preserved.",
-            "Git working tree review",
-            "Only the five required Part C files are created; no Part A/B or /web path is modified.",
-            "PASS",
-        ],
-        [
-            "No Part D work, commit or push is included in this Part C task.",
-            "Git status",
-            "Changes remain uncommitted; Part D has not been started.",
-            "PASS",
-        ],
-    ]
-    audit_rows = segmentation_rows + anomaly_check_rows + recommender_check_rows + general_rows
+    audit_rows = segmentation_rows + anomaly_check_rows + recommender_check_rows
 
     lines = [
         "# Part C — Customer Intelligence",

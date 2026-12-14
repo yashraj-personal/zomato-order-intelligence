@@ -1,15 +1,11 @@
 {
-  "baseline_revision": "42828469e12cf7eb3766674ec7b374911931fca2",
-  "baseline_orders_sha256": "1b1327e778f87dfaec2c0c50bd1d6f32f7ec7793c9ea3b4be6e071ccf0bff6b7",
-  "regenerated_orders_sha256": "1b1327e778f87dfaec2c0c50bd1d6f32f7ec7793c9ea3b4be6e071ccf0bff6b7",
-  "byte_identical": true,
+  "generator_formula": "rng.gamma(2.2, 1.9, N), clipped to [0.4, 18] and rounded to 2 decimals",
+  "generator_formula_verified": true,
+  "orders_sha256": "c56bdc1bb5c7bfb83766184598c08e41b4799b5497c4ffdce55bbe743e9ccd65",
   "order_rows": 12400,
-  "changed_cell_count": 0,
-  "cell_values_identical": true,
-  "changed_columns": [],
-  "changed_cell_counts_by_column": {},
+  "unique_order_ids": 12000,
   "generated_source_file_sha256": {
-    "orders.csv": "1b1327e778f87dfaec2c0c50bd1d6f32f7ec7793c9ea3b4be6e071ccf0bff6b7",
+    "orders.csv": "c56bdc1bb5c7bfb83766184598c08e41b4799b5497c4ffdce55bbe743e9ccd65",
     "restaurants.csv": "f72e23b27c5521a982e62f865a46e6a28c41c2af04d6e39a4904aa2c5b8c2631",
     "customers.csv": "5f9a38f4e2584e21538d8d0b9315e526955c69d899156caf60942144378b50c5",
     "anomaly_truth.csv": "f6220ade8d790b1d7df650a6a2c304a16a567a570eb108e47c6e7ff515b2de9f",
@@ -17,6 +13,5 @@
     "tickets.csv": "ca8371669cdc407f30f6e829bd7e7332a3fbb8c3c09b239774764069d91449bc",
     "help_center.json": "ec9aad976efa413857577827094680c7c7fd8cddc12810639f8ebf921d9c1720",
     "golden_set.json": "7803cb6dfa3150dfbddc007bb7aa843edc328492f89f7159c7ac9853403c32c7"
-  },
-  "differences": []
+  }
 }

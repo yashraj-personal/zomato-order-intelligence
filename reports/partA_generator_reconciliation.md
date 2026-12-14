@@ -1,11 +1,7 @@
 # Generator-to-dataset reconciliation
 
-Compared the deterministic output with Git revision `42828469e12cf7eb3766674ec7b374911931fca2`. Row-order ID/schema equality: **passed**. Cell values identical: **True**; bytes identical: **True**. Changed cells: **0** in **none**.
+The generator source contains the required distance formula `rng.gamma(2.2, 1.9, N)` with the specified clipping and rounding. It produced 12,400 raw order rows and 12,000 unique IDs.
 
-Committed SHA-256: `1b1327e778f87dfaec2c0c50bd1d6f32f7ec7793c9ea3b4be6e071ccf0bff6b7`; regenerated SHA-256: `1b1327e778f87dfaec2c0c50bd1d6f32f7ec7793c9ea3b4be6e071ccf0bff6b7`.
+Generated `orders.csv` SHA-256: `c56bdc1bb5c7bfb83766184598c08e41b4799b5497c4ffdce55bbe743e9ccd65`.
 
-Cell comparisons use parsed data values; byte hashes verify exact file reproducibility, including line endings.
-
-## Changed cells
-
-No cell differences were observed.
+SHA-256 hashes for all eight seeded source outputs are recorded in this JSON manifest. The reproducibility test compares two isolated runs; this report does not compare against the pre-correction repository data, which used a different distance scale.

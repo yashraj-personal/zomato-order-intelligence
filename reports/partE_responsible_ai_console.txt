@@ -1,15 +1,15 @@
-Fairness: customer/order city mismatches=0; {"demographic_parity_difference": 0.025113855726521354, "equal_opportunity_difference": 0.13210445468509985, "selection_rate_ratio": 0.5964463183255534, "selection_rate_ratio_flagged_below_0_80": true}
+Fairness: customer/order city mismatches=0; {"demographic_parity_difference": 0.054712043935725985, "equal_opportunity_difference": 0.09999999999999998, "selection_rate_ratio": 0.7063967543251141, "selection_rate_ratio_flagged_below_0_80": true}
 Cancellation fairness by city:
 | City | Orders | Actual positives | Selection rate | TPR | FPR | Precision |
 |---|---:|---:|---:|---:|---:|---:|
-| Bengaluru | 466 | 24 | 0.062232 | 0.291667 | 0.049774 | 0.241379 |
-| Mumbai | 553 | 31 | 0.057866 | 0.322581 | 0.042146 | 0.312500 |
-| Delhi | 458 | 21 | 0.037118 | 0.190476 | 0.029748 | 0.235294 |
-| Hyderabad | 426 | 26 | 0.046948 | 0.269231 | 0.032500 | 0.350000 |
-| Pune | 489 | 25 | 0.061350 | 0.280000 | 0.049569 | 0.233333 |
+| Bengaluru | 450 | 34 | 0.153333 | 0.411765 | 0.132212 | 0.202899 |
+| Mumbai | 542 | 45 | 0.186347 | 0.488889 | 0.158954 | 0.217822 |
+| Delhi | 471 | 21 | 0.131635 | 0.476190 | 0.115556 | 0.161290 |
+| Hyderabad | 450 | 21 | 0.146667 | 0.428571 | 0.132867 | 0.136364 |
+| Pune | 479 | 36 | 0.162839 | 0.388889 | 0.144470 | 0.179487 |
 Cancellation oversight bands:
-  Low: orders=2264; per_1000=946.488; actual_cancel=92; confusion_cost_inr_per_1000=4615.385; action=No action
-  Medium: orders=125; per_1000=52.258; actual_cancel=34; confusion_cost_inr_per_1000=570.652; action=Proactive confirmation message
-  High: orders=3; per_1000=1.254; actual_cancel=1; confusion_cost_inr_per_1000=12.542; action=Human support call
+  Low: orders=2016; per_1000=842.809; actual_cancel=88; confusion_cost_inr_per_1000=4414.716; action=No action
+  Medium: orders=367; per_1000=153.428; actual_cancel=64; confusion_cost_inr_per_1000=1900.084; action=Proactive confirmation message
+  High: orders=9; per_1000=3.763; actual_cancel=5; confusion_cost_inr_per_1000=25.084; action=Human support call
 Privacy audit: 124 file-field rows across 15 data files; every observed schema matched its classification.
 Responsible-AI results written to reports\partE_responsible_ai_results.json.

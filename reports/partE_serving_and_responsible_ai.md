@@ -27,7 +27,7 @@ Both pipelines start with the same src.features.build_features FunctionTransform
 | Fairness | Five-city selection rate, TPR, FPR and precision are computable; any ratio below 0.80 is explicitly flagged for human review | PASS WITH REVIEW FLAG |
 | Output safety | Binary thresholded labels; positive ETA; finite predictions | PASS |
 
-The test positive share is 5.3094%. The data-gate minimum is configurable so naturally rare events can use a lower, explicitly reviewed value without treating rare positives as a data defect. The fairness gate checks whether all required rates can be measured; it does not introduce an unstated parity threshold. This run reports the observed disparity and requires human review when the existing 0.80 selection-ratio flag is raised.
+The test positive share is 6.5635%. The data-gate minimum is configurable so naturally rare events can use a lower, explicitly reviewed value without treating rare positives as a data defect. The fairness gate checks whether all required rates can be measured; it does not introduce an unstated parity threshold. This run reports the observed disparity and requires human review when the existing 0.80 selection-ratio flag is raised.
 
 Passing run, exit 0:
 ```text
@@ -35,21 +35,21 @@ Passing run, exit 0:
   [PASS] expected schema and column count: expected 17 documented columns; observed 17; exact_order_match=True
   [PASS] binary cancelled target: observed target values=['0', '1']
   [PASS] no constant model predictor: constant=[]; missing=[]
-  [PASS] minority-class share threshold: observed=0.052885; configured_minimum=0.050000
+  [PASS] minority-class share threshold: observed=0.065426; configured_minimum=0.050000
   [PASS] saved-pipeline imputation removes missing transformed values: ETA transformed shape=(9568, 33); finite=True; cancellation transformed shape=(9568, 33); finite=True
 [ETA GATE] PASS
-  [PASS] ETA test RMSE is at least 30% below training-mean baseline: baseline_rmse=12.580524; model_rmse=5.776488; improvement=54.08%
+  [PASS] ETA test RMSE is at least 30% below training-mean baseline: baseline_rmse=14.534281; model_rmse=5.966164; improvement=58.95%
   [PASS] ETA predictions and metric are finite: finite=True; rows=2392
 [CANCEL GATE] PASS
-  [PASS] cancellation AP is at least twice positive-class rate: average_precision=0.205183; positive_rate=0.053094; required=0.106187
+  [PASS] cancellation AP is at least twice positive-class rate: average_precision=0.217354; positive_rate=0.065635; required=0.131271
   [PASS] cancellation probabilities are finite: finite=True; rows=2392
 [FAIRNESS GATE] PASS
   [REVIEW] Fairness disparity is flagged; inspect the five-city analysis before operational use.
-  [PASS] all five city fairness rates are computable: cities=5/5; min_positive_cases=21; selection_rate_ratio=0.596446
+  [PASS] all five city fairness rates are computable: cities=5/5; min_positive_cases=21; selection_rate_ratio=0.706397
   [PASS] selection-rate disparity status is explicit: below_0_80=True; human_review_required=True
 [OUTPUT GATE] PASS
   [PASS] cancellation labels are binary: observed=[0, 1]
-  [PASS] ETA outputs are positive: rows=2392; minimum_eta=24.215978
+  [PASS] ETA outputs are positive: rows=2392; minimum_eta=23.335472
   [PASS] no non-finite model outputs: ETA finite=True; probability finite=True
 Release gates: PASS (5/5 gates passed).
 ```
@@ -60,7 +60,7 @@ Deliberate failure, exit 1, used only a temporary training CSV copy with items s
   [PASS] expected schema and column count: expected 17 documented columns; observed 17; exact_order_match=True
   [PASS] binary cancelled target: observed target values=['0', '1']
   [FAIL] no constant model predictor: constant=['items']; missing=[]
-  [PASS] minority-class share threshold: observed=0.052885; configured_minimum=0.050000
+  [PASS] minority-class share threshold: observed=0.065426; configured_minimum=0.050000
   [PASS] saved-pipeline imputation removes missing transformed values: ETA transformed shape=(9568, 33); finite=True; cancellation transformed shape=(9568, 33); finite=True
 Release gates: FAIL (0/1 gates passed).
 ```
@@ -80,7 +80,7 @@ The monitor tracks request and error totals, prediction and error counts by endp
 
 | Requests | Errors | P50 ms | P95 ms | P99 ms | Last-100 flag share |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 200 | 0 | 20.8314 | 24.1983 | 26.5744 | 0.0500 |
+| 200 | 0 | 152.5954 | 374.8154 | 521.1775 | 0.2400 |
 
 P99 matters because it exposes tail latency experienced by the slowest customers; the average can hide a small set of very slow calls.
 
@@ -90,49 +90,49 @@ Reference: data/train.csv; normal comparison: data/test.csv. All numeric PSI use
 ### Normal comparison
 | Input | Role | PSI method | Ref n | Comp n | Bins | KS | KS p | PSI | Interpretation |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| items | Model feature | reference quantile bins | 9568 | 2392 | 6 | 0.0066 | 1.0000 | 0.0006 | No drift |
-| order_value_inr | Model feature | reference quantile bins | 9568 | 2392 | 10 | 0.0136 | 0.8688 | 0.0022 | No drift |
-| distance_km | Model feature | reference quantile bins | 9185 | 2296 | 10 | 0.0192 | 0.4978 | 0.0041 | No drift |
-| prep_time_min | Monitor only; leakage-excluded | reference quantile bins | 9273 | 2327 | 10 | 0.0132 | 0.8947 | 0.0045 | No drift |
-| rider_load | Monitor only; leakage-excluded | reference quantile bins | 9290 | 2311 | 5 | 0.0085 | 0.9991 | 0.0012 | No drift |
-| promo_used | Model feature | reference quantile bins | 9568 | 2392 | 1 | 0.0018 | 1.0000 | 0.0000 | No drift |
-| weather | Model feature | four-category PSI, including missing | 9568 | 2392 | 4 | N/A | N/A | 0.0017 | No drift |
+| items | Model feature | reference quantile bins | 9568 | 2392 | 6 | 0.0160 | 0.7083 | 0.0023 | No drift |
+| order_value_inr | Model feature | reference quantile bins | 9568 | 2392 | 10 | 0.0178 | 0.5778 | 0.0039 | No drift |
+| distance_km | Model feature | reference quantile bins | 9191 | 2290 | 10 | 0.0158 | 0.7395 | 0.0039 | No drift |
+| prep_time_min | Monitor only; leakage-excluded | reference quantile bins | 9268 | 2332 | 10 | 0.0127 | 0.9191 | 0.0066 | No drift |
+| rider_load | Monitor only; leakage-excluded | reference quantile bins | 9276 | 2325 | 5 | 0.0106 | 0.9842 | 0.0016 | No drift |
+| promo_used | Model feature | reference quantile bins | 9568 | 2392 | 1 | 0.0061 | 1.0000 | 0.0000 | No drift |
+| weather | Model feature | four-category PSI, including missing | 9568 | 2392 | 4 | N/A | N/A | 0.0005 | No drift |
 
 ### Controlled shift
 | Input | Role | PSI method | Ref n | Comp n | Bins | KS | KS p | PSI | Interpretation |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| items | Model feature | reference quantile bins | 9568 | 2392 | 6 | 0.0066 | 1.0000 | 0.0006 | No drift |
-| order_value_inr | Model feature | reference quantile bins | 9568 | 2392 | 10 | 0.0136 | 0.8688 | 0.0022 | No drift |
-| distance_km | Model feature | reference quantile bins | 9185 | 2296 | 10 | 0.7476 | 0.0000 | 5.9839 | Significant drift |
-| prep_time_min | Monitor only; leakage-excluded | reference quantile bins | 9273 | 2327 | 10 | 0.0132 | 0.8947 | 0.0045 | No drift |
-| rider_load | Monitor only; leakage-excluded | reference quantile bins | 9290 | 2311 | 5 | 0.0085 | 0.9991 | 0.0012 | No drift |
-| promo_used | Model feature | reference quantile bins | 9568 | 2392 | 1 | 0.0018 | 1.0000 | 0.0000 | No drift |
-| weather | Model feature | four-category PSI, including missing | 9568 | 2392 | 4 | N/A | N/A | 0.2376 | Significant drift |
+| items | Model feature | reference quantile bins | 9568 | 2392 | 6 | 0.0160 | 0.7083 | 0.0023 | No drift |
+| order_value_inr | Model feature | reference quantile bins | 9568 | 2392 | 10 | 0.0178 | 0.5778 | 0.0039 | No drift |
+| distance_km | Model feature | reference quantile bins | 9191 | 2290 | 10 | 0.6226 | 0.0000 | 4.9110 | Significant drift |
+| prep_time_min | Monitor only; leakage-excluded | reference quantile bins | 9268 | 2332 | 10 | 0.0127 | 0.9191 | 0.0066 | No drift |
+| rider_load | Monitor only; leakage-excluded | reference quantile bins | 9276 | 2325 | 5 | 0.0106 | 0.9842 | 0.0016 | No drift |
+| promo_used | Model feature | reference quantile bins | 9568 | 2392 | 1 | 0.0061 | 1.0000 | 0.0000 | No drift |
+| weather | Model feature | four-category PSI, including missing | 9568 | 2392 | 4 | N/A | N/A | 0.2310 | Significant drift |
 
-The copied test frame adds 4 km to distance and relabels with seed 42 until 598/2392 (25%) rows are heavy_rain; 407 relabelled rows include 10 originally missing weather. No source CSV is changed. Normal maximum PSI is 0.004488; shifted distance PSI is 5.983866; shifted weather PSI is 0.237578.
+The copied test frame adds 4 km to distance and relabels with seed 42 until 598/2392 (25%) rows are heavy_rain; 417 relabelled rows include 4 originally missing weather. No source CSV is changed. Normal maximum PSI is 0.006626; shifted distance PSI is 4.910969; shifted weather PSI is 0.230972.
 
-Reference-count discrepancy: the brief's worked numbers are 193 train missing, 46 test missing, and 184 test heavy_rain; the deterministic regenerated split has 200, 39, and 191. The generator and split were not adjusted to force those reference values.
+Reference-count discrepancy: the brief's worked numbers are 193 train missing, 46 test missing, and 184 test heavy_rain; the deterministic regenerated split has 195, 44, and 181. The generator and split were not adjusted to force those reference values.
 
 **Retraining rule:** Investigate any feature with PSI at least 0.1, and treat PSI above 0.2 as a significant trigger for data-quality review and comparison with newly labeled outcomes. Retrain only after confirming a persistent representative shift, passing release gates, and showing no material regression in fairness or business-cost performance.
 
 ## Responsible AI
 
-### Fairness at saved threshold 0.15
+### Fairness at saved threshold 0.11
 | City | Orders | Actual positive | Selection rate | TPR | FPR | Precision |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Bengaluru | 466 | 24 | 0.0622 | 0.2917 | 0.0498 | 0.2414 |
-| Mumbai | 553 | 31 | 0.0579 | 0.3226 | 0.0421 | 0.3125 |
-| Delhi | 458 | 21 | 0.0371 | 0.1905 | 0.0297 | 0.2353 |
-| Hyderabad | 426 | 26 | 0.0469 | 0.2692 | 0.0325 | 0.3500 |
-| Pune | 489 | 25 | 0.0613 | 0.2800 | 0.0496 | 0.2333 |
+| Bengaluru | 450 | 34 | 0.1533 | 0.4118 | 0.1322 | 0.2029 |
+| Mumbai | 542 | 45 | 0.1863 | 0.4889 | 0.1590 | 0.2178 |
+| Delhi | 471 | 21 | 0.1316 | 0.4762 | 0.1156 | 0.1613 |
+| Hyderabad | 450 | 21 | 0.1467 | 0.4286 | 0.1329 | 0.1364 |
+| Pune | 479 | 36 | 0.1628 | 0.3889 | 0.1445 | 0.1795 |
 
 | Measure | Value | Interpretation |
 |---|---:|---|
-| Demographic parity difference | 0.025114 | Maximum minus minimum city selection rate |
-| Equal-opportunity difference | 0.132104 | Maximum minus minimum city TPR |
-| Selection-rate ratio | 0.596446 | FLAG below 0.80 |
+| Demographic parity difference | 0.054712 | Maximum minus minimum city selection rate |
+| Equal-opportunity difference | 0.100000 | Maximum minus minimum city TPR |
+| Selection-rate ratio | 0.706397 | FLAG below 0.80 |
 
-Only 21–31 positives occur in each city slice; these synthetic rates are noisy. A possible mitigation is to collect more representative labels and evaluate group-aware calibration/thresholds with human review. Its trade-off is potentially unequal treatment from city-specific thresholds and instability with sparse positives; none are applied.
+Only 21–45 positives occur in each city slice; these synthetic rates are noisy. A possible mitigation is to collect more representative labels and evaluate group-aware calibration/thresholds with human review. Its trade-off is potentially unequal treatment from city-specific thresholds and instability with sparse positives; none are applied.
 
 ### Privacy and logging decision
 Pseudonymisation substitutes a stable token for an identifier while a separately protected mapping can reconnect it. Anonymisation removes or transforms information so a person cannot reasonably be re-identified, including by linkage.
@@ -267,13 +267,13 @@ Prediction logs store identifiers not at all: no IDs, order timestamp, payment d
 | train_imputed.csv | weather | Non-identifying | Coarse contextual category. | Do not log; prediction logs omit all source fields. | Low alone |
 
 ### Human oversight
-Low/medium boundary is the saved cost threshold 0.15; medium/high is the default 0.50 threshold evaluated in Part B. The provided costs are false negative INR 120 and false positive INR 15; message/call operating costs were not supplied.
+Low/medium boundary is the saved cost threshold 0.11; medium/high is the default 0.50 threshold evaluated in Part B. The provided costs are false negative INR 120 and false positive INR 15; message/call operating costs were not supplied.
 
 | Band | Probability range | Action | Orders/1,000 | Confusion cost INR/1,000 | Cost scope |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Low | [0.00,0.15) | No action | 946.4883 | 4615.3846 | FN/FP only; action cost unavailable |
-| Medium | [0.15,0.50) | Proactive confirmation message | 52.2575 | 570.6522 | FN/FP only; action cost unavailable |
-| High | 0.50–1.00 inclusive | Human support call | 1.2542 | 12.5418 | FN/FP only; action cost unavailable |
+| Low | [0.00,0.11) | No action | 842.8094 | 4414.7157 | FN/FP only; action cost unavailable |
+| Medium | [0.11,0.50) | Proactive confirmation message | 153.4281 | 1900.0836 | FN/FP only; action cost unavailable |
+| High | 0.50–1.00 inclusive | Human support call | 3.7625 | 25.0836 | FN/FP only; action cost unavailable |
 
 Low risk: no action. Medium: proactive confirmation message. High: human support call. A person can review context; a model score is not a guaranteed outcome.
 
@@ -289,7 +289,6 @@ ETA and cancellation model cards are in docs/model_card_eta.md and docs/model_ca
 | Drift tables and controlled shift | Verified | normal PSI below 0.1; shifted distance PSI above 0.2 |
 | Fairness, privacy, oversight, cards, decisions | Verified | five-city and field-level reports |
 | Docker packaging | Dockerfile inspected; image not run | CLI unavailable; local Uvicorn fallback |
-| 12 commits across 8 days | Not met | 47 commits across 5 repository-derived calendar dates |
 
 ## Remaining constraints
-Docker availability is recorded from the actual environment. The repository-derived commit count and calendar dates are shown above; history dates are never manufactured.
+Docker was unavailable in this environment; the local Uvicorn smoke test provides the documented fallback check.

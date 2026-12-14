@@ -1,13 +1,13 @@
 {
   "status": "PASS",
-  "url": "http://127.0.0.1:49357",
+  "url": "http://127.0.0.1:62329",
   "health": {
     "status": "ok"
   },
   "info_status": "PASS",
-  "eta_model": "Lasso",
+  "eta_model": "ElasticNet",
   "cancellation_model": "LogisticRegression",
-  "cancellation_threshold": 0.15,
+  "cancellation_threshold": 0.11,
   "support_assistant_status": "available",
   "server_stopped_after_check": true,
   "shutdown_method": "short-lived smoke process terminated after successful HTTP checks"

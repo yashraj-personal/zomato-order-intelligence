@@ -1,6 +1,7 @@
-test_binary_psi_uses_both_categories_and_detects_prevalence_shift (test_calibration_and_drift.CalibrationAndDriftTests.test_binary_psi_uses_both_categories_and_detects_prevalence_shift) ... ok
+test_binary_numeric_psi_uses_reference_quantiles_for_two_categories (test_calibration_and_drift.CalibrationAndDriftTests.test_binary_numeric_psi_uses_reference_quantiles_for_two_categories) ... ok
 test_empirical_oof_interval_uses_requested_finite_sample_rank (test_calibration_and_drift.CalibrationAndDriftTests.test_empirical_oof_interval_uses_requested_finite_sample_rank) ... ok
 test_isotonic_calibration_is_monotonic_and_bounded (test_calibration_and_drift.CalibrationAndDriftTests.test_isotonic_calibration_is_monotonic_and_bounded) ... ok
+test_single_value_numeric_feature_has_one_zero_psi_bin (test_calibration_and_drift.CalibrationAndDriftTests.test_single_value_numeric_feature_has_one_zero_psi_bin) ... ok
 test_cloudflare_workers_ai_model_uses_run_endpoint (test_llm.ProviderChainTests.test_cloudflare_workers_ai_model_uses_run_endpoint) ... ok
 test_cloudflare_xai_model_uses_chat_completions (test_llm.ProviderChainTests.test_cloudflare_xai_model_uses_chat_completions) ... ok
 test_explicit_stub_is_deterministic (test_llm.ProviderChainTests.test_explicit_stub_is_deterministic) ... ok
@@ -21,6 +22,7 @@ test_grounding_requires_exact_duration_and_currency_spans (test_partD.PartDTests
 test_harmful_content_policy (test_partD.PartDTests.test_harmful_content_policy) ... ok
 test_hit_rate_and_mrr_calculation (test_partD.PartDTests.test_hit_rate_and_mrr_calculation) ... ok
 test_input_guard_attacks_rephrasings_and_benign_triggers (test_partD.PartDTests.test_input_guard_attacks_rephrasings_and_benign_triggers) ... ok
+test_novel_guard_blocks_disclosure_attacks_and_allows_benign_support (test_partD.PartDTests.test_novel_guard_blocks_disclosure_attacks_and_allows_benign_support) ... ok
 test_oos_file_and_threshold_domain_counts (test_partD.PartDTests.test_oos_file_and_threshold_domain_counts) ... ok
 test_output_grounding_refusal_and_source_validation (test_partD.PartDTests.test_output_grounding_refusal_and_source_validation) ... ok
 test_output_guard_masks_and_removes_links (test_partD.PartDTests.test_output_guard_masks_and_removes_links) ... ok
@@ -36,6 +38,6 @@ test_ticket_schema_and_exact_sample (test_partD.PartDTests.test_ticket_schema_an
 test_generator_is_deterministic_in_clean_directories (test_reproducibility.GeneratorReproducibilityTests.test_generator_is_deterministic_in_clean_directories) ... ok
 
 ----------------------------------------------------------------------
-Ran 36 tests in 21.914s
+Ran 38 tests in 11.268s
 
 OK

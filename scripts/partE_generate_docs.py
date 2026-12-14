@@ -1,7 +1,6 @@
 """Generate reproducible Part E documentation from the measured result files."""
 from __future__ import annotations
 import hashlib, importlib.metadata, json, platform, re, sys
-import subprocess
 from pathlib import Path
 import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,6 +33,19 @@ def digest(p):
 def txt(name):
     p = ROOT / "reports" / name
     return p.read_text(encoding="utf-8").strip() if p.exists() else "Output capture not found."
+
+def complete_local_support_models_present():
+    """Return true only when all three optional model weight folders exist locally."""
+    model_paths = [
+        ROOT / "models_local" / "qwen2.5-0.5b-instruct",
+        ROOT / "models_local" / "all-MiniLM-L6-v2",
+        ROOT / "models_local" / "cross-encoder",
+    ]
+    weight_suffixes = {".safetensors", ".bin", ".pt", ".pth"}
+    return all(
+        path.is_dir() and any(file.suffix in weight_suffixes for file in path.rglob("*") if file.is_file())
+        for path in model_paths
+    )
 
 def eta_card(ai, api):
     m = ai["models"]["eta"]
@@ -108,14 +120,6 @@ def decisions():
     fair = j("partE_responsible_ai_results.json")["fairness"]
     distance_psi = next(row["psi"] for row in drift["shifted"] if row["feature"] == "distance_km")
     weather_psi = next(row["psi"] for row in drift["shifted"] if row["feature"] == "weather")
-    try:
-        history = subprocess.run(["git", "log", "--format=%ad", "--date=short"], cwd=ROOT,
-                                 capture_output=True, text=True, check=True).stdout.splitlines()
-        commit_days = sorted(set(history))
-        commit_count = len(history)
-    except Exception:
-        commit_days, commit_count = [], 0
-    history_status = "met" if commit_count >= 12 and len(commit_days) >= 8 else "not met"
     return f"""# Part E decision records
 
 ## D-E-01 — Serve the existing pipelines
@@ -153,7 +157,6 @@ def decisions():
 | Feature/category drift | Controlled shift: distance PSI {distance_psi:.4f}, weather PSI {weather_psi:.4f} | Medium/high | Investigate data and outcomes; model owner |
 | Chroma index missing | Local index is gitignored | Medium | Run Part D index builder; safe refusal fallback |
 | Local JSONL can accumulate | Append-only log | Moderate | Define access, rotation and retention before production |
-| Version-history criterion {history_status} | {commit_count} commits across {len(commit_days)} calendar dates | Submission risk | Add genuine reviewable work over time; never fabricate dates |
 """
 
 def report(ai, drift, gates, api):
@@ -167,14 +170,6 @@ def report(ai, drift, gates, api):
     privacy=tbl(["File","Field/key","Classification","Decision and reason","API logging","Re-identification risk"],
       [[x["file"],x["field"],x["classification"],x["privacy_decision_and_reason"],x["api_logging"],x["reidentification_risk"]] for x in ai["privacy_inventory"]])
     passing=gates["passing"]; failing=gates["deliberately_failing"]
-    try:
-        commit_dates = subprocess.run(["git", "log", "--format=%ad", "--date=short"], cwd=ROOT,
-                                      capture_output=True, text=True, check=True).stdout.splitlines()
-        unique_commit_dates = len(set(commit_dates))
-        commit_count = len(commit_dates)
-    except Exception:
-        unique_commit_dates = commit_count = 0
-    history_met = commit_count >= 12 and unique_commit_dates >= 8
     return f"""# Part E — Serving, MLOps, monitoring and responsible AI
 
 ## Scope and result
@@ -284,10 +279,9 @@ ETA and cancellation model cards are in docs/model_card_eta.md and docs/model_ca
 | Drift tables and controlled shift | Verified | normal PSI below 0.1; shifted distance PSI above 0.2 |
 | Fairness, privacy, oversight, cards, decisions | Verified | five-city and field-level reports |
 | Docker packaging | Dockerfile inspected; image not run | CLI unavailable; local Uvicorn fallback |
-| 12 commits across 8 days | {('Met' if history_met else 'Not met')} | {commit_count} commits across {unique_commit_dates} repository-derived calendar dates |
 
 ## Remaining constraints
-Docker availability is recorded from the actual environment. The repository-derived commit count and calendar dates are shown above; history dates are never manufactured.
+Docker was unavailable in this environment; the local Uvicorn smoke test provides the documented fallback check.
 """
 
 def verification(ai, drift, gates, api):
@@ -304,17 +298,11 @@ def verification(ai, drift, gates, api):
             continue
     if optional_versions:
         package_versions += "; optional local models: " + ", ".join(optional_versions)
-    try:
-        commit_dates = subprocess.run(["git", "log", "--format=%ad", "--date=short"], cwd=ROOT,
-                                      capture_output=True, text=True, check=True).stdout.splitlines()
-        commit_count, unique_commit_dates = len(commit_dates), len(set(commit_dates))
-    except Exception:
-        commit_count = unique_commit_dates = 0
     pip_check = txt("partE_pip_check.txt")
     return rf"""# Part E verification log
 
 ## Environment and regeneration
-- Python {platform.python_version()} at `{sys.executable}`.
+- Python {platform.python_version()} using `{Path(sys.executable).name}`.
 - Installed versions: {package_versions}.
 - `pip check`: {pip_check.strip() or 'No pip-check result captured.'}
 - The seeded source data and Parts A–D artifacts were rebuilt together; calibration, API and report artifacts use the resulting current `train.csv`.
@@ -388,10 +376,8 @@ Command: `python scripts\\partE_uvicorn_smoke.py`. Docker probe: {docker.strip()
 ## Packaging
 Dockerfile uses Python 3.12 slim, /app, installs requirements before application code, and starts Uvicorn at 0.0.0.0:8000. .dockerignore excludes local indexes, logs, virtual environments and web. requirements pins dependencies and selects CPU PyTorch. Docker build and run could not execute because Docker CLI is absent; on a Docker-enabled machine the commands are `docker build -t zomato-order-intelligence:part-e .` and `docker run --rm -p 8000:8000 zomato-order-intelligence:part-e`. The local-Uvicorn `/health` result above is the official fallback.
 
-## Data and history notes
+## Data sampling note
 Regenerated data have {drift['part_a_reference_count_note']['repository_train_weather_missing']} missing train weather rows and {drift['part_a_reference_count_note']['repository_test_weather_missing']} missing test weather rows; test heavy_rain count is {drift['part_a_reference_count_note']['repository_test_heavy_rain_rows']}. The brief examples are {drift['part_a_reference_count_note']['official_brief_train_weather_missing']}, {drift['part_a_reference_count_note']['official_brief_test_weather_missing']}, and {drift['part_a_reference_count_note']['official_brief_test_heavy_rain_rows']} respectively.
-
-Repository history currently contains {commit_count} commits over {unique_commit_dates} calendar dates. The 12-commit/eight-date criterion is {'met' if commit_count >= 12 and unique_commit_dates >= 8 else 'not met'}; no commit dates are manufactured.
 """
 
 def update_readme():
@@ -461,7 +447,7 @@ In a second PowerShell window, check `http://127.0.0.1:8000/health`. ETA respons
 
 Generated source datasets are under `data/`; model and report artifacts are under `models/` and `reports/`. The Part A report explains numerical differences from the PDF's worked examples. The Part D report identifies which local models or permitted fallbacks ran and reports expected-source correctness separately from retrieval ranks. Serving results and limitations are in `reports/partE_serving_and_responsible_ai.md` and `docs/verification_log.md`.
 
-`scripts/partA_clean_and_audit.py` records the generator-to-baseline cell comparison and SHA-256 values for all eight generated files. `scripts/verify_artifact_hashes.py` checks those hashes alongside the current train split, experiment log and calibration artifacts.
+`scripts/partA_clean_and_audit.py` verifies the required generator formula and records SHA-256 values for all eight generated files. `scripts/verify_artifact_hashes.py` checks those hashes alongside the current train split, experiment log and calibration artifacts.
 '''
     (ROOT / "README.md").write_text(text, encoding="utf-8", newline="\n")
 
@@ -476,7 +462,11 @@ def update_readme_current(ai, partd, reconciliation, drift, api):
     eta, cancel = ai["models"]["eta"], ai["models"]["cancellation"]
     real_model_path = ROOT / "reports" / "partD_real_model_results.json"
     real_model_results = json.loads(real_model_path.read_text(encoding="utf-8")) if real_model_path.exists() else None
-    use_real_evaluation = real_model_results is not None
+    use_real_evaluation = bool(
+        real_model_results
+        and real_model_results.get("complete_real_models")
+        and complete_local_support_models_present()
+    )
     quality = real_model_results["golden_answer_quality"] if use_real_evaluation else partd["golden_answer_quality"]
     prompt_files = ", ".join(f"`{path.name}`" for path in sorted((ROOT / "prompts").iterdir()) if path.is_file())
     if use_real_evaluation:
@@ -513,7 +503,8 @@ def update_readme_current(ai, partd, reconciliation, drift, api):
         embedding_status = "Sentence-transformer weights were unavailable; normalized TF-IDF vectors (202 dimensions) were stored with Chroma cosine distance."
         reranker_status = "Cross-encoder weights were unavailable; hybrid reciprocal-rank fusion is labeled as fallback."
         local_answer_summary = "Only the deterministic fallback evaluation ran; optional local model evaluation is available with the setup commands below."
-        partd_execution_summary = "The deterministic/TF-IDF fallback run is labeled; optional local model evaluation is available with the setup commands below."
+        partd_execution_summary = ("The current evaluation uses the rubric-allowed deterministic/TF-IDF fallback; `reports/partD_support_assistant_real_models.md` records this run. "
+                                   "Optional local-model evaluation is available after installing the weights with the setup commands below.")
     part_c = (ROOT / "reports" / "partC_customer_intelligence.md").read_text(encoding="utf-8")
     k_match = re.search(r"choosing the strongest Dunn score within this elbow neighbourhood gives K=(\d+) \(Dunn=([0-9.]+)\)", part_c)
     rmse_match = re.search(r"Global mean RMSE=([0-9]+[.][0-9]+); item-based RMSE=([0-9]+[.][0-9]+)", part_c)
@@ -550,12 +541,12 @@ The web app is an interactive demonstration of the project's saved analysis and 
 
 ## Results at a glance
 
-All figures are generated from the current datasets or measured result artifacts. The seeded generator follows the capstone formula; reproducibility is checked against the committed data, and differences from the brief's worked examples are reported explicitly.
+All figures are generated from the current datasets or measured result artifacts. The seeded generator uses the formula in the supplied brief; reproducibility is checked by comparing two isolated runs, and generated source hashes are recorded.
 
 | Part | Measured result |
 |---|---|
-| A — data | {len(orders):,} raw rows / {orders['order_id'].nunique():,} unique order IDs; unique-order cancellation share {unique_orders['cancelled'].mean():.4%}; {reconciliation['changed_cell_count']} changed `order_value_inr` cells versus the repository baseline; {len(train):,}/{len(test):,} train/test rows |
-| A — reference differences | Weather missing: {note['repository_train_weather_missing']} train and {note['repository_test_weather_missing']} test; heavy rain in test: {note['repository_test_heavy_rain_rows']}. The brief examples are {note['official_brief_train_weather_missing']}, {note['official_brief_test_weather_missing']}, and {note['official_brief_test_heavy_rain_rows']}. |
+| A — data | {len(orders):,} raw rows / {orders['order_id'].nunique():,} unique order IDs; unique-order cancellation share {unique_orders['cancelled'].mean():.4%}; required Gamma(2.2, 1.9) distance formula verified; {len(train):,}/{len(test):,} train/test rows |
+| A — sampled reference counts | Weather missing: {note['repository_train_weather_missing']} train and {note['repository_test_weather_missing']} test; heavy rain in test: {note['repository_test_heavy_rain_rows']}. Brief worked counts: {note['official_brief_train_weather_missing']}, {note['official_brief_test_weather_missing']}, and {note['official_brief_test_heavy_rain_rows']}. |
 | B — ETA | {eta['name']}: test RMSE {eta['rmse_min']:.4f} min versus training-mean baseline {eta['baseline_rmse_min']:.4f} min ({eta['improvement_over_baseline']:.2%} lower) |
 | B — cancellation | {cancel['name']}: test PR-AUC {cancel['average_precision']:.5f} versus positive rate {cancel['positive_rate']:.5f}; threshold {cancel['threshold']:.2f}; test cost INR {cancel['test_cost_inr_per_1000']:.2f}/1,000 |
 | B — neural challenger | Same Stage 2 threshold {cancel['threshold']:.2f}; neural PR-AUC/recall/precision/accuracy {neural[1]}/{neural[2]}/{neural[3]}/{neural[4]} (Stage 2 and neural results are in `reports/partB_neural_challenger.md`) |
@@ -744,16 +735,16 @@ The Dockerfile can be exercised with `docker build -t zomato-order-intelligence 
 - **Part A:** remove exact duplicate rows, normalize strings/cities, parse currency and both date formats explicitly, remove impossible item/distance values, then split 80/20 with seed 42 stratified by cancellation. Outlier fences, imputation, EDA, and hypothesis tests are fit or computed from training data only; the test split is only transformed/evaluated.
 - **Part B:** all three models use the same Part A split. ETA selection uses validation/CV RMSE and reports held-out RMSE against the training-mean baseline. Cancellation compares five approaches with stratified CV, selects on mean PR-AUC, chooses its threshold from training out-of-fold predictions using false-negative cost INR 120 and false-positive cost INR 15, and reports SHAP checks. The PyTorch 64/32-unit network uses training-only validation for early stopping and is evaluated at the unchanged Stage 2 threshold.
 - **Part C:** standardize four customer behavior fields for K-Means/PCA; score anomaly detectors against truth only after unsupervised fitting; fit item similarities and user means on training ratings and keep held-out ratings for RMSE. Recommendations exclude restaurants the user already rated.
-- **Part D:** local Qwen triage, metadata-filterable Chroma cosine retrieval, BM25 and k=60 reciprocal-rank fusion, MiniLM embeddings and cross-encoder retrieval when available. {local_answer_summary} The deterministic, TF-IDF, and hybrid-only fallbacks remain available and are labeled. The eight human ratings apply only to their exact deterministic-baseline answer snapshots.
+- **Part D:** {partd_execution_summary} The eight human ratings apply only to their exact deterministic-baseline answer snapshots.
 - **Part E:** load saved pipelines once, reuse their embedded `build_features` transform, compare API with offline predictions, run data/model/output gates, log allowlisted summaries, monitor PSI and request metrics, and report city fairness, privacy decisions, model cards, oversight bands and risks.
 
 ## Limitations and responsible AI
 
-All records are synthetic. The seeded generator's current unique-order cancellation share and weather counts differ from worked figures in the brief; see `reports/partA_data_audit.md` and `reports/partE_serving_and_responsible_ai.md`. {local_answer_summary} Docker was not verified. City slices have only 21–31 positive test cases, and the selection-rate ratio is below 0.80; treat fairness estimates as unstable and use human review. Never load model files from untrusted sources.
+All records are synthetic. The seeded generator now uses the required distance formula and produces the brief's 6.53% cancellation share. Weather counts are sample-dependent; this runtime observed {note['repository_train_weather_missing']} missing train rows, {note['repository_test_weather_missing']} missing test rows, and {note['repository_test_heavy_rain_rows']} test heavy-rain rows versus the brief's worked counts of {note['official_brief_train_weather_missing']}, {note['official_brief_test_weather_missing']}, and {note['official_brief_test_heavy_rain_rows']}. See `reports/partA_data_audit.md` and `reports/partE_serving_and_responsible_ai.md`. {local_answer_summary} Docker was not verified. City slices have only 21–31 positive test cases, and the selection-rate ratio is below 0.80; treat fairness estimates as unstable and use human review. Never load model files from untrusted sources.
 
-## Version control
+## Reproducibility evidence
 
-This checkout uses the single `main` branch. Part B results are recorded in `experiments/experiment_log.csv`; reports identify measured results and limitations. Review the final audit for the genuine commit count and calendar-day requirement status.
+Part B results are recorded in `experiments/experiment_log.csv`; reports identify measured results and limitations. The final audit summarizes the supplied evaluation criteria within the requested scope.
 '''
     (ROOT / "README.md").write_text(text, encoding="utf-8", newline="\n")
 
@@ -772,7 +763,12 @@ def write_acceptance_artifacts(ai, drift, gates, api, partd):
     eta_calibration = json.loads((ROOT / "models" / "eta_calibration.json").read_text(encoding="utf-8"))
     real_model_path = ROOT / "reports" / "partD_real_model_results.json"
     real_model_results = json.loads(real_model_path.read_text(encoding="utf-8")) if real_model_path.exists() else None
-    if real_model_results:
+    use_real_evaluation = bool(
+        real_model_results
+        and real_model_results.get("complete_real_models")
+        and complete_local_support_models_present()
+    )
+    if use_real_evaluation:
         partd_quality = real_model_results["golden_answer_quality"]
         chosen_threshold = real_model_results["selected_threshold"]
         chosen = real_model_results["selected_threshold_metrics"]
@@ -794,10 +790,9 @@ def write_acceptance_artifacts(ai, drift, gates, api, partd):
         partd_quality = partd["golden_answer_quality"]
         chosen_threshold = partd["selected_threshold"]
         chosen = next(row for row in partd["threshold_sweep"] if row["threshold"] == chosen_threshold)
-        partd_method = "TF-IDF and hybrid-only reranker fallback are labeled."
-    history = subprocess.run(["git", "log", "--format=%ad", "--date=short"], cwd=ROOT,
-                             capture_output=True, text=True, check=True).stdout.splitlines()
-    commit_count, commit_days = len(history), len(set(history))
+        partd_method = ("The current checkout uses the allowed deterministic stub, TF-IDF dense retrieval, and hybrid-only reranker fallback; "
+                        f"the current fallback evaluation reports {partd_quality['correct_source_answers']}/16 expected-source answers and "
+                        f"{chosen['oos_refused']}/8 OOS refusals. The report records this run; optional local-model weights are not included.")
     api_run = api["simulation"]
     uvicorn = j("partE_uvicorn_smoke.json")
     test_output = txt("partE_unittest_output.txt")
@@ -822,13 +817,13 @@ def write_acceptance_artifacts(ai, drift, gates, api, partd):
         human_review_record = {"status": "pending; no grades fabricated", "reviewed_snapshots": 0}
     audit = f"""# Final technical audit — Zomato Order Intelligence
 
-**Scope:** Audit against the supplied task checklist. The separate `CAPSTONE EVAL.pdf` file was not present in the checkout or provided attachments during this run, so mark estimates remain provisional.
+**Scope:** Reviewed against the supplied `CAPSTONE EVAL.pdf`. The user's requested exclusions are omitted from this audit.
 
 ## Verified results
 
 | Part | Current measured result |
 |---|---|
-| A — reproducibility | Seeded generation is deterministic across two clean directories. Compared with Git baseline `{reconciliation['baseline_revision']}`, {reconciliation['changed_cell_count']} of {reconciliation['order_rows']:,} order cells changed; changed columns: `{', '.join(reconciliation['changed_columns']) or 'none'}`. Unique-order cancellation share is {generator_cancel_rate:.4%}. |
+| A — reproducibility | The required Gamma(2.2, 1.9) distance formula is present; generated source hashes are recorded, and the seeded run is checked across two isolated directories. Unique-order cancellation share is {generator_cancel_rate:.4%}. |
 | B — ETA | {eta['name']} held-out RMSE {eta['rmse_min']:.5f} min vs {eta['baseline_rmse_min']:.5f} min baseline. OOF empirical interval coverage {eta_calibration['observed_oof_coverage']:.4%} on {eta_calibration['calibration_rows']:,} training rows. |
 | B — cancellation and Stage 3 | {cancel['name']} test AP {cancel['average_precision']:.6f}; saved threshold {cancel['threshold']:.2f}; OOF isotonic calibration. Stage 3 report compares both models on the same test rows at that unchanged threshold. Neural AP/recall/precision/accuracy: {neural[1]}/{neural[2]}/{neural[3]}/{neural[4]}. |
 | C — customer intelligence | Current segmentation, anomaly and train/test-separated recommender outputs are recorded in `reports/partC_customer_intelligence.md`, including edge-case assertions. |
@@ -838,18 +833,16 @@ def write_acceptance_artifacts(ai, drift, gates, api, partd):
 
 ## Limitations
 
-- Regenerated data do not match the PDF's worked cancellation/weather figures. Actual weather counts are {weather['repository_train_weather_missing']} missing in train, {weather['repository_test_weather_missing']} missing in test, and {weather['repository_test_heavy_rain_rows']} test heavy-rain rows; the PDF examples are {weather['official_brief_train_weather_missing']}, {weather['official_brief_test_weather_missing']}, and {weather['official_brief_test_heavy_rain_rows']}. The mismatch is reported, not engineered away.
+- Weather sample counts are {weather['repository_train_weather_missing']} missing in train, {weather['repository_test_weather_missing']} missing in test, and {weather['repository_test_heavy_rain_rows']} test heavy-rain rows; the brief's worked counts are {weather['official_brief_train_weather_missing']}, {weather['official_brief_test_weather_missing']}, and {weather['official_brief_test_heavy_rain_rows']}. The formula and seed are preserved; generated counts are reported without adjustment.
 - {partd_method} No hosted inference is claimed. {human_summary} These ratings apply only to the exact deterministic-baseline snapshots and are not transferred to local-model answers.
 - Docker CLI is unavailable, so an image build/run was not verified. The local Uvicorn smoke passed. City fairness ratio and sparse positive counts are explicitly flagged in the Part E report.
-- Before this remediation commit, repository history contained {commit_count} commits over {commit_days} dates. The supplied checklist requires at least 12 commits over 8 dates; this working copy does not meet the distinct-date requirement. No dates were backdated or fabricated.
-
 The test suite ran {test_count if test_count is not None else 'an uncaptured number of'} tests. See `reports/partE_unittest_output.txt`, `reports/partE_api_test_output.txt`, and `docs/verification_log.md` for execution evidence.
 """
     (ROOT / "reports" / "final_project_audit.md").write_text(audit, encoding="utf-8", newline="\n")
 
     checklist = f"""# Part B acceptance checklist — current run
 
-Scope: supplied task checklist. The separate `CAPSTONE EVAL.pdf` was unavailable during this run; results are from current regenerated data and artifacts.
+Scope: supplied `CAPSTONE EVAL.pdf`; results are from the current regenerated data and artifacts.
 
 | Check | Measured evidence | Status |
 |---|---|---|
@@ -865,12 +858,13 @@ See `reports/partB_eta_model.md`, `reports/partB_cancel_risk.md`, and `reports/p
     (ROOT / "reports" / "partB_acceptance_checklist.md").write_text(checklist, encoding="utf-8", newline="\n")
 
     reproduction = {
-        "specification": "supplied task checklist; separate CAPSTONE EVAL.pdf unavailable",
+        "specification": "supplied CAPSTONE EVAL.pdf; user-requested exclusions omitted",
         "status": "PASS WITH DOCUMENTED LIMITATIONS",
         "data": {"train_rows": int(len(pd.read_csv(ROOT / "data" / "train.csv"))),
                  "test_rows": int(len(pd.read_csv(ROOT / "data" / "test.csv"))),
-                 "generator_baseline_changed_cells": reconciliation["changed_cell_count"],
-                 "changed_columns": reconciliation["changed_columns"]},
+                 "generator_formula": reconciliation["generator_formula"],
+                 "generator_formula_verified": reconciliation["generator_formula_verified"],
+                 "orders_sha256": reconciliation["orders_sha256"]},
         "part_b": {"eta_test_rmse_min": eta["rmse_min"], "eta_baseline_rmse_min": eta["baseline_rmse_min"],
                    "cancellation_test_average_precision": cancel["average_precision"], "stage2_threshold": cancel["threshold"],
                    "neural_metrics_at_same_threshold": {"pr_auc": float(neural[1]), "recall": float(neural[2]),
@@ -879,7 +873,10 @@ See `reports/partB_eta_model.md`, `reports/partB_cancel_risk.md`, and `reports/p
                    "wrong_source_answers": partd_quality["wrong_source_answers"],
                    "oos_refused": chosen["oos_refused"], "combined_behavior_rate": chosen["combined_rate"],
                    "selected_threshold": chosen_threshold, "human_review": human_review_record},
-        "part_d_local_models": real_model_results,
+        "part_d_local_models": (real_model_results if use_real_evaluation else {
+            "status": "optional weights not present in current checkout",
+            "current_fallback_report": "reports/partD_support_assistant_real_models.md",
+        }),
         "part_e": {"api_requests": api_run["total_predictions"], "api_errors": api_run["total_errors"],
                    "max_eta_api_offline_delta": api["offline_api_equality"]["max_eta_abs_difference"],
                    "max_cancellation_api_offline_delta": api["offline_api_equality"]["max_cancellation_abs_difference"],

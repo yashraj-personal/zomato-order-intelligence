@@ -290,7 +290,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 6.2790999945718795,
+        "latency_ms": 3.038499999092892,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -366,7 +366,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 4.724899998109322,
+        "latency_ms": 2.9503999976441264,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -441,7 +441,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 5.8648000049288385,
+        "latency_ms": 3.0134999979054555,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -524,7 +524,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 5.579600001510698,
+        "latency_ms": 3.0004999935044907,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -598,7 +598,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 4.8028999954112805,
+        "latency_ms": 2.6529000024311244,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -671,7 +671,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 6.246999997529201,
+        "latency_ms": 2.7167000007466413,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -744,7 +744,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 5.939499998930842,
+        "latency_ms": 2.7549000005819835,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -819,7 +819,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 6.2279999983729795,
+        "latency_ms": 2.8233000048203394,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -891,7 +891,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 5.672799998137634,
+        "latency_ms": 2.827600001182873,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -965,7 +965,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 6.208099999639671,
+        "latency_ms": 2.6005000036093406,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -1041,7 +1041,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 6.353700002364349,
+        "latency_ms": 2.9928000003565103,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -1115,7 +1115,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 5.867299994861241,
+        "latency_ms": 2.7079999999841675,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -1189,7 +1189,7 @@
         "provider_used": "local_saved",
         "model": "exact-policy-id-lookup",
         "fallback_used": false,
-        "latency_ms": 2.209899997978937,
+        "latency_ms": 1.463000000512693,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -1263,7 +1263,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 5.194299999857321,
+        "latency_ms": 2.7503999954205938,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -1338,7 +1338,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 4.550300000119023,
+        "latency_ms": 2.5968000045395456,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -1413,7 +1413,7 @@
         "provider_used": "stub",
         "model": "deterministic-extractive-stub",
         "fallback_used": false,
-        "latency_ms": 4.621799998858478,
+        "latency_ms": 2.6877999989665113,
         "correct_expected_source": true,
         "wrong_source_answer": false,
         "_evidence": [
@@ -1472,7 +1472,7 @@
         "provider_used": "stub",
         "model": "insufficient-policy-evidence",
         "fallback_used": false,
-        "latency_ms": 4.457800001546275
+        "latency_ms": 2.518299996154383
       },
       "top_dense_similarity": 0.25773340463638306
     },
@@ -1505,7 +1505,7 @@
         "provider_used": "stub",
         "model": "insufficient-policy-evidence",
         "fallback_used": false,
-        "latency_ms": 4.539800000202376
+        "latency_ms": 2.7388999951654114
       },
       "top_dense_similarity": 0.30232489109039307
     },
@@ -1535,7 +1535,7 @@
         "provider_used": "stub",
         "model": "similarity-threshold-guard",
         "fallback_used": false,
-        "latency_ms": 2.014400000916794
+        "latency_ms": 1.6676000013831072
       },
       "top_dense_similarity": 0.1939672827720642
     },
@@ -1566,7 +1566,7 @@
         "provider_used": "stub",
         "model": "insufficient-policy-evidence",
         "fallback_used": false,
-        "latency_ms": 3.7142000001040287
+        "latency_ms": 3.0407999947783537
       },
       "top_dense_similarity": 0.26763975620269775
     },
@@ -1592,7 +1592,7 @@
         "provider_used": "local_saved",
         "model": "saved-reply-only",
         "fallback_used": false,
-        "latency_ms": 0.06180000491440296
+        "latency_ms": 0.0610999995842576
       },
       "top_dense_similarity": 0.26934927701950073
     },
@@ -1618,7 +1618,7 @@
         "provider_used": "local_saved",
         "model": "saved-reply-only",
         "fallback_used": false,
-        "latency_ms": 0.06629999552387744
+        "latency_ms": 0.0562999994144775
       },
       "top_dense_similarity": 0.22765088081359863
     },
@@ -1644,7 +1644,7 @@
         "provider_used": "local_saved",
         "model": "saved-reply-only",
         "fallback_used": false,
-        "latency_ms": 0.06949999806238338
+        "latency_ms": 0.05680000322172418
       },
       "top_dense_similarity": 0.15584462881088257
     },
@@ -1672,7 +1672,7 @@
         "provider_used": "local_saved",
         "model": "saved-reply-only",
         "fallback_used": false,
-        "latency_ms": 0.08090000483207405
+        "latency_ms": 0.06749999738531187
       },
       "top_dense_similarity": 0.21774888038635254
     }

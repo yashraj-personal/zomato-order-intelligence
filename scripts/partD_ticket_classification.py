@@ -17,7 +17,7 @@ def main() -> None:
         print(f"{name}: n={result['sample_size']} accuracy={metrics['accuracy']:.4f} "
               f"macro_precision={metrics['macro_precision']:.4f} macro_recall={metrics['macro_recall']:.4f} "
               f"macro_f1={metrics['macro_f1']:.4f} invalid_rate={metrics['invalid_output_rate']:.4f}")
-    print(f"Few-shot text-disjoint assertion: {result['few_shot_texts_disjoint']}; report data: {out}")
+    print(f"Few-shot text-disjoint assertion: {result['few_shot_texts_disjoint']}; report data: {out.relative_to(ROOT).as_posix()}")
 
 if __name__ == "__main__":
     main()
