@@ -18,7 +18,7 @@ const guideCards: { id: string; eyebrow: string; title: string; icon: IconName; 
       "Choose a sample restaurant, then enter the order date and time and city.",
       "Enter item count, order value in INR, and restaurant distance in kilometres.",
       "Select weather, promotion use, and payment mode, then choose Estimate delivery time.",
-      "Review the estimate and its uncertainty range. Use Copy result or Download JSON to keep the response.",
+      "Review the estimate and its limitations. Use Copy result or Download JSON to keep the response.",
     ],
   },
   {

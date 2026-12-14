@@ -1428,7 +1428,7 @@ h1, h2 { letter-spacing: -.022em; }
 .explainer dl { display: grid; gap: 10px; margin: 12px 0 0; }
 .explainer dl div { display: grid; gap: 2px; }
 .explainer dt { color: var(--ink-muted); font-size: 12px; font-weight: 650; }
-.explainer dd { margin: 0; font-size: 13px; line-height: 1.55; }
+.explainer dd { min-width: 0; margin: 0; overflow-wrap: anywhere; font-size: 13px; line-height: 1.55; }
 .status-age { color: var(--ink-muted); font-size: 12px; }
 @media (max-width: 620px) {
   .scenario-result { grid-template-columns: minmax(0, 1fr) auto; }
