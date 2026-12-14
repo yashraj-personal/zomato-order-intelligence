@@ -1,996 +1,660 @@
 {
-  "threshold": 0.15,
+  "threshold": 0.11,
   "rows": [
     {
       "input": {
-        "restaurant_id": 235,
-        "order_ts": "2026-02-22 21:32:00",
-        "city": "Delhi",
-        "items": 6,
-        "order_value_inr": 501.0,
-        "distance_km": 6.31,
-        "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 1
-      },
-      "eta_minutes": 53.997948117738616,
-      "cancellation_probability": 0.02607002486249577,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 222,
-        "order_ts": "2026-03-16 12:44:00",
-        "city": "Hyderabad",
-        "items": 5,
-        "order_value_inr": 835.0,
-        "distance_km": 4.04,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 50.902457207306064,
-      "cancellation_probability": 0.044230158333214434,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 206,
-        "order_ts": "2026-02-14 20:28:00",
+        "restaurant_id": 54,
+        "order_ts": "2026-02-10 22:11:00",
         "city": "Hyderabad",
         "items": 4,
-        "order_value_inr": 928.0,
-        "distance_km": 0.61,
+        "order_value_inr": 1250.0,
+        "distance_km": 3.67,
         "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 1
-      },
-      "eta_minutes": 34.66321614536256,
-      "cancellation_probability": 0.05590989686365498,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 207,
-        "order_ts": "2026-03-01 13:40:00",
-        "city": "Mumbai",
-        "items": 3,
-        "order_value_inr": 803.0,
-        "distance_km": 6.05,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 57.444270467731926,
-      "cancellation_probability": 0.06357058891068659,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 87,
-        "order_ts": "2026-03-12 16:02:00",
-        "city": "Pune",
-        "items": 6,
-        "order_value_inr": 1907.0,
-        "distance_km": 2.34,
-        "weather": "rain",
         "payment_mode": "cod",
         "promo_used": 0
       },
-      "eta_minutes": 38.98163089629727,
-      "cancellation_probability": 0.17313158186137423,
+      "eta_minutes": 49.95038969711571,
+      "cancellation_probability": 0.22494621120985442,
       "flag": true
     },
     {
       "input": {
-        "restaurant_id": 84,
-        "order_ts": "2026-03-20 13:17:00",
-        "city": "Pune",
-        "items": 1,
-        "order_value_inr": 132.0,
-        "distance_km": 2.27,
-        "weather": "clear",
-        "payment_mode": "wallet",
-        "promo_used": 0
-      },
-      "eta_minutes": 42.231422405770005,
-      "cancellation_probability": 0.007585191545688648,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 15,
-        "order_ts": "2026-04-28 23:31:00",
-        "city": "Mumbai",
-        "items": 6,
-        "order_value_inr": 529.0,
-        "distance_km": 1.71,
-        "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 1
-      },
-      "eta_minutes": 41.259863797912274,
-      "cancellation_probability": 0.008018149582517658,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 159,
-        "order_ts": "2026-04-21 21:54:00",
+        "restaurant_id": 88,
+        "order_ts": "2026-03-04 17:16:00",
         "city": "Hyderabad",
-        "items": 1,
-        "order_value_inr": 124.0,
-        "distance_km": 1.87,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 59.93038721184534,
-      "cancellation_probability": 0.006968804090530332,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 21,
-        "order_ts": "2026-04-25 18:19:00",
-        "city": "Delhi",
-        "items": 4,
-        "order_value_inr": 887.0,
-        "distance_km": 2.52,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 50.92122594565744,
-      "cancellation_probability": 0.03277308674242976,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 2,
-        "order_ts": "2026-02-22 20:30:00",
-        "city": "Mumbai",
-        "items": 4,
-        "order_value_inr": 816.0,
-        "distance_km": 1.31,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 46.97900923702327,
-      "cancellation_probability": 0.08700132459203594,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 139,
-        "order_ts": "2026-02-27 19:15:00",
-        "city": "Bengaluru",
-        "items": 4,
-        "order_value_inr": 682.0,
-        "distance_km": 1.05,
+        "items": 6,
+        "order_value_inr": 1709.0,
+        "distance_km": 8.5,
         "weather": "heavy_rain",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 50.750195876982914,
-      "cancellation_probability": 0.08087651657159753,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 115,
-        "order_ts": "2026-04-19 22:46:00",
-        "city": "Delhi",
-        "items": 3,
-        "order_value_inr": 529.0,
-        "distance_km": 1.88,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 1
-      },
-      "eta_minutes": 29.0845467528355,
-      "cancellation_probability": 0.0260432816066557,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 53,
-        "order_ts": "2026-02-01 12:49:00",
-        "city": "Mumbai",
-        "items": 3,
-        "order_value_inr": 721.0,
-        "distance_km": 0.86,
-        "weather": "rain",
-        "payment_mode": "upi",
-        "promo_used": 1
-      },
-      "eta_minutes": 42.69229031326656,
-      "cancellation_probability": 0.009987335575158554,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 105,
-        "order_ts": "2026-03-05 13:47:00",
-        "city": "Bengaluru",
-        "items": 2,
-        "order_value_inr": 305.0,
-        "distance_km": 0.7,
-        "weather": "rain",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 39.649265484031915,
-      "cancellation_probability": 0.024583958357727004,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 145,
-        "order_ts": "2026-02-06 19:38:00",
-        "city": "Delhi",
-        "items": 1,
-        "order_value_inr": 216.0,
-        "distance_km": 0.4,
-        "weather": "rain",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 39.21944932626255,
-      "cancellation_probability": 0.026267150907461245,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 19,
-        "order_ts": "2026-03-17 20:54:00",
-        "city": "Pune",
-        "items": 5,
-        "order_value_inr": 1702.0,
-        "distance_km": 5.69,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 1
-      },
-      "eta_minutes": 58.75506723201372,
-      "cancellation_probability": 0.09143280384665588,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 134,
-        "order_ts": "2026-02-13 19:20:00",
-        "city": "Hyderabad",
-        "items": 6,
-        "order_value_inr": 1230.0,
-        "distance_km": 8.84,
-        "weather": "clear",
         "payment_mode": "card",
         "promo_used": 0
       },
-      "eta_minutes": 73.41507492773985,
-      "cancellation_probability": 0.1584725473752105,
+      "eta_minutes": 90.467333814975,
+      "cancellation_probability": 0.4001159377984263,
       "flag": true
     },
     {
       "input": {
-        "restaurant_id": 218,
-        "order_ts": "2026-02-16 16:17:00",
-        "city": "Hyderabad",
-        "items": 5,
-        "order_value_inr": 1292.0,
-        "distance_km": 1.7,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 40.500050960947235,
-      "cancellation_probability": 0.053523531048690634,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 43,
-        "order_ts": "2026-03-14 18:47:00",
-        "city": "Bengaluru",
-        "items": 1,
-        "order_value_inr": 263.0,
-        "distance_km": 5.25,
-        "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 0
-      },
-      "eta_minutes": 57.447361458558,
-      "cancellation_probability": 0.03871334281155466,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 106,
-        "order_ts": "2026-01-06 15:40:00",
-        "city": "Bengaluru",
-        "items": 3,
-        "order_value_inr": 1126.0,
-        "distance_km": 3.81,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 47.17689210458276,
-      "cancellation_probability": 0.059169268982308953,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 205,
-        "order_ts": "2026-01-17 21:07:00",
-        "city": "Pune",
-        "items": 1,
-        "order_value_inr": 222.0,
-        "distance_km": 3.11,
-        "weather": "heavy_rain",
-        "payment_mode": "wallet",
-        "promo_used": 0
-      },
-      "eta_minutes": 60.66900191527557,
-      "cancellation_probability": 0.043233690222626936,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 156,
-        "order_ts": "2026-01-26 20:55:00",
+        "restaurant_id": 108,
+        "order_ts": "2026-04-15 11:27:00",
         "city": "Delhi",
-        "items": 3,
-        "order_value_inr": 713.0,
-        "distance_km": 0.4,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 41.79184994352614,
-      "cancellation_probability": 0.01562602388819937,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 200,
-        "order_ts": "2026-01-26 13:47:00",
-        "city": "Pune",
-        "items": 31,
-        "order_value_inr": 27054.0,
-        "distance_km": 1.52,
-        "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 1
-      },
-      "eta_minutes": 37.26865319779399,
-      "cancellation_probability": 0.021112341171823597,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 170,
-        "order_ts": "2026-04-21 20:03:00",
-        "city": "Bengaluru",
-        "items": 2,
-        "order_value_inr": 589.0,
-        "distance_km": 0.87,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 48.54496112448661,
-      "cancellation_probability": 0.08294354606117521,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 199,
-        "order_ts": "2026-02-27 20:36:00",
-        "city": "Mumbai",
-        "items": 3,
-        "order_value_inr": 650.0,
-        "distance_km": 1.78,
-        "weather": "heavy_rain",
-        "payment_mode": "card",
-        "promo_used": 1
-      },
-      "eta_minutes": 49.078135689652,
-      "cancellation_probability": 0.037840948946430475,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 236,
-        "order_ts": "2026-02-15 14:49:00",
-        "city": "Mumbai",
-        "items": 3,
-        "order_value_inr": 348.0,
-        "distance_km": 1.82,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 43.941289849611145,
-      "cancellation_probability": 0.01411889352255204,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 232,
-        "order_ts": "2026-01-08 15:37:00",
-        "city": "Mumbai",
         "items": 4,
-        "order_value_inr": 1509.0,
-        "distance_km": 5.61,
-        "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 1
-      },
-      "eta_minutes": 51.7546731921134,
-      "cancellation_probability": 0.09652758245275922,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 117,
-        "order_ts": "2026-04-27 20:12:00",
-        "city": "Bengaluru",
-        "items": 2,
-        "order_value_inr": 428.0,
-        "distance_km": 0.85,
-        "weather": "rain",
-        "payment_mode": "upi",
-        "promo_used": 1
-      },
-      "eta_minutes": 46.516280091053275,
-      "cancellation_probability": 0.007711198802338995,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 131,
-        "order_ts": "2026-04-30 18:53:00",
-        "city": "Delhi",
-        "items": 5,
-        "order_value_inr": 1039.0,
-        "distance_km": 3.82,
-        "weather": "heavy_rain",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 65.34209116071833,
-      "cancellation_probability": 0.09460058913107393,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 74,
-        "order_ts": "2026-03-29 20:31:00",
-        "city": "Hyderabad",
-        "items": 2,
-        "order_value_inr": 323.0,
-        "distance_km": 0.92,
+        "order_value_inr": 617.0,
+        "distance_km": 8.45,
         "weather": "clear",
         "payment_mode": "upi",
         "promo_used": 0
       },
-      "eta_minutes": 41.6885596883886,
-      "cancellation_probability": 0.013704667862770298,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 193,
-        "order_ts": "2026-01-02 22:49:00",
-        "city": "Mumbai",
-        "items": 5,
-        "order_value_inr": 1672.0,
-        "distance_km": 3.13,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 46.04899167541015,
-      "cancellation_probability": 0.07963679487277597,
+      "eta_minutes": 75.93970827982372,
+      "cancellation_probability": 0.05247350953787392,
       "flag": false
     },
     {
       "input": {
         "restaurant_id": 150,
-        "order_ts": "2026-02-08 18:09:00",
-        "city": "Pune",
-        "items": 2,
-        "order_value_inr": 439.0,
-        "distance_km": 1.36,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 32.68090562365624,
-      "cancellation_probability": 0.02003450737389047,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 36,
-        "order_ts": "2026-01-10 21:57:00",
-        "city": "Pune",
-        "items": 3,
-        "order_value_inr": 493.0,
-        "distance_km": 3.33,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 53.65542593685287,
-      "cancellation_probability": 0.01671767979260179,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 92,
-        "order_ts": "2026-01-22 20:56:00",
-        "city": "Mumbai",
-        "items": 2,
-        "order_value_inr": 607.0,
-        "distance_km": 0.93,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 34.57543098521596,
-      "cancellation_probability": 0.01877512199353153,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 88,
-        "order_ts": "2026-04-27 22:41:00",
+        "order_ts": "2026-02-08 14:27:00",
         "city": "Mumbai",
         "items": 3,
-        "order_value_inr": 439.0,
-        "distance_km": 2.96,
-        "weather": "clear",
-        "payment_mode": "wallet",
-        "promo_used": 0
-      },
-      "eta_minutes": 53.01445790210582,
-      "cancellation_probability": 0.014598204723665579,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 126,
-        "order_ts": "2026-01-11 14:33:00",
-        "city": "Hyderabad",
-        "items": 4,
-        "order_value_inr": 844.0,
-        "distance_km": 2.47,
+        "order_value_inr": 608.0,
+        "distance_km": 5.08,
         "weather": "clear",
         "payment_mode": "cod",
         "promo_used": 0
       },
-      "eta_minutes": 37.60182203982268,
-      "cancellation_probability": 0.11296619991291283,
-      "flag": false
+      "eta_minutes": 48.48522286975491,
+      "cancellation_probability": 0.18587337961862285,
+      "flag": true
     },
     {
       "input": {
-        "restaurant_id": 126,
-        "order_ts": "2026-01-23 12:17:00",
-        "city": "Bengaluru",
-        "items": 4,
-        "order_value_inr": 1229.0,
-        "distance_km": 4.82,
-        "weather": "rain",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 53.357434124617676,
-      "cancellation_probability": 0.0735141154298554,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 213,
-        "order_ts": "2026-01-08 12:16:00",
-        "city": "Delhi",
-        "items": 3,
-        "order_value_inr": 683.0,
-        "distance_km": 0.73,
-        "weather": "rain",
-        "payment_mode": "wallet",
-        "promo_used": 0
-      },
-      "eta_minutes": 41.265576777660854,
-      "cancellation_probability": 0.009952630652344781,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 86,
-        "order_ts": "2026-04-22 15:17:00",
-        "city": "Bengaluru",
-        "items": 1,
-        "order_value_inr": 352.0,
-        "distance_km": 1.55,
+        "restaurant_id": 88,
+        "order_ts": "2026-02-06 16:02:00",
+        "city": "Hyderabad",
+        "items": 2,
+        "order_value_inr": 433.0,
+        "distance_km": 5.07,
         "weather": "clear",
         "payment_mode": "upi",
-        "promo_used": 1
+        "promo_used": 0
       },
-      "eta_minutes": 34.612562122797634,
-      "cancellation_probability": 0.013691748722097863,
+      "eta_minutes": 62.039329593196186,
+      "cancellation_probability": 0.03563235512758228,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 98,
-        "order_ts": "2026-02-24 17:43:00",
+        "restaurant_id": 116,
+        "order_ts": "2026-03-04 10:52:00",
         "city": "Delhi",
-        "items": 5,
-        "order_value_inr": 1045.0,
-        "distance_km": 0.49,
+        "items": 2,
+        "order_value_inr": 491.0,
+        "distance_km": 3.8,
         "weather": "heavy_rain",
         "payment_mode": "upi",
         "promo_used": 0
       },
-      "eta_minutes": 46.14993280229475,
-      "cancellation_probability": 0.06894423608662312,
+      "eta_minutes": 55.269066150119905,
+      "cancellation_probability": 0.04345965823240371,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 79,
-        "order_ts": "2026-02-23 12:41:00",
-        "city": "Delhi",
-        "items": 5,
-        "order_value_inr": 1446.0,
-        "distance_km": 3.89,
+        "restaurant_id": 171,
+        "order_ts": "2026-03-16 10:15:00",
+        "city": "Mumbai",
+        "items": 1,
+        "order_value_inr": 230.0,
+        "distance_km": 5.25,
         "weather": "clear",
         "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 55.348810446062586,
+      "cancellation_probability": 0.028870751401396708,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 10,
+        "order_ts": "2026-04-02 18:32:00",
+        "city": "Hyderabad",
+        "items": 6,
+        "order_value_inr": 962.0,
+        "distance_km": 16.31,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 96.60527870598341,
+      "cancellation_probability": 0.34695320839814636,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 128,
+        "order_ts": "2026-04-29 20:49:00",
+        "city": "Pune",
+        "items": 6,
+        "order_value_inr": 1356.0,
+        "distance_km": 7.95,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 63.79620477703757,
+      "cancellation_probability": 0.13330397598635924,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 86,
+        "order_ts": "2026-01-04 20:30:00",
+        "city": "Pune",
+        "items": 4,
+        "order_value_inr": 1021.0,
+        "distance_km": 5.18,
+        "weather": "rain",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 60.620824415599806,
+      "cancellation_probability": 0.09821477673407314,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 221,
+        "order_ts": "2026-02-22 20:43:00",
+        "city": "Mumbai",
+        "items": 4,
+        "order_value_inr": 680.0,
+        "distance_km": 10.06,
+        "weather": "rain",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 85.97227480033541,
+      "cancellation_probability": 0.16650749293505746,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 3,
+        "order_ts": "2026-02-02 14:06:00",
+        "city": "Pune",
+        "items": 4,
+        "order_value_inr": 948.0,
+        "distance_km": 4.38,
+        "weather": "heavy_rain",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 72.82373959929507,
+      "cancellation_probability": 0.15674776742842847,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 128,
+        "order_ts": "2026-02-22 12:02:00",
+        "city": "Hyderabad",
+        "items": 3,
+        "order_value_inr": 652.0,
+        "distance_km": 3.05,
+        "weather": "rain",
+        "payment_mode": "upi",
         "promo_used": 1
       },
-      "eta_minutes": 51.73495403517782,
-      "cancellation_probability": 0.047689216729844885,
+      "eta_minutes": 44.347419493906216,
+      "cancellation_probability": 0.013135603494899784,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 136,
+        "order_ts": "2026-02-09 10:02:00",
+        "city": "Delhi",
+        "items": 2,
+        "order_value_inr": 704.0,
+        "distance_km": 2.85,
+        "weather": "clear",
+        "payment_mode": "cod",
+        "promo_used": 0
+      },
+      "eta_minutes": 40.752269015799,
+      "cancellation_probability": 0.0680183266524629,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 197,
+        "order_ts": "2026-03-21 16:01:00",
+        "city": "Mumbai",
+        "items": 6,
+        "order_value_inr": 1434.0,
+        "distance_km": 3.2,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 37.07605082464717,
+      "cancellation_probability": 0.08193571868818475,
       "flag": false
     },
     {
       "input": {
         "restaurant_id": 168,
-        "order_ts": "2026-01-26 14:14:00",
+        "order_ts": "2026-02-28 21:40:00",
+        "city": "Delhi",
+        "items": 2,
+        "order_value_inr": 335.0,
+        "distance_km": 4.67,
+        "weather": "clear",
+        "payment_mode": "wallet",
+        "promo_used": 1
+      },
+      "eta_minutes": 60.923047688866795,
+      "cancellation_probability": 0.009081413658621904,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 33,
+        "order_ts": "2026-01-11 23:40:00",
         "city": "Mumbai",
         "items": 3,
-        "order_value_inr": 716.0,
-        "distance_km": 5.12,
+        "order_value_inr": 477.0,
+        "distance_km": 0.5,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 35.24286834916808,
+      "cancellation_probability": 0.012254776085842698,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 46,
+        "order_ts": "2026-03-16 15:16:00",
+        "city": "Pune",
+        "items": 6,
+        "order_value_inr": 2207.0,
+        "distance_km": 2.53,
         "weather": "clear",
         "payment_mode": "upi",
         "promo_used": 0
       },
-      "eta_minutes": 57.639157307012354,
-      "cancellation_probability": 0.050151475356198356,
+      "eta_minutes": 43.49685370454717,
+      "cancellation_probability": 0.06195659171555857,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 143,
+        "order_ts": "2026-03-12 20:35:00",
+        "city": "Mumbai",
+        "items": 6,
+        "order_value_inr": 713.0,
+        "distance_km": 1.6,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 32.512333592842324,
+      "cancellation_probability": 0.03175304985077049,
       "flag": false
     },
     {
       "input": {
         "restaurant_id": 181,
-        "order_ts": "2026-03-07 11:11:00",
-        "city": "Pune",
-        "items": 1,
-        "order_value_inr": 96.0,
-        "distance_km": 4.2,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 52.89963930367652,
-      "cancellation_probability": 0.007415625361274259,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 36,
-        "order_ts": "2026-02-26 15:10:00",
-        "city": "Pune",
-        "items": 3,
-        "order_value_inr": 634.0,
-        "distance_km": 3.53,
+        "order_ts": "2026-03-02 20:33:00",
+        "city": "Mumbai",
+        "items": 2,
+        "order_value_inr": 499.0,
+        "distance_km": 6.71,
         "weather": "clear",
         "payment_mode": "card",
         "promo_used": 0
       },
-      "eta_minutes": 49.395722466938025,
-      "cancellation_probability": 0.025105901744490126,
+      "eta_minutes": 68.71168064588434,
+      "cancellation_probability": 0.052413487376916576,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 80,
-        "order_ts": "2026-03-21 22:39:00",
-        "city": "Pune",
-        "items": 2,
-        "order_value_inr": 416.0,
-        "distance_km": 1.48,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 34.03791947104101,
-      "cancellation_probability": 0.03324433800480283,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 212,
-        "order_ts": "2026-04-26 22:43:00",
-        "city": "Bengaluru",
-        "items": 3,
-        "order_value_inr": 729.0,
-        "distance_km": 0.4,
-        "weather": "rain",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 50.52329549915217,
-      "cancellation_probability": 0.016645188859904934,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 209,
-        "order_ts": "2026-02-13 21:47:00",
-        "city": "Mumbai",
-        "items": 4,
-        "order_value_inr": 1579.0,
-        "distance_km": 1.41,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 45.4540300972522,
-      "cancellation_probability": 0.0542377792953725,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 189,
-        "order_ts": "2026-01-09 19:05:00",
+        "restaurant_id": 215,
+        "order_ts": "2026-03-25 11:22:00",
         "city": "Hyderabad",
         "items": 6,
-        "order_value_inr": 946.0,
-        "distance_km": 2.59,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 1
-      },
-      "eta_minutes": 41.789078258278,
-      "cancellation_probability": 0.021646778770685174,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 183,
-        "order_ts": "2026-01-19 23:54:00",
-        "city": "Pune",
-        "items": 31,
-        "order_value_inr": 17222.0,
-        "distance_km": 2.24,
-        "weather": "rain",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 47.91379808294871,
-      "cancellation_probability": 0.01564367922675564,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 173,
-        "order_ts": "2026-04-14 22:55:00",
-        "city": "Pune",
-        "items": 4,
-        "order_value_inr": 767.0,
-        "distance_km": 4.62,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 54.60404354883327,
-      "cancellation_probability": 0.1310700382438559,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 101,
-        "order_ts": "2026-01-05 16:57:00",
-        "city": "Mumbai",
-        "items": 6,
-        "order_value_inr": 1213.0,
-        "distance_km": 7.94,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 64.96042804565448,
-      "cancellation_probability": 0.10548844243267855,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 105,
-        "order_ts": "2026-02-16 20:27:00",
-        "city": "Delhi",
-        "items": 4,
-        "order_value_inr": 723.0,
-        "distance_km": 3.98,
-        "weather": "rain",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 58.93573003722689,
-      "cancellation_probability": 0.029368393530614254,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 219,
-        "order_ts": "2026-01-17 19:39:00",
-        "city": "Bengaluru",
-        "items": 2,
-        "order_value_inr": 473.0,
-        "distance_km": 0.93,
+        "order_value_inr": 1131.0,
+        "distance_km": 3.36,
         "weather": "clear",
         "payment_mode": "card",
-        "promo_used": 1
+        "promo_used": 0
       },
-      "eta_minutes": 40.400161325901465,
-      "cancellation_probability": 0.01078817101062786,
+      "eta_minutes": 51.66960452222365,
+      "cancellation_probability": 0.0323498877230772,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 146,
-        "order_ts": "2026-01-02 11:42:00",
+        "restaurant_id": 86,
+        "order_ts": "2026-03-24 20:08:00",
         "city": "Pune",
         "items": 3,
-        "order_value_inr": 600.0,
-        "distance_km": 1.8,
-        "weather": "rain",
-        "payment_mode": "upi",
+        "order_value_inr": 625.0,
+        "distance_km": 0.67,
+        "weather": "clear",
+        "payment_mode": "card",
         "promo_used": 0
       },
-      "eta_minutes": 48.08733425327128,
-      "cancellation_probability": 0.015238061815329277,
+      "eta_minutes": 36.12560619401361,
+      "cancellation_probability": 0.02435645346849227,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 212,
-        "order_ts": "2026-04-24 15:32:00",
+        "restaurant_id": 78,
+        "order_ts": "2026-01-04 18:12:00",
         "city": "Bengaluru",
-        "items": 6,
-        "order_value_inr": 1714.0,
-        "distance_km": 2.12,
-        "weather": "heavy_rain",
-        "payment_mode": "card",
+        "items": 4,
+        "order_value_inr": 780.0,
+        "distance_km": 2.99,
+        "weather": "clear",
+        "payment_mode": "wallet",
         "promo_used": 0
       },
-      "eta_minutes": 66.00229170226865,
-      "cancellation_probability": 0.1868450029023311,
+      "eta_minutes": 51.71463905228278,
+      "cancellation_probability": 0.0268495111862366,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 191,
+        "order_ts": "2026-01-28 22:55:00",
+        "city": "Bengaluru",
+        "items": 6,
+        "order_value_inr": 1554.0,
+        "distance_km": 3.46,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 50.72127499221425,
+      "cancellation_probability": 0.06424135337048353,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 24,
+        "order_ts": "2026-03-16 20:17:00",
+        "city": "Mumbai",
+        "items": 4,
+        "order_value_inr": 1201.0,
+        "distance_km": 12.56,
+        "weather": "heavy_rain",
+        "payment_mode": "upi",
+        "promo_used": 1
+      },
+      "eta_minutes": 102.70584293123466,
+      "cancellation_probability": 0.530304368458328,
       "flag": true
     },
     {
       "input": {
-        "restaurant_id": 6,
-        "order_ts": "2026-04-21 10:50:00",
+        "restaurant_id": 130,
+        "order_ts": "2026-04-27 22:35:00",
         "city": "Pune",
-        "items": 4,
-        "order_value_inr": 1312.0,
-        "distance_km": 1.24,
-        "weather": "rain",
-        "payment_mode": "card",
+        "items": 6,
+        "order_value_inr": 1108.0,
+        "distance_km": 6.4,
+        "weather": "clear",
+        "payment_mode": "cod",
         "promo_used": 0
       },
-      "eta_minutes": 43.98068760116766,
-      "cancellation_probability": 0.04098340151406391,
-      "flag": false
+      "eta_minutes": 59.96701760953539,
+      "cancellation_probability": 0.2636490243271747,
+      "flag": true
     },
     {
       "input": {
-        "restaurant_id": 69,
+        "restaurant_id": 238,
         "order_ts": "2026-04-30 20:53:00",
-        "city": "Delhi",
+        "city": "Hyderabad",
         "items": 4,
-        "order_value_inr": 1090.0,
-        "distance_km": 6.81,
+        "order_value_inr": 845.0,
+        "distance_km": 3.46,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 48.09952305452373,
+      "cancellation_probability": 0.05125399094649434,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 40,
+        "order_ts": "2026-01-28 12:44:00",
+        "city": "Delhi",
+        "items": 2,
+        "order_value_inr": 386.0,
+        "distance_km": 4.85,
         "weather": "rain",
         "payment_mode": "upi",
         "promo_used": 0
       },
-      "eta_minutes": 78.64656692125605,
-      "cancellation_probability": 0.06700000178262204,
+      "eta_minutes": 50.969814754042055,
+      "cancellation_probability": 0.031363186670562655,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 237,
-        "order_ts": "2026-01-26 22:57:00",
-        "city": "Delhi",
+        "restaurant_id": 15,
+        "order_ts": "2026-02-24 18:36:00",
+        "city": "Pune",
         "items": 1,
-        "order_value_inr": 249.0,
-        "distance_km": 6.21,
+        "order_value_inr": 204.0,
+        "distance_km": 1.11,
         "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 1
-      },
-      "eta_minutes": 54.42131991455167,
-      "cancellation_probability": 0.012598200095558926,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 185,
-        "order_ts": "2026-02-24 15:09:00",
-        "city": "Bengaluru",
-        "items": 2,
-        "order_value_inr": 328.0,
-        "distance_km": 1.56,
-        "weather": "clear",
-        "payment_mode": "card",
+        "payment_mode": "upi",
         "promo_used": 0
       },
-      "eta_minutes": 38.87602253050727,
-      "cancellation_probability": 0.013336602605986153,
+      "eta_minutes": 38.64537668974527,
+      "cancellation_probability": 0.009096203159576394,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 83,
-        "order_ts": "2026-02-24 20:41:00",
-        "city": "Hyderabad",
-        "items": 4,
-        "order_value_inr": 924.0,
-        "distance_km": 2.81,
+        "restaurant_id": 223,
+        "order_ts": "2026-03-08 22:26:00",
+        "city": "Pune",
+        "items": 5,
+        "order_value_inr": 1514.0,
+        "distance_km": 2.94,
         "weather": "clear",
         "payment_mode": "upi",
         "promo_used": 1
       },
-      "eta_minutes": 48.523518378230044,
-      "cancellation_probability": 0.021560809897006705,
+      "eta_minutes": 37.81590729778412,
+      "cancellation_probability": 0.025462537493367868,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 162,
-        "order_ts": "2026-01-11 19:25:00",
-        "city": "Hyderabad",
-        "items": 5,
-        "order_value_inr": 729.0,
+        "restaurant_id": 192,
+        "order_ts": "2026-04-07 21:00:00",
+        "city": "Delhi",
+        "items": 3,
+        "order_value_inr": 731.0,
+        "distance_km": 3.44,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 59.442465654458616,
+      "cancellation_probability": 0.03279791364754419,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 63,
+        "order_ts": "2026-04-13 19:16:00",
+        "city": "Pune",
+        "items": 3,
+        "order_value_inr": 530.0,
         "distance_km": 5.69,
         "weather": "clear",
         "payment_mode": "upi",
-        "promo_used": 0
+        "promo_used": 1
       },
-      "eta_minutes": 63.75219499757779,
-      "cancellation_probability": 0.04847415054142598,
+      "eta_minutes": 58.34265366472446,
+      "cancellation_probability": 0.025201964660195243,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 188,
-        "order_ts": "2026-03-12 19:40:00",
-        "city": "Bengaluru",
-        "items": 6,
-        "order_value_inr": 977.0,
-        "distance_km": 0.8,
+        "restaurant_id": 9,
+        "order_ts": "2026-04-20 10:29:00",
+        "city": "Hyderabad",
+        "items": 1,
+        "order_value_inr": 138.0,
+        "distance_km": 0.88,
         "weather": "rain",
+        "payment_mode": "wallet",
+        "promo_used": 0
+      },
+      "eta_minutes": 38.82815797015493,
+      "cancellation_probability": 0.00372553234876306,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 86,
+        "order_ts": "2026-03-05 22:22:00",
+        "city": "Delhi",
+        "items": 4,
+        "order_value_inr": 1304.0,
+        "distance_km": 4.63,
+        "weather": "clear",
         "payment_mode": "upi",
         "promo_used": 1
       },
-      "eta_minutes": 43.77049313136481,
-      "cancellation_probability": 0.01457168654737791,
+      "eta_minutes": 47.36389999984551,
+      "cancellation_probability": 0.046333571545254075,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 72,
+        "order_ts": "2026-02-09 22:08:00",
+        "city": "Mumbai",
+        "items": 1,
+        "order_value_inr": 233.0,
+        "distance_km": 0.81,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 37.73341348945887,
+      "cancellation_probability": 0.010645448510972983,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 139,
+        "order_ts": "2026-01-23 20:38:00",
+        "city": "Hyderabad",
+        "items": 6,
+        "order_value_inr": 1090.0,
+        "distance_km": 6.92,
+        "weather": "clear",
+        "payment_mode": "wallet",
+        "promo_used": 0
+      },
+      "eta_minutes": 62.11665689860663,
+      "cancellation_probability": 0.09803773519148985,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 15,
+        "order_ts": "2026-04-29 14:03:00",
+        "city": "Mumbai",
+        "items": 5,
+        "order_value_inr": 808.0,
+        "distance_km": 3.32,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 48.29662659745646,
+      "cancellation_probability": 0.04095742015193525,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 106,
+        "order_ts": "2026-01-06 20:03:00",
+        "city": "Mumbai",
+        "items": 4,
+        "order_value_inr": 965.0,
+        "distance_km": 5.86,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 60.3936375787411,
+      "cancellation_probability": 0.12300315753423474,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 39,
+        "order_ts": "2026-03-03 18:08:00",
+        "city": "Hyderabad",
+        "items": 1,
+        "order_value_inr": 185.0,
+        "distance_km": 7.16,
+        "weather": "clear",
+        "payment_mode": "wallet",
+        "promo_used": 0
+      },
+      "eta_minutes": 52.29778104764661,
+      "cancellation_probability": 0.041237944174370926,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 67,
+        "order_ts": "2026-01-02 14:02:00",
+        "city": "Hyderabad",
+        "items": 5,
+        "order_value_inr": 983.0,
+        "distance_km": 6.26,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 61.935008253976264,
+      "cancellation_probability": 0.08730749197589947,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 79,
+        "order_ts": "2026-01-13 12:19:00",
+        "city": "Bengaluru",
+        "items": 5,
+        "order_value_inr": 1018.0,
+        "distance_km": 4.04,
+        "weather": "clear",
+        "payment_mode": "cod",
+        "promo_used": 1
+      },
+      "eta_minutes": 52.68627491737456,
+      "cancellation_probability": 0.09769963027668566,
       "flag": false
     },
     {
@@ -1000,62 +664,62 @@
         "city": "Hyderabad",
         "items": 6,
         "order_value_inr": 1493.0,
-        "distance_km": 1.24,
+        "distance_km": 1.57,
         "weather": "clear",
         "payment_mode": "card",
         "promo_used": 0
       },
-      "eta_minutes": 44.20769738601484,
-      "cancellation_probability": 0.03669760085131314,
+      "eta_minutes": 46.08325614831504,
+      "cancellation_probability": 0.047957386491197525,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 36,
-        "order_ts": "2026-04-05 22:04:00",
+        "restaurant_id": 44,
+        "order_ts": "2026-03-02 19:06:00",
         "city": "Delhi",
-        "items": 5,
-        "order_value_inr": 1375.0,
-        "distance_km": 3.67,
+        "items": 6,
+        "order_value_inr": 1859.0,
+        "distance_km": 6.97,
         "weather": "clear",
         "payment_mode": "card",
-        "promo_used": 1
-      },
-      "eta_minutes": 49.646739364825144,
-      "cancellation_probability": 0.019005372850646796,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 179,
-        "order_ts": "2026-03-02 23:48:00",
-        "city": "Mumbai",
-        "items": 6,
-        "order_value_inr": 1000.0,
-        "distance_km": 7.87,
-        "weather": "rain",
-        "payment_mode": "cod",
         "promo_used": 0
       },
-      "eta_minutes": 75.16633048160702,
-      "cancellation_probability": 0.20891190529620465,
+      "eta_minutes": 64.91285221760847,
+      "cancellation_probability": 0.12383520207857121,
       "flag": true
     },
     {
       "input": {
-        "restaurant_id": 33,
-        "order_ts": "2026-04-15 20:46:00",
-        "city": "Bengaluru",
-        "items": 3,
-        "order_value_inr": 389.0,
-        "distance_km": 4.63,
+        "restaurant_id": 93,
+        "order_ts": "2026-02-27 20:53:00",
+        "city": "Hyderabad",
+        "items": 5,
+        "order_value_inr": 857.0,
+        "distance_km": 10.34,
         "weather": "clear",
-        "payment_mode": "wallet",
+        "payment_mode": "upi",
+        "promo_used": 1
+      },
+      "eta_minutes": 80.76836722405282,
+      "cancellation_probability": 0.07670341731607407,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 53,
+        "order_ts": "2026-04-03 19:10:00",
+        "city": "Mumbai",
+        "items": 6,
+        "order_value_inr": 1089.0,
+        "distance_km": 11.8,
+        "weather": "rain",
+        "payment_mode": "card",
         "promo_used": 0
       },
-      "eta_minutes": 57.86787118068362,
-      "cancellation_probability": 0.025319240208881905,
-      "flag": false
+      "eta_minutes": 94.66302695482834,
+      "cancellation_probability": 0.23754494429023001,
+      "flag": true
     },
     {
       "input": {
@@ -1064,365 +728,349 @@
         "city": "Mumbai",
         "items": 3,
         "order_value_inr": 463.0,
-        "distance_km": 1.29,
+        "distance_km": 1.63,
         "weather": "clear",
         "payment_mode": "upi",
         "promo_used": 1
       },
-      "eta_minutes": 39.41531861259971,
-      "cancellation_probability": 0.006987694694438895,
+      "eta_minutes": 40.374728732330894,
+      "cancellation_probability": 0.00709149385353003,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 231,
-        "order_ts": "2026-02-23 20:22:00",
+        "restaurant_id": 216,
+        "order_ts": "2026-01-27 15:14:00",
         "city": "Pune",
-        "items": 4,
-        "order_value_inr": 958.0,
-        "distance_km": 5.32,
-        "weather": "heavy_rain",
-        "payment_mode": "upi",
-        "promo_used": 1
+        "items": 3,
+        "order_value_inr": 509.0,
+        "distance_km": 2.72,
+        "weather": "rain",
+        "payment_mode": "card",
+        "promo_used": 0
       },
-      "eta_minutes": 67.46877283178972,
-      "cancellation_probability": 0.10473760329209979,
+      "eta_minutes": 54.809334395452595,
+      "cancellation_probability": 0.018295520293698835,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 71,
-        "order_ts": "2026-01-05 20:27:00",
+        "restaurant_id": 50,
+        "order_ts": "2026-02-15 13:35:00",
         "city": "Bengaluru",
-        "items": 1,
-        "order_value_inr": 281.0,
-        "distance_km": 2.43,
+        "items": 3,
+        "order_value_inr": 801.0,
+        "distance_km": 4.74,
         "weather": "rain",
-        "payment_mode": "wallet",
+        "payment_mode": "card",
         "promo_used": 0
       },
-      "eta_minutes": 49.75872442422803,
-      "cancellation_probability": 0.012192552150367615,
+      "eta_minutes": 58.39539919520678,
+      "cancellation_probability": 0.03367649347775811,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 207,
-        "order_ts": "2026-04-27 12:21:00",
-        "city": "Mumbai",
-        "items": 4,
-        "order_value_inr": 1004.0,
-        "distance_km": 1.71,
+        "restaurant_id": 82,
+        "order_ts": "2026-03-24 18:31:00",
+        "city": "Hyderabad",
+        "items": 3,
+        "order_value_inr": 384.0,
+        "distance_km": 5.24,
         "weather": "rain",
-        "payment_mode": "upi",
-        "promo_used": 1
-      },
-      "eta_minutes": 44.847097082730585,
-      "cancellation_probability": 0.01993569060401862,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 31,
-        "order_ts": "2026-02-16 17:15:00",
-        "city": "Delhi",
-        "items": 2,
-        "order_value_inr": 336.0,
-        "distance_km": 1.99,
-        "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 1
-      },
-      "eta_minutes": 40.25457685447946,
-      "cancellation_probability": 0.007869989602571263,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 19,
-        "order_ts": "2026-04-01 12:01:00",
-        "city": "Delhi",
-        "items": 5,
-        "order_value_inr": 1284.0,
-        "distance_km": 5.15,
-        "weather": "clear",
         "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 51.59922703150749,
-      "cancellation_probability": 0.24581102817047587,
-      "flag": true
-    },
-    {
-      "input": {
-        "restaurant_id": 118,
-        "order_ts": "2026-04-25 15:33:00",
-        "city": "Hyderabad",
-        "items": 4,
-        "order_value_inr": 1055.0,
-        "distance_km": 1.81,
-        "weather": "rain",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 49.94904785990896,
-      "cancellation_probability": 0.04575039022531925,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 124,
-        "order_ts": "2026-02-16 13:37:00",
-        "city": "Mumbai",
-        "items": 5,
-        "order_value_inr": 797.0,
-        "distance_km": 3.06,
-        "weather": "clear",
-        "payment_mode": "card",
         "promo_used": 1
       },
-      "eta_minutes": 46.92226554057644,
-      "cancellation_probability": 0.02444527810133882,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 124,
-        "order_ts": "2026-04-20 12:27:00",
-        "city": "Hyderabad",
-        "items": 4,
-        "order_value_inr": 1260.0,
-        "distance_km": 1.1,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 38.92021692328809,
-      "cancellation_probability": 0.04864854119108914,
+      "eta_minutes": 64.85378386159671,
+      "cancellation_probability": 0.04118949928226571,
       "flag": false
     },
     {
       "input": {
         "restaurant_id": 15,
-        "order_ts": "2026-03-30 20:23:00",
-        "city": "Bengaluru",
-        "items": 2,
-        "order_value_inr": 569.0,
-        "distance_km": 1.14,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 44.422284278044735,
-      "cancellation_probability": 0.05855099661623766,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 20,
-        "order_ts": "2026-04-03 20:34:00",
+        "order_ts": "2026-01-02 12:39:00",
         "city": "Delhi",
         "items": 5,
-        "order_value_inr": 997.0,
-        "distance_km": 1.89,
-        "weather": "rain",
-        "payment_mode": "cod",
-        "promo_used": 1
-      },
-      "eta_minutes": 49.91967170849921,
-      "cancellation_probability": 0.03574617616778174,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 99,
-        "order_ts": "2026-01-14 19:24:00",
-        "city": "Delhi",
-        "items": 5,
-        "order_value_inr": 1229.0,
-        "distance_km": 2.62,
+        "order_value_inr": 852.0,
+        "distance_km": 1.41,
         "weather": "clear",
         "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 44.69605696993256,
-      "cancellation_probability": 0.050766416236888386,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 120,
-        "order_ts": "2026-01-23 18:30:00",
-        "city": "Pune",
-        "items": 4,
-        "order_value_inr": 908.0,
-        "distance_km": 5.17,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 54.09474429683114,
-      "cancellation_probability": 0.06540029225793108,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 164,
-        "order_ts": "2026-01-25 12:38:00",
-        "city": "Bengaluru",
-        "items": 1,
-        "order_value_inr": 249.0,
-        "distance_km": 5.35,
-        "weather": "clear",
-        "payment_mode": "cod",
         "promo_used": 1
       },
-      "eta_minutes": 49.31715516184523,
-      "cancellation_probability": 0.053272986717209085,
+      "eta_minutes": 40.040178697104714,
+      "cancellation_probability": 0.012309898357756912,
       "flag": false
     },
     {
       "input": {
         "restaurant_id": 190,
-        "order_ts": "2026-02-22 17:27:00",
-        "city": "Delhi",
-        "items": 2,
-        "order_value_inr": 263.0,
-        "distance_km": 3.23,
-        "weather": "rain",
-        "payment_mode": "wallet",
-        "promo_used": 0
-      },
-      "eta_minutes": 46.6665078382022,
-      "cancellation_probability": 0.01023523936927441,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 168,
-        "order_ts": "2026-03-13 13:24:00",
-        "city": "Hyderabad",
-        "items": 2,
-        "order_value_inr": 410.0,
-        "distance_km": 1.17,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 41.41032892749003,
-      "cancellation_probability": 0.04862105481218233,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 127,
-        "order_ts": "2026-03-22 19:24:00",
+        "order_ts": "2026-03-17 13:44:00",
         "city": "Bengaluru",
-        "items": 4,
-        "order_value_inr": 637.0,
-        "distance_km": 3.56,
-        "weather": "rain",
-        "payment_mode": "upi",
+        "items": 2,
+        "order_value_inr": 515.0,
+        "distance_km": 10.26,
+        "weather": "clear",
+        "payment_mode": "wallet",
         "promo_used": 1
       },
-      "eta_minutes": 60.49074841502735,
-      "cancellation_probability": 0.016490507609401527,
+      "eta_minutes": 70.07070179159398,
+      "cancellation_probability": 0.0465092028184659,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 202,
-        "order_ts": "2026-03-15 13:12:00",
+        "restaurant_id": 105,
+        "order_ts": "2026-03-07 21:26:00",
+        "city": "Pune",
+        "items": 2,
+        "order_value_inr": 288.0,
+        "distance_km": 1.29,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 41.34800073035798,
+      "cancellation_probability": 0.008275372430573302,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 46,
+        "order_ts": "2026-04-13 20:15:00",
         "city": "Delhi",
-        "items": 1,
-        "order_value_inr": 187.0,
-        "distance_km": 6.26,
+        "items": 2,
+        "order_value_inr": 482.0,
+        "distance_km": 3.73,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 53.64036448409226,
+      "cancellation_probability": 0.021602383019775837,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 108,
+        "order_ts": "2026-04-11 18:36:00",
+        "city": "Pune",
+        "items": 3,
+        "order_value_inr": 854.0,
+        "distance_km": 2.24,
         "weather": "rain",
         "payment_mode": "cod",
         "promo_used": 0
       },
-      "eta_minutes": 61.62777730269745,
-      "cancellation_probability": 0.06516811278556299,
+      "eta_minutes": 55.501620439562664,
+      "cancellation_probability": 0.05575783447995533,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 171,
-        "order_ts": "2026-01-21 11:23:00",
-        "city": "Mumbai",
+        "restaurant_id": 207,
+        "order_ts": "2026-04-09 18:08:00",
+        "city": "Delhi",
         "items": 6,
-        "order_value_inr": 1570.0,
-        "distance_km": 6.02,
-        "weather": "heavy_rain",
-        "payment_mode": "cod",
+        "order_value_inr": 1807.0,
+        "distance_km": 7.33,
+        "weather": "clear",
+        "payment_mode": "upi",
         "promo_used": 0
       },
-      "eta_minutes": 72.25409693807394,
-      "cancellation_probability": 0.5906688572241404,
+      "eta_minutes": 62.85747535137308,
+      "cancellation_probability": 0.14057520812288582,
       "flag": true
     },
     {
       "input": {
-        "restaurant_id": 39,
-        "order_ts": "2026-02-25 11:10:00",
-        "city": "Mumbai",
+        "restaurant_id": 118,
+        "order_ts": "2026-01-26 19:50:00",
+        "city": "Delhi",
+        "items": 36,
+        "order_value_inr": 19389.0,
+        "distance_km": 6.57,
+        "weather": "clear",
+        "payment_mode": "cod",
+        "promo_used": 0
+      },
+      "eta_minutes": 69.9402724584861,
+      "cancellation_probability": 0.03771377511237352,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 66,
+        "order_ts": "2026-01-29 14:41:00",
+        "city": "Hyderabad",
+        "items": 5,
+        "order_value_inr": 1227.0,
+        "distance_km": 2.35,
+        "weather": "rain",
+        "payment_mode": "wallet",
+        "promo_used": 1
+      },
+      "eta_minutes": 50.05718070266546,
+      "cancellation_probability": 0.020451111417681363,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 164,
+        "order_ts": "2026-01-31 15:44:00",
+        "city": "Delhi",
+        "items": 6,
+        "order_value_inr": 1720.0,
+        "distance_km": 1.5,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 33.29407051770293,
+      "cancellation_probability": 0.05475569093819086,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 23,
+        "order_ts": "2026-01-13 11:36:00",
+        "city": "Hyderabad",
         "items": 1,
-        "order_value_inr": 164.0,
-        "distance_km": 2.77,
+        "order_value_inr": 161.0,
+        "distance_km": 4.63,
+        "weather": "rain",
+        "payment_mode": "card",
+        "promo_used": 1
+      },
+      "eta_minutes": 57.56177937709497,
+      "cancellation_probability": 0.006306475015466797,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 206,
+        "order_ts": "2026-03-29 22:10:00",
+        "city": "Mumbai",
+        "items": 3,
+        "order_value_inr": 611.0,
+        "distance_km": 2.18,
+        "weather": "clear",
+        "payment_mode": "wallet",
+        "promo_used": 0
+      },
+      "eta_minutes": 35.77318792564994,
+      "cancellation_probability": 0.017388377220306252,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 34,
+        "order_ts": "2026-04-24 18:51:00",
+        "city": "Hyderabad",
+        "items": 4,
+        "order_value_inr": 1225.0,
+        "distance_km": 2.02,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 37.81461472186503,
+      "cancellation_probability": 0.055245274404089134,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 41,
+        "order_ts": "2026-04-14 20:53:00",
+        "city": "Delhi",
+        "items": 6,
+        "order_value_inr": 1608.0,
+        "distance_km": 6.5,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 71.01137897734998,
+      "cancellation_probability": 0.14365994794203554,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 65,
+        "order_ts": "2026-02-25 21:56:00",
+        "city": "Hyderabad",
+        "items": 5,
+        "order_value_inr": 1179.0,
+        "distance_km": 3.98,
+        "weather": "rain",
+        "payment_mode": "cod",
+        "promo_used": 0
+      },
+      "eta_minutes": 63.098972883359934,
+      "cancellation_probability": 0.17694925645185872,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 6,
+        "order_ts": "2026-02-01 20:02:00",
+        "city": "Pune",
+        "items": 3,
+        "order_value_inr": 404.0,
+        "distance_km": 3.72,
+        "weather": "rain",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 59.47550622463142,
+      "cancellation_probability": 0.015753661729126497,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 174,
+        "order_ts": "2026-03-17 19:32:00",
+        "city": "Delhi",
+        "items": 6,
+        "order_value_inr": 945.0,
+        "distance_km": 2.16,
         "weather": "rain",
         "payment_mode": "upi",
         "promo_used": 1
       },
-      "eta_minutes": 39.40993336826701,
-      "cancellation_probability": 0.006060676746776845,
+      "eta_minutes": 45.37728673740718,
+      "cancellation_probability": 0.012181287199024757,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 36,
-        "order_ts": "2026-04-10 20:25:00",
-        "city": "Mumbai",
+        "restaurant_id": 57,
+        "order_ts": "2026-04-28 12:43:00",
+        "city": "Pune",
         "items": 5,
-        "order_value_inr": 1250.0,
-        "distance_km": 1.61,
-        "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 0
-      },
-      "eta_minutes": 46.63155571141395,
-      "cancellation_probability": 0.03371048431637872,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 167,
-        "order_ts": "2026-01-27 22:48:00",
-        "city": "Delhi",
-        "items": 6,
-        "order_value_inr": 1063.0,
-        "distance_km": 1.41,
+        "order_value_inr": 1150.0,
+        "distance_km": 5.29,
         "weather": "rain",
         "payment_mode": "card",
-        "promo_used": 1
+        "promo_used": 0
       },
-      "eta_minutes": 41.9899316767873,
-      "cancellation_probability": 0.010373220212586841,
+      "eta_minutes": 56.04855788262867,
+      "cancellation_probability": 0.060266102154432885,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 27,
-        "order_ts": "2026-02-09 20:09:00",
-        "city": "Delhi",
-        "items": 2,
-        "order_value_inr": 245.0,
-        "distance_km": 1.6,
+        "restaurant_id": 217,
+        "order_ts": "2026-02-09 20:02:00",
+        "city": "Bengaluru",
+        "items": 6,
+        "order_value_inr": 841.0,
+        "distance_km": 1.72,
         "weather": "clear",
-        "payment_mode": "card",
+        "payment_mode": "upi",
         "promo_used": 0
       },
-      "eta_minutes": 48.10314223064852,
-      "cancellation_probability": 0.009544601854326283,
+      "eta_minutes": 49.153345445382236,
+      "cancellation_probability": 0.018702889886771126,
       "flag": false
     },
     {
@@ -1432,1774 +1080,2126 @@
         "city": "Mumbai",
         "items": 5,
         "order_value_inr": 735.0,
-        "distance_km": 0.73,
+        "distance_km": 0.93,
         "weather": "rain",
         "payment_mode": "card",
         "promo_used": 1
       },
-      "eta_minutes": 38.89041708964812,
-      "cancellation_probability": 0.010462478408324778,
+      "eta_minutes": 39.69246700019639,
+      "cancellation_probability": 0.011010485400113295,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 172,
-        "order_ts": "2026-04-16 18:44:00",
-        "city": "Pune",
-        "items": 2,
-        "order_value_inr": 453.0,
-        "distance_km": 1.22,
-        "weather": "rain",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 44.94930461704573,
-      "cancellation_probability": 0.014706623131468416,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 102,
-        "order_ts": "2026-02-21 19:24:00",
-        "city": "Pune",
-        "items": 2,
-        "order_value_inr": 504.0,
-        "distance_km": 1.02,
-        "weather": "heavy_rain",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 60.18094218905996,
-      "cancellation_probability": 0.0511939315868647,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 74,
-        "order_ts": "2026-02-15 21:14:00",
-        "city": "Delhi",
-        "items": 3,
-        "order_value_inr": 650.0,
-        "distance_km": 5.1,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 58.90283047541127,
-      "cancellation_probability": 0.03817199451300781,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 240,
-        "order_ts": "2026-03-21 12:31:00",
-        "city": "Delhi",
-        "items": 4,
-        "order_value_inr": 1095.0,
-        "distance_km": 2.29,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 1
-      },
-      "eta_minutes": 47.08958371074886,
-      "cancellation_probability": 0.08105265166412887,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 89,
-        "order_ts": "2026-04-08 19:45:00",
-        "city": "Bengaluru",
-        "items": 4,
-        "order_value_inr": 981.0,
-        "distance_km": 2.06,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 48.17898785664193,
-      "cancellation_probability": 0.10863642973955433,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 25,
-        "order_ts": "2026-02-13 19:07:00",
-        "city": "Mumbai",
-        "items": 2,
-        "order_value_inr": 499.0,
-        "distance_km": 3.09,
-        "weather": "rain",
-        "payment_mode": "card",
-        "promo_used": 0
-      },
-      "eta_minutes": 59.93604439076766,
-      "cancellation_probability": 0.018514986062480605,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 16,
-        "order_ts": "2026-03-09 17:08:00",
-        "city": "Hyderabad",
-        "items": 3,
-        "order_value_inr": 725.0,
-        "distance_km": 7.05,
-        "weather": "rain",
-        "payment_mode": "cod",
-        "promo_used": 1
-      },
-      "eta_minutes": 61.215765255062166,
-      "cancellation_probability": 0.12022018828415255,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 34,
-        "order_ts": "2026-03-19 17:37:00",
-        "city": "Mumbai",
-        "items": 3,
-        "order_value_inr": 672.0,
-        "distance_km": 7.37,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 59.889803931498705,
-      "cancellation_probability": 0.08075625441013555,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 160,
-        "order_ts": "2026-04-24 13:11:00",
-        "city": "Hyderabad",
-        "items": 3,
-        "order_value_inr": 528.0,
-        "distance_km": 2.98,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 1
-      },
-      "eta_minutes": 46.986077480587724,
-      "cancellation_probability": 0.010421687766190997,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 173,
-        "order_ts": "2026-02-15 20:36:00",
-        "city": "Mumbai",
-        "items": 5,
-        "order_value_inr": 1428.0,
-        "distance_km": 8.17,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 1
-      },
-      "eta_minutes": 74.52446779868465,
-      "cancellation_probability": 0.0900204477818873,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 116,
-        "order_ts": "2026-04-23 20:02:00",
-        "city": "Pune",
-        "items": 6,
-        "order_value_inr": 1336.0,
-        "distance_km": 8.31,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 65.35506384584241,
-      "cancellation_probability": 0.11842689224134344,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 136,
-        "order_ts": "2026-01-22 20:59:00",
-        "city": "Hyderabad",
-        "items": 6,
-        "order_value_inr": 1932.0,
-        "distance_km": 3.83,
-        "weather": "rain",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 55.68330344988148,
-      "cancellation_probability": 0.22915061978737175,
-      "flag": true
-    },
-    {
-      "input": {
-        "restaurant_id": 228,
-        "order_ts": "2026-02-09 22:33:00",
-        "city": "Delhi",
-        "items": 4,
-        "order_value_inr": 803.0,
-        "distance_km": 3.16,
-        "weather": "clear",
-        "payment_mode": "wallet",
-        "promo_used": 0
-      },
-      "eta_minutes": 48.73672967427483,
-      "cancellation_probability": 0.02754633092438535,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 173,
-        "order_ts": "2026-02-18 20:38:00",
-        "city": "Delhi",
-        "items": 4,
-        "order_value_inr": 802.0,
-        "distance_km": 1.8,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 48.36444188732134,
-      "cancellation_probability": 0.08614182907612267,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 128,
-        "order_ts": "2026-03-25 15:13:00",
-        "city": "Hyderabad",
-        "items": 4,
-        "order_value_inr": 889.0,
-        "distance_km": 2.08,
-        "weather": "rain",
-        "payment_mode": "card",
-        "promo_used": 1
-      },
-      "eta_minutes": 39.76487836150551,
-      "cancellation_probability": 0.021073012770150557,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 70,
-        "order_ts": "2026-03-25 21:21:00",
-        "city": "Delhi",
-        "items": 2,
-        "order_value_inr": 553.0,
-        "distance_km": 3.34,
-        "weather": "clear",
-        "payment_mode": "wallet",
-        "promo_used": 0
-      },
-      "eta_minutes": 55.688495893929236,
-      "cancellation_probability": 0.021712934610060432,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 40,
-        "order_ts": "2026-04-01 14:24:00",
-        "city": "Mumbai",
-        "items": 1,
-        "order_value_inr": 181.0,
-        "distance_km": 3.5,
-        "weather": "heavy_rain",
-        "payment_mode": "card",
-        "promo_used": 0
-      },
-      "eta_minutes": 52.71897010311417,
-      "cancellation_probability": 0.05550697753318621,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 82,
-        "order_ts": "2026-03-12 20:30:00",
-        "city": "Hyderabad",
-        "items": 6,
-        "order_value_inr": 1714.0,
-        "distance_km": 2.76,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 1
-      },
-      "eta_minutes": 54.07423208207555,
-      "cancellation_probability": 0.03197197624869636,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 96,
-        "order_ts": "2026-02-10 18:43:00",
-        "city": "Delhi",
-        "items": 3,
-        "order_value_inr": 565.0,
-        "distance_km": 1.35,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 38.00448292623583,
-      "cancellation_probability": 0.013369057505292358,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 225,
-        "order_ts": "2026-04-28 21:08:00",
-        "city": "Bengaluru",
-        "items": 5,
-        "order_value_inr": 889.0,
-        "distance_km": 4.65,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 56.36847429386053,
-      "cancellation_probability": 0.05786780239418421,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 172,
-        "order_ts": "2026-01-14 22:38:00",
-        "city": "Bengaluru",
-        "items": 1,
-        "order_value_inr": 213.0,
-        "distance_km": 4.27,
-        "weather": "heavy_rain",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 65.81710158351818,
-      "cancellation_probability": 0.1445736617399455,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 29,
-        "order_ts": "2026-04-14 12:35:00",
-        "city": "Delhi",
-        "items": 1,
-        "order_value_inr": 281.0,
-        "distance_km": 1.79,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 35.149513997398756,
-      "cancellation_probability": 0.04342280197537746,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 83,
-        "order_ts": "2026-01-22 19:16:00",
-        "city": "Mumbai",
-        "items": 1,
-        "order_value_inr": 146.0,
-        "distance_km": 2.8,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 48.60156176099953,
-      "cancellation_probability": 0.01032641318720223,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 80,
-        "order_ts": "2026-03-21 18:03:00",
-        "city": "Bengaluru",
-        "items": 6,
-        "order_value_inr": 1431.0,
-        "distance_km": 5.76,
-        "weather": "rain",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 58.03104645549578,
-      "cancellation_probability": 0.06985033008078144,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 235,
-        "order_ts": "2026-04-20 23:30:00",
-        "city": "Mumbai",
-        "items": 3,
-        "order_value_inr": 668.0,
-        "distance_km": 5.36,
-        "weather": "rain",
-        "payment_mode": "card",
-        "promo_used": 0
-      },
-      "eta_minutes": 50.90876386092712,
-      "cancellation_probability": 0.04946715838440741,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 227,
-        "order_ts": "2026-01-01 16:50:00",
-        "city": "Bengaluru",
-        "items": 2,
-        "order_value_inr": 327.0,
-        "distance_km": 2.48,
-        "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 1
-      },
-      "eta_minutes": 40.915390591384046,
-      "cancellation_probability": 0.010128851542170806,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 217,
-        "order_ts": "2026-04-23 11:39:00",
-        "city": "Pune",
-        "items": 4,
-        "order_value_inr": 1009.0,
-        "distance_km": 1.83,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 44.8294634076653,
-      "cancellation_probability": 0.03345629594437598,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 30,
-        "order_ts": "2026-01-01 19:13:00",
-        "city": "Pune",
-        "items": 1,
-        "order_value_inr": 340.0,
-        "distance_km": 1.2,
-        "weather": "heavy_rain",
-        "payment_mode": "card",
-        "promo_used": 0
-      },
-      "eta_minutes": 45.0796179164304,
-      "cancellation_probability": 0.0821437069546705,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 198,
-        "order_ts": "2026-02-19 20:46:00",
-        "city": "Pune",
-        "items": 5,
-        "order_value_inr": 704.0,
-        "distance_km": 3.05,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 49.72118204908235,
-      "cancellation_probability": 0.031926427853327936,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 132,
-        "order_ts": "2026-03-01 20:59:00",
-        "city": "Delhi",
-        "items": 5,
-        "order_value_inr": 1092.0,
-        "distance_km": 5.18,
-        "weather": "heavy_rain",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 67.28642945700538,
-      "cancellation_probability": 0.1798491021826263,
-      "flag": true
-    },
-    {
-      "input": {
-        "restaurant_id": 114,
-        "order_ts": "2026-03-07 22:45:00",
-        "city": "Delhi",
-        "items": 6,
-        "order_value_inr": 1152.0,
-        "distance_km": 2.01,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 1
-      },
-      "eta_minutes": 41.11386961721033,
-      "cancellation_probability": 0.014270181549274182,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 97,
-        "order_ts": "2026-01-27 13:58:00",
-        "city": "Mumbai",
-        "items": 1,
-        "order_value_inr": 126.0,
-        "distance_km": 1.03,
-        "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 0
-      },
-      "eta_minutes": 37.034764940546424,
-      "cancellation_probability": 0.01001173538474461,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 163,
-        "order_ts": "2026-01-10 19:18:00",
-        "city": "Hyderabad",
-        "items": 4,
-        "order_value_inr": 866.0,
-        "distance_km": 2.79,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 46.457600873296215,
-      "cancellation_probability": 0.06298175385812053,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 91,
-        "order_ts": "2026-03-07 21:19:00",
-        "city": "Mumbai",
-        "items": 6,
-        "order_value_inr": 592.0,
-        "distance_km": 4.22,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 53.90549845715303,
-      "cancellation_probability": 0.09182801712993409,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 10,
-        "order_ts": "2026-01-27 22:38:00",
-        "city": "Delhi",
-        "items": 4,
-        "order_value_inr": 364.0,
-        "distance_km": 5.98,
-        "weather": "heavy_rain",
-        "payment_mode": "cod",
-        "promo_used": 1
-      },
-      "eta_minutes": 67.22395011718424,
-      "cancellation_probability": 0.09931610383390631,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 185,
-        "order_ts": "2026-02-28 17:58:00",
-        "city": "Bengaluru",
-        "items": 2,
-        "order_value_inr": 298.0,
-        "distance_km": 2.34,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 42.025726659864226,
-      "cancellation_probability": 0.03849938983898431,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 47,
-        "order_ts": "2026-04-11 12:05:00",
-        "city": "Hyderabad",
-        "items": 5,
-        "order_value_inr": 923.0,
-        "distance_km": 4.3,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 1
-      },
-      "eta_minutes": 45.66691051002336,
-      "cancellation_probability": 0.029348511811937737,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 67,
-        "order_ts": "2026-01-02 20:31:00",
-        "city": "Delhi",
-        "items": 6,
-        "order_value_inr": 1374.0,
-        "distance_km": 1.19,
-        "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 0
-      },
-      "eta_minutes": 45.88645655158479,
-      "cancellation_probability": 0.03458425677639474,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 77,
-        "order_ts": "2026-01-02 22:41:00",
-        "city": "Hyderabad",
-        "items": 6,
-        "order_value_inr": 1244.0,
-        "distance_km": 4.0,
-        "weather": "heavy_rain",
-        "payment_mode": "card",
-        "promo_used": 0
-      },
-      "eta_minutes": 75.68185311411682,
-      "cancellation_probability": 0.09479866409358685,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 85,
-        "order_ts": "2026-04-02 18:05:00",
-        "city": "Hyderabad",
-        "items": 4,
-        "order_value_inr": 656.0,
-        "distance_km": 3.48,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 1
-      },
-      "eta_minutes": 38.690707813680014,
-      "cancellation_probability": 0.07632681199113363,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 71,
-        "order_ts": "2026-04-20 18:20:00",
-        "city": "Delhi",
-        "items": 3,
-        "order_value_inr": 616.0,
-        "distance_km": 2.99,
-        "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 0
-      },
-      "eta_minutes": 41.295972659978894,
-      "cancellation_probability": 0.018290074415912495,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 237,
-        "order_ts": "2026-04-25 18:18:00",
-        "city": "Hyderabad",
-        "items": 6,
-        "order_value_inr": 1309.0,
-        "distance_km": 3.59,
-        "weather": "rain",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 49.57064420990154,
-      "cancellation_probability": 0.05034095913362045,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 137,
-        "order_ts": "2026-04-12 12:26:00",
-        "city": "Hyderabad",
-        "items": 4,
-        "order_value_inr": 708.0,
-        "distance_km": 3.0,
-        "weather": "heavy_rain",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 52.945971924272555,
-      "cancellation_probability": 0.11009486039885615,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 11,
-        "order_ts": "2026-04-04 22:52:00",
-        "city": "Hyderabad",
-        "items": 5,
-        "order_value_inr": 1231.0,
-        "distance_km": 0.61,
-        "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 0
-      },
-      "eta_minutes": 35.71982616963151,
-      "cancellation_probability": 0.026765533801503708,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 177,
-        "order_ts": "2026-03-13 13:00:00",
-        "city": "Mumbai",
-        "items": 6,
-        "order_value_inr": 1238.0,
-        "distance_km": 3.86,
-        "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 0
-      },
-      "eta_minutes": 48.445058009289006,
-      "cancellation_probability": 0.052852881354011595,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 98,
-        "order_ts": "2026-02-20 15:31:00",
-        "city": "Bengaluru",
-        "items": 1,
-        "order_value_inr": 210.0,
-        "distance_km": 1.41,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 37.172192817705785,
-      "cancellation_probability": 0.013424646813552573,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 106,
-        "order_ts": "2026-02-08 19:37:00",
-        "city": "Delhi",
-        "items": 3,
-        "order_value_inr": 773.0,
-        "distance_km": 0.85,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 40.15347295454279,
-      "cancellation_probability": 0.019781256750215675,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 54,
-        "order_ts": "2026-02-08 23:24:00",
-        "city": "Pune",
-        "items": 4,
-        "order_value_inr": 1348.0,
-        "distance_km": 1.29,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 39.495940062693556,
-      "cancellation_probability": 0.04232612411858073,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 201,
-        "order_ts": "2026-02-22 23:40:00",
-        "city": "Hyderabad",
-        "items": 4,
-        "order_value_inr": 1102.0,
-        "distance_km": 6.15,
-        "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 0
-      },
-      "eta_minutes": 50.592226136931075,
-      "cancellation_probability": 0.11866870736421292,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 37,
-        "order_ts": "2026-01-19 18:05:00",
-        "city": "Pune",
-        "items": 2,
-        "order_value_inr": 441.0,
-        "distance_km": 4.12,
-        "weather": "rain",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 57.89404521102787,
-      "cancellation_probability": 0.0739747079885921,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 70,
-        "order_ts": "2026-02-25 20:38:00",
+        "restaurant_id": 112,
+        "order_ts": "2026-02-10 12:18:00",
         "city": "Bengaluru",
         "items": 3,
-        "order_value_inr": 497.0,
-        "distance_km": 4.57,
-        "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 1
-      },
-      "eta_minutes": 60.71072876687953,
-      "cancellation_probability": 0.01781664408443215,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 173,
-        "order_ts": "2026-01-05 22:22:00",
-        "city": "Pune",
-        "items": 2,
-        "order_value_inr": 141.0,
-        "distance_km": 0.53,
-        "weather": "rain",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 42.80088791785847,
-      "cancellation_probability": 0.0036551623710132522,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 147,
-        "order_ts": "2026-04-23 13:43:00",
-        "city": "Bengaluru",
-        "items": 3,
-        "order_value_inr": 599.0,
-        "distance_km": 3.75,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 1
-      },
-      "eta_minutes": 54.47240530264354,
-      "cancellation_probability": 0.05044156207778387,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 193,
-        "order_ts": "2026-04-24 16:37:00",
-        "city": "Pune",
-        "items": 4,
-        "order_value_inr": 860.0,
-        "distance_km": 9.42,
-        "weather": "rain",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 79.21560558802801,
-      "cancellation_probability": 0.19456288633485608,
-      "flag": true
-    },
-    {
-      "input": {
-        "restaurant_id": 224,
-        "order_ts": "2026-04-28 20:41:00",
-        "city": "Delhi",
-        "items": 1,
-        "order_value_inr": 235.0,
-        "distance_km": 3.18,
-        "weather": "heavy_rain",
-        "payment_mode": "wallet",
-        "promo_used": 0
-      },
-      "eta_minutes": 62.710235638674106,
-      "cancellation_probability": 0.03235868771008906,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 15,
-        "order_ts": "2026-04-09 18:45:00",
-        "city": "Mumbai",
-        "items": 2,
         "order_value_inr": 498.0,
-        "distance_km": 3.17,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 47.53963736027064,
-      "cancellation_probability": 0.07169321683178045,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 118,
-        "order_ts": "2026-02-07 15:51:00",
-        "city": "Bengaluru",
-        "items": 5,
-        "order_value_inr": 952.0,
-        "distance_km": 2.33,
+        "distance_km": 10.32,
         "weather": "rain",
         "payment_mode": "upi",
-        "promo_used": 1
+        "promo_used": 0
       },
-      "eta_minutes": 52.11824958338952,
-      "cancellation_probability": 0.022387190211800075,
+      "eta_minutes": 80.41852062700997,
+      "cancellation_probability": 0.07324380915398855,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 236,
-        "order_ts": "2026-03-08 17:28:00",
-        "city": "Delhi",
-        "items": 3,
-        "order_value_inr": 631.0,
-        "distance_km": 2.36,
-        "weather": "rain",
+        "restaurant_id": 183,
+        "order_ts": "2026-04-30 15:02:00",
+        "city": "Hyderabad",
+        "items": 5,
+        "order_value_inr": 1216.0,
+        "distance_km": 5.63,
+        "weather": "clear",
         "payment_mode": "wallet",
         "promo_used": 0
       },
-      "eta_minutes": 51.604842005794026,
-      "cancellation_probability": 0.015514277683912926,
+      "eta_minutes": 57.32001569199102,
+      "cancellation_probability": 0.09106039769622919,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 79,
-        "order_ts": "2026-03-07 19:41:00",
-        "city": "Delhi",
-        "items": 1,
-        "order_value_inr": 183.0,
-        "distance_km": 2.81,
-        "weather": "rain",
-        "payment_mode": "upi",
-        "promo_used": 1
-      },
-      "eta_minutes": 57.922549196146186,
-      "cancellation_probability": 0.008100084102025827,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 234,
-        "order_ts": "2026-01-28 19:11:00",
-        "city": "Bengaluru",
-        "items": 2,
-        "order_value_inr": 375.0,
-        "distance_km": 6.03,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 1
-      },
-      "eta_minutes": 62.80329331148621,
-      "cancellation_probability": 0.021793348427929075,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 204,
-        "order_ts": "2026-04-07 18:30:00",
-        "city": "Delhi",
-        "items": 2,
-        "order_value_inr": 386.0,
-        "distance_km": 1.01,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 38.66110586249384,
-      "cancellation_probability": 0.012356887889224705,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 84,
-        "order_ts": "2026-04-29 19:13:00",
-        "city": "Bengaluru",
+        "restaurant_id": 167,
+        "order_ts": "2026-04-24 21:24:00",
+        "city": "Pune",
         "items": 6,
-        "order_value_inr": 1121.0,
-        "distance_km": 0.97,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 41.958282380225185,
-      "cancellation_probability": 0.030489050845486892,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 193,
-        "order_ts": "2026-03-31 18:47:00",
-        "city": "Hyderabad",
-        "items": 3,
-        "order_value_inr": 675.0,
-        "distance_km": 1.12,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 37.92684005230353,
-      "cancellation_probability": 0.08036464534313192,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 203,
-        "order_ts": "2026-01-03 12:09:00",
-        "city": "Mumbai",
-        "items": 5,
-        "order_value_inr": 1485.0,
-        "distance_km": 3.9,
-        "weather": "rain",
-        "payment_mode": "cod",
-        "promo_used": 1
-      },
-      "eta_minutes": 50.71356983416773,
-      "cancellation_probability": 0.11454503569608245,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 180,
-        "order_ts": "2026-03-29 19:32:00",
-        "city": "Bengaluru",
-        "items": 4,
-        "order_value_inr": 1029.0,
-        "distance_km": 2.51,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 39.48892582162415,
-      "cancellation_probability": 0.06505814632617209,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 165,
-        "order_ts": "2026-01-06 20:23:00",
-        "city": "Hyderabad",
-        "items": 4,
-        "order_value_inr": 793.0,
-        "distance_km": 4.84,
-        "weather": "heavy_rain",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 73.10691218279321,
-      "cancellation_probability": 0.1780959205214884,
-      "flag": true
-    },
-    {
-      "input": {
-        "restaurant_id": 204,
-        "order_ts": "2026-03-15 21:29:00",
-        "city": "Hyderabad",
-        "items": 3,
-        "order_value_inr": 329.0,
-        "distance_km": 0.4,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 41.406183583246296,
-      "cancellation_probability": 0.029827151244586653,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 33,
-        "order_ts": "2026-04-07 11:54:00",
-        "city": "Delhi",
-        "items": 3,
-        "order_value_inr": 565.0,
-        "distance_km": 1.03,
+        "order_value_inr": 1383.0,
+        "distance_km": 3.07,
         "weather": "clear",
         "payment_mode": "cod",
         "promo_used": 1
       },
-      "eta_minutes": 37.90681360209107,
-      "cancellation_probability": 0.02403757217879811,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 190,
-        "order_ts": "2026-04-04 20:26:00",
-        "city": "Hyderabad",
-        "items": 1,
-        "order_value_inr": 324.0,
-        "distance_km": 4.19,
-        "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 0
-      },
-      "eta_minutes": 50.163246147330355,
-      "cancellation_probability": 0.03031392564049519,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 104,
-        "order_ts": "2026-04-28 20:28:00",
-        "city": "Pune",
-        "items": 5,
-        "order_value_inr": 1203.0,
-        "distance_km": 4.24,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 51.86588570504314,
-      "cancellation_probability": 0.07793312869799345,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 192,
-        "order_ts": "2026-03-19 22:27:00",
-        "city": "Delhi",
-        "items": 3,
-        "order_value_inr": 855.0,
-        "distance_km": 5.45,
-        "weather": "rain",
-        "payment_mode": "card",
-        "promo_used": 0
-      },
-      "eta_minutes": 68.5617779060355,
-      "cancellation_probability": 0.04677311402638508,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 201,
-        "order_ts": "2026-01-30 19:34:00",
-        "city": "Bengaluru",
-        "items": 2,
-        "order_value_inr": 470.0,
-        "distance_km": 1.19,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 1
-      },
-      "eta_minutes": 35.46399039314293,
-      "cancellation_probability": 0.01562283711068732,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 57,
-        "order_ts": "2026-03-29 21:06:00",
-        "city": "Pune",
-        "items": 2,
-        "order_value_inr": 287.0,
-        "distance_km": 3.82,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 1
-      },
-      "eta_minutes": 48.72134122675926,
-      "cancellation_probability": 0.024418210529860783,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 103,
-        "order_ts": "2026-01-16 11:47:00",
-        "city": "Hyderabad",
-        "items": 3,
-        "order_value_inr": 348.0,
-        "distance_km": 1.45,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 1
-      },
-      "eta_minutes": 30.960254442924285,
-      "cancellation_probability": 0.007196104276577875,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 38,
-        "order_ts": "2026-03-23 20:00:00",
-        "city": "Pune",
-        "items": 2,
-        "order_value_inr": 577.0,
-        "distance_km": 2.36,
-        "weather": "rain",
-        "payment_mode": "cod",
-        "promo_used": 1
-      },
-      "eta_minutes": 58.71970639410573,
-      "cancellation_probability": 0.042645149367293356,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 144,
-        "order_ts": "2026-02-11 20:55:00",
-        "city": "Delhi",
-        "items": 2,
-        "order_value_inr": 646.0,
-        "distance_km": 1.46,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 1
-      },
-      "eta_minutes": 39.1410988516792,
-      "cancellation_probability": 0.012231780830749769,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 42,
-        "order_ts": "2026-04-14 22:04:00",
-        "city": "Hyderabad",
-        "items": 2,
-        "order_value_inr": 471.0,
-        "distance_km": 8.03,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 67.89179955150124,
-      "cancellation_probability": 0.06503564500397915,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 65,
-        "order_ts": "2026-01-16 18:39:00",
-        "city": "Bengaluru",
-        "items": 2,
-        "order_value_inr": 586.0,
-        "distance_km": 2.75,
-        "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 0
-      },
-      "eta_minutes": 46.62514909715634,
-      "cancellation_probability": 0.028918819845946478,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 35,
-        "order_ts": "2026-04-28 23:34:00",
-        "city": "Mumbai",
-        "items": 3,
-        "order_value_inr": 649.0,
-        "distance_km": 3.38,
-        "weather": "rain",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 50.55757133913701,
-      "cancellation_probability": 0.025455410288339086,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 187,
-        "order_ts": "2026-01-07 20:01:00",
-        "city": "Delhi",
-        "items": 5,
-        "order_value_inr": 1081.0,
-        "distance_km": 4.24,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 1
-      },
-      "eta_minutes": 55.90476642198541,
-      "cancellation_probability": 0.023483457075917386,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 153,
-        "order_ts": "2026-02-10 18:55:00",
-        "city": "Hyderabad",
-        "items": 4,
-        "order_value_inr": 693.0,
-        "distance_km": 2.25,
-        "weather": "clear",
-        "payment_mode": "cod",
-        "promo_used": 0
-      },
-      "eta_minutes": 43.65102716536634,
-      "cancellation_probability": 0.07676473612507624,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 136,
-        "order_ts": "2026-02-24 12:51:00",
-        "city": "Pune",
-        "items": 2,
-        "order_value_inr": 359.0,
-        "distance_km": 5.47,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 1
-      },
-      "eta_minutes": 51.45227072545694,
-      "cancellation_probability": 0.01867537941739107,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 235,
-        "order_ts": "2026-04-02 23:54:00",
-        "city": "Pune",
-        "items": 3,
-        "order_value_inr": 479.0,
-        "distance_km": 1.19,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 27.52419527819609,
-      "cancellation_probability": 0.01871428696302507,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 152,
-        "order_ts": "2026-04-22 11:29:00",
-        "city": "Pune",
-        "items": 3,
-        "order_value_inr": 609.0,
-        "distance_km": 2.33,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 1
-      },
-      "eta_minutes": 37.51331178649649,
-      "cancellation_probability": 0.012639852952156031,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 54,
-        "order_ts": "2026-02-07 18:19:00",
-        "city": "Bengaluru",
-        "items": 6,
-        "order_value_inr": 1466.0,
-        "distance_km": 1.41,
-        "weather": "clear",
-        "payment_mode": "wallet",
-        "promo_used": 1
-      },
-      "eta_minutes": 40.11315820215429,
-      "cancellation_probability": 0.02231450215630374,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 53,
-        "order_ts": "2026-01-11 13:50:00",
-        "city": "Mumbai",
-        "items": 3,
-        "order_value_inr": 505.0,
-        "distance_km": 2.47,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 44.207485216498135,
-      "cancellation_probability": 0.02225092131293309,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 16,
-        "order_ts": "2026-02-07 14:11:00",
-        "city": "Delhi",
-        "items": 6,
-        "order_value_inr": 1500.0,
-        "distance_km": 3.51,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 40.265382706625324,
-      "cancellation_probability": 0.0680884108610962,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 52,
-        "order_ts": "2026-01-27 22:25:00",
-        "city": "Hyderabad",
-        "items": 6,
-        "order_value_inr": 1833.0,
-        "distance_km": 2.63,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 50.5142995488863,
-      "cancellation_probability": 0.055126419971803876,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 108,
-        "order_ts": "2026-01-08 19:53:00",
-        "city": "Pune",
-        "items": 2,
-        "order_value_inr": 547.0,
-        "distance_km": 5.87,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 70.40069625006774,
-      "cancellation_probability": 0.03605472341902893,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 203,
-        "order_ts": "2026-02-23 11:37:00",
-        "city": "Mumbai",
-        "items": 1,
-        "order_value_inr": 248.0,
-        "distance_km": 1.75,
-        "weather": "rain",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 41.46537676687316,
-      "cancellation_probability": 0.01270157441422141,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 91,
-        "order_ts": "2026-02-28 20:21:00",
-        "city": "Bengaluru",
-        "items": 2,
-        "order_value_inr": 490.0,
-        "distance_km": 3.05,
-        "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 0
-      },
-      "eta_minutes": 49.107460061763994,
-      "cancellation_probability": 0.025795763313740602,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 44,
-        "order_ts": "2026-02-06 20:24:00",
-        "city": "Mumbai",
-        "items": 4,
-        "order_value_inr": 725.0,
-        "distance_km": 2.57,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 1
-      },
-      "eta_minutes": 46.62973489428267,
-      "cancellation_probability": 0.01616365223377324,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 163,
-        "order_ts": "2026-03-10 16:52:00",
-        "city": "Mumbai",
-        "items": 1,
-        "order_value_inr": 242.0,
-        "distance_km": 4.71,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 49.151859055414775,
-      "cancellation_probability": 0.038777478574002086,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 83,
-        "order_ts": "2026-03-12 19:15:00",
-        "city": "Mumbai",
-        "items": 1,
-        "order_value_inr": 146.0,
-        "distance_km": 0.85,
-        "weather": "heavy_rain",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 53.470075655505696,
-      "cancellation_probability": 0.02023135935509925,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 208,
-        "order_ts": "2026-04-03 12:54:00",
-        "city": "Delhi",
-        "items": 3,
-        "order_value_inr": 554.0,
-        "distance_km": 2.6,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 56.599111927486554,
-      "cancellation_probability": 0.013872585075502968,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 173,
-        "order_ts": "2026-04-11 18:46:00",
-        "city": "Delhi",
-        "items": 1,
-        "order_value_inr": 282.0,
-        "distance_km": 8.61,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 71.16494775738933,
-      "cancellation_probability": 0.05055740535158177,
+      "eta_minutes": 48.73987982095066,
+      "cancellation_probability": 0.08512105300975058,
       "flag": false
     },
     {
       "input": {
         "restaurant_id": 36,
-        "order_ts": "2026-03-19 17:12:00",
-        "city": "Pune",
-        "items": 6,
-        "order_value_inr": 1621.0,
-        "distance_km": 2.34,
+        "order_ts": "2026-04-15 13:20:00",
+        "city": "Bengaluru",
+        "items": 5,
+        "order_value_inr": 1261.0,
+        "distance_km": 4.04,
         "weather": "rain",
+        "payment_mode": "cod",
+        "promo_used": 0
+      },
+      "eta_minutes": 57.39368853422738,
+      "cancellation_probability": 0.1394178349779894,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 90,
+        "order_ts": "2026-04-26 20:05:00",
+        "city": "Mumbai",
+        "items": 1,
+        "order_value_inr": 241.0,
+        "distance_km": 1.25,
+        "weather": "clear",
         "payment_mode": "upi",
         "promo_used": 1
       },
-      "eta_minutes": 49.79328558245537,
-      "cancellation_probability": 0.020113145500980336,
+      "eta_minutes": 45.92064016915625,
+      "cancellation_probability": 0.006161014951975487,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 124,
-        "order_ts": "2026-01-18 10:55:00",
-        "city": "Pune",
-        "items": 1,
-        "order_value_inr": 105.0,
-        "distance_km": 2.79,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 45.958607228563395,
-      "cancellation_probability": 0.0073630249221515445,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 102,
-        "order_ts": "2026-03-03 13:31:00",
-        "city": "Pune",
-        "items": 4,
-        "order_value_inr": 1126.0,
-        "distance_km": 5.08,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 58.86343192854374,
-      "cancellation_probability": 0.08406179942564775,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 128,
-        "order_ts": "2026-03-16 20:19:00",
+        "restaurant_id": 134,
+        "order_ts": "2026-02-01 21:20:00",
         "city": "Delhi",
         "items": 1,
-        "order_value_inr": 230.0,
-        "distance_km": 5.64,
-        "weather": "clear",
+        "order_value_inr": 177.0,
+        "distance_km": 2.16,
+        "weather": "rain",
         "payment_mode": "wallet",
         "promo_used": 0
       },
-      "eta_minutes": 54.25240440056989,
-      "cancellation_probability": 0.02215451092057733,
+      "eta_minutes": 51.651032576766696,
+      "cancellation_probability": 0.007683314843463384,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 184,
-        "order_ts": "2026-02-26 20:22:00",
+        "restaurant_id": 155,
+        "order_ts": "2026-01-16 14:41:00",
+        "city": "Delhi",
+        "items": 1,
+        "order_value_inr": 279.0,
+        "distance_km": 3.13,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 1
+      },
+      "eta_minutes": 36.66966845882805,
+      "cancellation_probability": 0.013308951065825449,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 108,
+        "order_ts": "2026-01-26 15:57:00",
+        "city": "Mumbai",
+        "items": 4,
+        "order_value_inr": 685.0,
+        "distance_km": 4.46,
+        "weather": "heavy_rain",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 73.06511279593241,
+      "cancellation_probability": 0.11671654091660558,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 189,
+        "order_ts": "2026-04-02 14:52:00",
         "city": "Bengaluru",
-        "items": 3,
-        "order_value_inr": 690.0,
-        "distance_km": 7.16,
+        "items": 5,
+        "order_value_inr": 885.0,
+        "distance_km": 8.96,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 63.239254339685665,
+      "cancellation_probability": 0.14085582283275805,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 5,
+        "order_ts": "2026-03-17 22:36:00",
+        "city": "Pune",
+        "items": 1,
+        "order_value_inr": 245.0,
+        "distance_km": 1.6,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 1
+      },
+      "eta_minutes": 39.18093299457088,
+      "cancellation_probability": 0.005796335416263476,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 183,
+        "order_ts": "2026-02-02 12:13:00",
+        "city": "Delhi",
+        "items": 1,
+        "order_value_inr": 254.0,
+        "distance_km": 1.44,
         "weather": "rain",
         "payment_mode": "upi",
         "promo_used": 1
       },
-      "eta_minutes": 71.46323077844997,
-      "cancellation_probability": 0.028501177238715633,
+      "eta_minutes": 45.18302471593068,
+      "cancellation_probability": 0.0050265193368918696,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 118,
-        "order_ts": "2026-01-28 10:37:00",
-        "city": "Mumbai",
-        "items": 1,
-        "order_value_inr": 200.0,
-        "distance_km": 2.32,
-        "weather": "heavy_rain",
-        "payment_mode": "cod",
+        "restaurant_id": 45,
+        "order_ts": "2026-01-04 20:40:00",
+        "city": "Bengaluru",
+        "items": 5,
+        "order_value_inr": 937.0,
+        "distance_km": 3.13,
+        "weather": "clear",
+        "payment_mode": "upi",
         "promo_used": 1
       },
-      "eta_minutes": 60.01288604112595,
-      "cancellation_probability": 0.053951506055397926,
+      "eta_minutes": 48.211192429532716,
+      "cancellation_probability": 0.019543346547369805,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 62,
-        "order_ts": "2026-04-14 21:24:00",
-        "city": "Delhi",
-        "items": 4,
-        "order_value_inr": 738.0,
-        "distance_km": 1.34,
-        "weather": "clear",
-        "payment_mode": "cod",
+        "restaurant_id": 26,
+        "order_ts": "2026-02-05 19:44:00",
+        "city": "Pune",
+        "items": 6,
+        "order_value_inr": 989.0,
+        "distance_km": 2.92,
+        "weather": "rain",
+        "payment_mode": "upi",
         "promo_used": 0
       },
-      "eta_minutes": 48.85579089385763,
-      "cancellation_probability": 0.05638176356355017,
+      "eta_minutes": 56.701420630178895,
+      "cancellation_probability": 0.03192521321342814,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 174,
-        "order_ts": "2026-04-30 20:40:00",
-        "city": "Pune",
+        "restaurant_id": 167,
+        "order_ts": "2026-04-25 19:19:00",
+        "city": "Mumbai",
         "items": 1,
-        "order_value_inr": 196.0,
-        "distance_km": 1.41,
+        "order_value_inr": 257.0,
+        "distance_km": 7.18,
+        "weather": "heavy_rain",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 80.11795716523577,
+      "cancellation_probability": 0.17299373554773212,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 2,
+        "order_ts": "2026-04-15 11:03:00",
+        "city": "Delhi",
+        "items": 3,
+        "order_value_inr": 596.0,
+        "distance_km": 1.51,
         "weather": "clear",
-        "payment_mode": "cod",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 43.201106237753024,
+      "cancellation_probability": 0.01235709250331809,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 116,
+        "order_ts": "2026-03-14 10:36:00",
+        "city": "Mumbai",
+        "items": 6,
+        "order_value_inr": 1289.0,
+        "distance_km": 4.51,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 44.633077413606834,
+      "cancellation_probability": 0.03688204607239975,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 63,
+        "order_ts": "2026-02-05 19:53:00",
+        "city": "Pune",
+        "items": 5,
+        "order_value_inr": 780.0,
+        "distance_km": 2.49,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 45.489562558011905,
+      "cancellation_probability": 0.040748317022810024,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 193,
+        "order_ts": "2026-04-13 17:28:00",
+        "city": "Mumbai",
+        "items": 1,
+        "order_value_inr": 274.0,
+        "distance_km": 1.47,
+        "weather": "heavy_rain",
+        "payment_mode": "card",
         "promo_used": 1
       },
-      "eta_minutes": 36.95428462769634,
-      "cancellation_probability": 0.01766800543527053,
+      "eta_minutes": 52.825024980922215,
+      "cancellation_probability": 0.038569433838783265,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 3,
+        "order_ts": "2026-03-07 22:11:00",
+        "city": "Delhi",
+        "items": 1,
+        "order_value_inr": 80.0,
+        "distance_km": 5.69,
+        "weather": "rain",
+        "payment_mode": "wallet",
+        "promo_used": 0
+      },
+      "eta_minutes": 70.22152743444546,
+      "cancellation_probability": 0.006510279234855763,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 17,
+        "order_ts": "2026-02-22 22:04:00",
+        "city": "Mumbai",
+        "items": 6,
+        "order_value_inr": 1452.0,
+        "distance_km": 9.61,
+        "weather": "heavy_rain",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 82.41208992623264,
+      "cancellation_probability": 0.43806002912775155,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 119,
+        "order_ts": "2026-02-11 15:44:00",
+        "city": "Pune",
+        "items": 6,
+        "order_value_inr": 1222.0,
+        "distance_km": 3.75,
+        "weather": "rain",
+        "payment_mode": "upi",
+        "promo_used": 1
+      },
+      "eta_minutes": 53.95652043113034,
+      "cancellation_probability": 0.025241504294724167,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 162,
+        "order_ts": "2026-02-24 19:11:00",
+        "city": "Delhi",
+        "items": 6,
+        "order_value_inr": 1692.0,
+        "distance_km": 2.48,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 1
+      },
+      "eta_minutes": 50.65456476296896,
+      "cancellation_probability": 0.023122097820405887,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 219,
+        "order_ts": "2026-03-22 14:29:00",
+        "city": "Bengaluru",
+        "items": 3,
+        "order_value_inr": 675.0,
+        "distance_km": 1.88,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 1
+      },
+      "eta_minutes": 39.30222757440295,
+      "cancellation_probability": 0.014621020009371584,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 89,
+        "order_ts": "2026-01-15 13:23:00",
+        "city": "Mumbai",
+        "items": 1,
+        "order_value_inr": 169.0,
+        "distance_km": 2.96,
+        "weather": "rain",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 52.534019975118134,
+      "cancellation_probability": 0.010144497654122687,
       "flag": false
     },
     {
       "input": {
         "restaurant_id": 104,
-        "order_ts": "2026-03-06 20:47:00",
+        "order_ts": "2026-03-27 18:08:00",
         "city": "Bengaluru",
-        "items": 1,
-        "order_value_inr": 244.0,
-        "distance_km": 2.51,
+        "items": 4,
+        "order_value_inr": 664.0,
+        "distance_km": 1.54,
         "weather": "clear",
-        "payment_mode": "card",
-        "promo_used": 1
-      },
-      "eta_minutes": 44.67072758495334,
-      "cancellation_probability": 0.010695611052090938,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 85,
-        "order_ts": "2026-02-02 12:12:00",
-        "city": "Hyderabad",
-        "items": 2,
-        "order_value_inr": 289.0,
-        "distance_km": 1.86,
-        "weather": "heavy_rain",
         "payment_mode": "upi",
-        "promo_used": 1
+        "promo_used": 0
       },
-      "eta_minutes": 45.3036441962271,
-      "cancellation_probability": 0.024015784232983242,
+      "eta_minutes": 35.11101698578197,
+      "cancellation_probability": 0.031435224633874194,
       "flag": false
     },
     {
       "input": {
-        "restaurant_id": 172,
-        "order_ts": "2026-02-28 17:36:00",
-        "city": "Mumbai",
-        "items": 5,
-        "order_value_inr": 1169.0,
-        "distance_km": 2.93,
-        "weather": "clear",
+        "restaurant_id": 37,
+        "order_ts": "2026-04-02 14:10:00",
+        "city": "Pune",
+        "items": 3,
+        "order_value_inr": 839.0,
+        "distance_km": 7.26,
+        "weather": "rain",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 71.37379834623079,
+      "cancellation_probability": 0.07483564424693338,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 83,
+        "order_ts": "2026-02-01 19:12:00",
+        "city": "Delhi",
+        "items": 2,
+        "order_value_inr": 521.0,
+        "distance_km": 3.96,
+        "weather": "rain",
         "payment_mode": "card",
         "promo_used": 1
       },
-      "eta_minutes": 46.73200082518948,
-      "cancellation_probability": 0.030564447405216313,
+      "eta_minutes": 59.01729933438157,
+      "cancellation_probability": 0.010376893147499597,
       "flag": false
     },
     {
       "input": {
         "restaurant_id": 228,
-        "order_ts": "2026-03-10 16:07:00",
-        "city": "Hyderabad",
-        "items": 6,
-        "order_value_inr": 1199.0,
-        "distance_km": 2.3,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 45.36032749450672,
-      "cancellation_probability": 0.04613511897996606,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 43,
-        "order_ts": "2026-03-03 13:23:00",
-        "city": "Hyderabad",
-        "items": 1,
-        "order_value_inr": 304.0,
-        "distance_km": 2.94,
-        "weather": "clear",
-        "payment_mode": "upi",
-        "promo_used": 0
-      },
-      "eta_minutes": 48.05125514542421,
-      "cancellation_probability": 0.029269624979776632,
-      "flag": false
-    },
-    {
-      "input": {
-        "restaurant_id": 179,
-        "order_ts": "2026-04-29 19:18:00",
+        "order_ts": "2026-03-23 18:59:00",
         "city": "Mumbai",
         "items": 4,
-        "order_value_inr": 918.0,
-        "distance_km": 2.48,
+        "order_value_inr": 1075.0,
+        "distance_km": 2.12,
+        "weather": "rain",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 50.3417537696334,
+      "cancellation_probability": 0.04135995189787666,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 135,
+        "order_ts": "2026-01-18 21:03:00",
+        "city": "Pune",
+        "items": 5,
+        "order_value_inr": 923.0,
+        "distance_km": 4.54,
+        "weather": "rain",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 68.97237338622281,
+      "cancellation_probability": 0.03977728643858468,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 37,
+        "order_ts": "2026-03-26 21:40:00",
+        "city": "Mumbai",
+        "items": 2,
+        "order_value_inr": 459.0,
+        "distance_km": 1.33,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 45.703726057820354,
+      "cancellation_probability": 0.01750614747640416,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 85,
+        "order_ts": "2026-04-28 21:56:00",
+        "city": "Mumbai",
+        "items": 6,
+        "order_value_inr": 1173.0,
+        "distance_km": 1.47,
+        "weather": "rain",
+        "payment_mode": "card",
+        "promo_used": 1
+      },
+      "eta_minutes": 41.171929966908245,
+      "cancellation_probability": 0.021575310882962766,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 215,
+        "order_ts": "2026-02-21 22:01:00",
+        "city": "Hyderabad",
+        "items": 5,
+        "order_value_inr": 1044.0,
+        "distance_km": 3.79,
+        "weather": "clear",
+        "payment_mode": "cod",
+        "promo_used": 1
+      },
+      "eta_minutes": 52.86391418543521,
+      "cancellation_probability": 0.06502228097881343,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 127,
+        "order_ts": "2026-04-04 17:00:00",
+        "city": "Delhi",
+        "items": 5,
+        "order_value_inr": 914.0,
+        "distance_km": 4.01,
+        "weather": "rain",
+        "payment_mode": "upi",
+        "promo_used": 1
+      },
+      "eta_minutes": 57.429137456294946,
+      "cancellation_probability": 0.018110223034470217,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 25,
+        "order_ts": "2026-01-14 20:28:00",
+        "city": "Delhi",
+        "items": 5,
+        "order_value_inr": 1573.0,
+        "distance_km": 1.17,
+        "weather": "rain",
+        "payment_mode": "upi",
+        "promo_used": 1
+      },
+      "eta_minutes": 51.67975737072937,
+      "cancellation_probability": 0.01844357112188608,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 197,
+        "order_ts": "2026-04-21 21:00:00",
+        "city": "Hyderabad",
+        "items": 6,
+        "order_value_inr": 1700.0,
+        "distance_km": 9.81,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 69.68345819047013,
+      "cancellation_probability": 0.27553966000415503,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 29,
+        "order_ts": "2026-03-07 18:58:00",
+        "city": "Mumbai",
+        "items": 3,
+        "order_value_inr": 732.0,
+        "distance_km": 1.15,
+        "weather": "rain",
+        "payment_mode": "wallet",
+        "promo_used": 0
+      },
+      "eta_minutes": 37.779516378978954,
+      "cancellation_probability": 0.022627765964404044,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 157,
+        "order_ts": "2026-03-14 12:26:00",
+        "city": "Mumbai",
+        "items": 4,
+        "order_value_inr": 781.0,
+        "distance_km": 6.07,
+        "weather": "heavy_rain",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 75.73945314369851,
+      "cancellation_probability": 0.19088656138858678,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 170,
+        "order_ts": "2026-04-05 23:02:00",
+        "city": "Pune",
+        "items": 4,
+        "order_value_inr": 1236.0,
+        "distance_km": 7.46,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 70.42441981658749,
+      "cancellation_probability": 0.14505297780687665,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 121,
+        "order_ts": "2026-03-12 20:51:00",
+        "city": "Bengaluru",
+        "items": 2,
+        "order_value_inr": 604.0,
+        "distance_km": 5.15,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 63.74809434291588,
+      "cancellation_probability": 0.042439949563067715,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 1,
+        "order_ts": "2026-02-25 18:57:00",
+        "city": "Hyderabad",
+        "items": 5,
+        "order_value_inr": 1295.0,
+        "distance_km": 7.51,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 1
+      },
+      "eta_minutes": 66.79801516241636,
+      "cancellation_probability": 0.07545469264554105,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 121,
+        "order_ts": "2026-02-25 13:41:00",
+        "city": "Hyderabad",
+        "items": 1,
+        "order_value_inr": 243.0,
+        "distance_km": 2.76,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 1
+      },
+      "eta_minutes": 49.0013306286991,
+      "cancellation_probability": 0.008348962126221481,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 61,
+        "order_ts": "2026-02-05 18:38:00",
+        "city": "Hyderabad",
+        "items": 6,
+        "order_value_inr": 1348.0,
+        "distance_km": 2.61,
+        "weather": "rain",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 47.5162134860977,
+      "cancellation_probability": 0.044499474120260625,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 197,
+        "order_ts": "2026-04-19 18:38:00",
+        "city": "Mumbai",
+        "items": 6,
+        "order_value_inr": 864.0,
+        "distance_km": 1.33,
+        "weather": "rain",
+        "payment_mode": "cod",
+        "promo_used": 0
+      },
+      "eta_minutes": 34.617676438179004,
+      "cancellation_probability": 0.1094701665197392,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 231,
+        "order_ts": "2026-01-07 12:24:00",
+        "city": "Mumbai",
+        "items": 3,
+        "order_value_inr": 635.0,
+        "distance_km": 14.12,
         "weather": "clear",
         "payment_mode": "wallet",
         "promo_used": 1
       },
-      "eta_minutes": 51.622901385463294,
-      "cancellation_probability": 0.022078393282039654,
+      "eta_minutes": 85.03823863981827,
+      "cancellation_probability": 0.09082468243025427,
       "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 89,
+        "order_ts": "2026-03-31 19:15:00",
+        "city": "Mumbai",
+        "items": 5,
+        "order_value_inr": 1185.0,
+        "distance_km": 7.91,
+        "weather": "clear",
+        "payment_mode": "wallet",
+        "promo_used": 1
+      },
+      "eta_minutes": 72.04513893952411,
+      "cancellation_probability": 0.0567030326630045,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 232,
+        "order_ts": "2026-03-31 19:48:00",
+        "city": "Mumbai",
+        "items": 2,
+        "order_value_inr": 444.0,
+        "distance_km": 1.18,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 38.630532068568506,
+      "cancellation_probability": 0.03290955292071351,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 114,
+        "order_ts": "2026-02-04 13:44:00",
+        "city": "Mumbai",
+        "items": 5,
+        "order_value_inr": 1205.0,
+        "distance_km": 15.49,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 1
+      },
+      "eta_minutes": 97.39558979288884,
+      "cancellation_probability": 0.2369565293720765,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 160,
+        "order_ts": "2026-02-08 21:51:00",
+        "city": "Delhi",
+        "items": 6,
+        "order_value_inr": 1524.0,
+        "distance_km": 2.63,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 50.99805654317516,
+      "cancellation_probability": 0.0410994978602524,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 237,
+        "order_ts": "2026-01-22 19:32:00",
+        "city": "Pune",
+        "items": 6,
+        "order_value_inr": 766.0,
+        "distance_km": 1.6,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 40.45391096843735,
+      "cancellation_probability": 0.01947980271018648,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 14,
+        "order_ts": "2026-02-02 13:30:00",
+        "city": "Delhi",
+        "items": 6,
+        "order_value_inr": 1066.0,
+        "distance_km": 0.58,
+        "weather": "rain",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 37.485333758685016,
+      "cancellation_probability": 0.028882472654089903,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 159,
+        "order_ts": "2026-04-16 20:45:00",
+        "city": "Bengaluru",
+        "items": 4,
+        "order_value_inr": 706.0,
+        "distance_km": 2.25,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 1
+      },
+      "eta_minutes": 61.465658187401175,
+      "cancellation_probability": 0.011946705728355714,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 90,
+        "order_ts": "2026-04-24 14:57:00",
+        "city": "Pune",
+        "items": 6,
+        "order_value_inr": 687.0,
+        "distance_km": 3.68,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 51.103051927982584,
+      "cancellation_probability": 0.026556957738980414,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 42,
+        "order_ts": "2026-03-30 19:02:00",
+        "city": "Pune",
+        "items": 3,
+        "order_value_inr": 684.0,
+        "distance_km": 4.05,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 56.66453155830292,
+      "cancellation_probability": 0.04205675900311185,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 227,
+        "order_ts": "2026-04-21 18:42:00",
+        "city": "Mumbai",
+        "items": 2,
+        "order_value_inr": 279.0,
+        "distance_km": 4.52,
+        "weather": "rain",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 55.08058404802517,
+      "cancellation_probability": 0.020015432922978596,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 56,
+        "order_ts": "2026-01-16 21:57:00",
+        "city": "Pune",
+        "items": 1,
+        "order_value_inr": 186.0,
+        "distance_km": 0.43,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 35.090736766010394,
+      "cancellation_probability": 0.007926778874674772,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 2,
+        "order_ts": "2026-04-18 22:15:00",
+        "city": "Hyderabad",
+        "items": 5,
+        "order_value_inr": 739.0,
+        "distance_km": 4.03,
+        "weather": "clear",
+        "payment_mode": "cod",
+        "promo_used": 1
+      },
+      "eta_minutes": 53.396928002302175,
+      "cancellation_probability": 0.04947927964411402,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 187,
+        "order_ts": "2026-01-01 20:16:00",
+        "city": "Delhi",
+        "items": 4,
+        "order_value_inr": 658.0,
+        "distance_km": 3.82,
+        "weather": "rain",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 60.33131507734237,
+      "cancellation_probability": 0.031764848986155704,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 148,
+        "order_ts": "2026-01-20 13:29:00",
+        "city": "Bengaluru",
+        "items": 3,
+        "order_value_inr": 709.0,
+        "distance_km": 1.58,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 48.31436701008435,
+      "cancellation_probability": 0.029243577843173732,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 139,
+        "order_ts": "2026-02-28 22:32:00",
+        "city": "Bengaluru",
+        "items": 6,
+        "order_value_inr": 1307.0,
+        "distance_km": 12.42,
+        "weather": "clear",
+        "payment_mode": "cod",
+        "promo_used": 1
+      },
+      "eta_minutes": 79.50735771823179,
+      "cancellation_probability": 0.33154053851466825,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 113,
+        "order_ts": "2026-03-06 19:56:00",
+        "city": "Hyderabad",
+        "items": 1,
+        "order_value_inr": 249.0,
+        "distance_km": 5.16,
+        "weather": "clear",
+        "payment_mode": "cod",
+        "promo_used": 0
+      },
+      "eta_minutes": 65.52551867742864,
+      "cancellation_probability": 0.10707685777421173,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 150,
+        "order_ts": "2026-02-08 18:09:00",
+        "city": "Pune",
+        "items": 2,
+        "order_value_inr": 439.0,
+        "distance_km": 1.72,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 33.99371333986474,
+      "cancellation_probability": 0.020848181945703707,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 125,
+        "order_ts": "2026-02-10 19:10:00",
+        "city": "Bengaluru",
+        "items": 2,
+        "order_value_inr": 249.0,
+        "distance_km": 2.36,
+        "weather": "heavy_rain",
+        "payment_mode": "cod",
+        "promo_used": 0
+      },
+      "eta_minutes": 56.36165116041551,
+      "cancellation_probability": 0.11449218178858676,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 137,
+        "order_ts": "2026-04-09 22:46:00",
+        "city": "Pune",
+        "items": 2,
+        "order_value_inr": 441.0,
+        "distance_km": 2.87,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 38.504379455014785,
+      "cancellation_probability": 0.01769658933268826,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 82,
+        "order_ts": "2026-02-21 17:40:00",
+        "city": "Bengaluru",
+        "items": 2,
+        "order_value_inr": 526.0,
+        "distance_km": 1.32,
+        "weather": "clear",
+        "payment_mode": "wallet",
+        "promo_used": 0
+      },
+      "eta_minutes": 42.84621063320904,
+      "cancellation_probability": 0.015256701561676638,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 37,
+        "order_ts": "2026-01-27 18:13:00",
+        "city": "Pune",
+        "items": 3,
+        "order_value_inr": 449.0,
+        "distance_km": 7.43,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 65.75595262304016,
+      "cancellation_probability": 0.04064884316307152,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 138,
+        "order_ts": "2026-03-16 13:03:00",
+        "city": "Hyderabad",
+        "items": 5,
+        "order_value_inr": 747.0,
+        "distance_km": 8.85,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 71.43606023342184,
+      "cancellation_probability": 0.11328228371762551,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 139,
+        "order_ts": "2026-04-27 18:45:00",
+        "city": "Pune",
+        "items": 1,
+        "order_value_inr": 185.0,
+        "distance_km": 2.1,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 36.807565303913776,
+      "cancellation_probability": 0.011457017060651623,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 38,
+        "order_ts": "2026-03-01 12:03:00",
+        "city": "Pune",
+        "items": 4,
+        "order_value_inr": 1285.0,
+        "distance_km": 6.3,
+        "weather": "clear",
+        "payment_mode": "cod",
+        "promo_used": 0
+      },
+      "eta_minutes": 64.89404684414616,
+      "cancellation_probability": 0.30709881452007326,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 78,
+        "order_ts": "2026-01-22 19:06:00",
+        "city": "Delhi",
+        "items": 3,
+        "order_value_inr": 633.0,
+        "distance_km": 2.97,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 56.86538463723261,
+      "cancellation_probability": 0.022690197113086445,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 185,
+        "order_ts": "2026-02-02 18:19:00",
+        "city": "Mumbai",
+        "items": 6,
+        "order_value_inr": 1852.0,
+        "distance_km": 3.55,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 1
+      },
+      "eta_minutes": 47.41168927345513,
+      "cancellation_probability": 0.031103614329301282,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 35,
+        "order_ts": "2026-03-25 13:26:00",
+        "city": "Mumbai",
+        "items": 2,
+        "order_value_inr": 579.0,
+        "distance_km": 1.03,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 35.18452307753576,
+      "cancellation_probability": 0.024817930140740338,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 67,
+        "order_ts": "2026-03-09 21:07:00",
+        "city": "Bengaluru",
+        "items": 5,
+        "order_value_inr": 1461.0,
+        "distance_km": 3.27,
+        "weather": "rain",
+        "payment_mode": "cod",
+        "promo_used": 0
+      },
+      "eta_minutes": 60.16095297154577,
+      "cancellation_probability": 0.13521793619014474,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 38,
+        "order_ts": "2026-04-04 21:43:00",
+        "city": "Hyderabad",
+        "items": 6,
+        "order_value_inr": 1438.0,
+        "distance_km": 5.6,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 67.10166878298236,
+      "cancellation_probability": 0.10338774862798947,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 45,
+        "order_ts": "2026-02-22 19:10:00",
+        "city": "Hyderabad",
+        "items": 3,
+        "order_value_inr": 616.0,
+        "distance_km": 9.22,
+        "weather": "clear",
+        "payment_mode": "cod",
+        "promo_used": 1
+      },
+      "eta_minutes": 73.64486000272305,
+      "cancellation_probability": 0.16457732846578355,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 106,
+        "order_ts": "2026-02-13 11:29:00",
+        "city": "Pune",
+        "items": 3,
+        "order_value_inr": 845.0,
+        "distance_km": 12.2,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 81.81533586088207,
+      "cancellation_probability": 0.18218168711857688,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 117,
+        "order_ts": "2026-04-06 19:08:00",
+        "city": "Mumbai",
+        "items": 3,
+        "order_value_inr": 489.0,
+        "distance_km": 4.83,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 1
+      },
+      "eta_minutes": 57.72570182143265,
+      "cancellation_probability": 0.015940780435264132,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 198,
+        "order_ts": "2026-02-14 13:47:00",
+        "city": "Mumbai",
+        "items": 1,
+        "order_value_inr": 256.0,
+        "distance_km": 6.47,
+        "weather": "rain",
+        "payment_mode": "card",
+        "promo_used": 1
+      },
+      "eta_minutes": 65.25953815367359,
+      "cancellation_probability": 0.018105694396325065,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 9,
+        "order_ts": "2026-03-08 13:32:00",
+        "city": "Hyderabad",
+        "items": 1,
+        "order_value_inr": 300.0,
+        "distance_km": 9.03,
+        "weather": "clear",
+        "payment_mode": "cod",
+        "promo_used": 0
+      },
+      "eta_minutes": 67.31234661856357,
+      "cancellation_probability": 0.23697145333309808,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 192,
+        "order_ts": "2026-01-10 19:46:00",
+        "city": "Pune",
+        "items": 5,
+        "order_value_inr": 1147.0,
+        "distance_km": 16.99,
+        "weather": "heavy_rain",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 130.1620779990312,
+      "cancellation_probability": 0.7474447156694504,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 234,
+        "order_ts": "2026-03-18 21:11:00",
+        "city": "Hyderabad",
+        "items": 2,
+        "order_value_inr": 297.0,
+        "distance_km": 5.05,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 59.11581878172452,
+      "cancellation_probability": 0.027713401237817677,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 28,
+        "order_ts": "2026-01-27 19:12:00",
+        "city": "Hyderabad",
+        "items": 4,
+        "order_value_inr": 752.0,
+        "distance_km": 4.87,
+        "weather": "rain",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 69.86699266101091,
+      "cancellation_probability": 0.049282836943893876,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 5,
+        "order_ts": "2026-03-07 11:21:00",
+        "city": "Delhi",
+        "items": 6,
+        "order_value_inr": 1514.0,
+        "distance_km": 2.22,
+        "weather": "heavy_rain",
+        "payment_mode": "wallet",
+        "promo_used": 1
+      },
+      "eta_minutes": 55.98737291681531,
+      "cancellation_probability": 0.04784639341602729,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 168,
+        "order_ts": "2026-04-27 19:08:00",
+        "city": "Hyderabad",
+        "items": 6,
+        "order_value_inr": 1643.0,
+        "distance_km": 0.64,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 44.369616713332775,
+      "cancellation_probability": 0.05106893851166786,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 124,
+        "order_ts": "2026-02-16 12:08:00",
+        "city": "Pune",
+        "items": 1,
+        "order_value_inr": 321.0,
+        "distance_km": 5.8,
+        "weather": "clear",
+        "payment_mode": "cod",
+        "promo_used": 0
+      },
+      "eta_minutes": 58.64650907533,
+      "cancellation_probability": 0.1367639880475364,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 21,
+        "order_ts": "2026-03-06 12:51:00",
+        "city": "Delhi",
+        "items": 5,
+        "order_value_inr": 1137.0,
+        "distance_km": 1.99,
+        "weather": "heavy_rain",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 62.641028602749415,
+      "cancellation_probability": 0.11271670186926115,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 211,
+        "order_ts": "2026-04-17 21:22:00",
+        "city": "Mumbai",
+        "items": 6,
+        "order_value_inr": 1579.0,
+        "distance_km": 2.9,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 49.77643569436732,
+      "cancellation_probability": 0.047780834655288824,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 69,
+        "order_ts": "2026-04-10 16:04:00",
+        "city": "Bengaluru",
+        "items": 3,
+        "order_value_inr": 845.0,
+        "distance_km": 3.99,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 55.9729390050111,
+      "cancellation_probability": 0.034361097935298235,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 80,
+        "order_ts": "2026-03-21 22:39:00",
+        "city": "Pune",
+        "items": 2,
+        "order_value_inr": 416.0,
+        "distance_km": 1.87,
+        "weather": "clear",
+        "payment_mode": "cod",
+        "promo_used": 0
+      },
+      "eta_minutes": 35.719562231525266,
+      "cancellation_probability": 0.044576190180745386,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 49,
+        "order_ts": "2026-02-04 22:47:00",
+        "city": "Mumbai",
+        "items": 5,
+        "order_value_inr": 928.0,
+        "distance_km": 3.24,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 1
+      },
+      "eta_minutes": 40.18255849035903,
+      "cancellation_probability": 0.014905380319980637,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 128,
+        "order_ts": "2026-01-02 13:12:00",
+        "city": "Hyderabad",
+        "items": 1,
+        "order_value_inr": 279.0,
+        "distance_km": 3.13,
+        "weather": "rain",
+        "payment_mode": "cod",
+        "promo_used": 0
+      },
+      "eta_minutes": 45.0593521439999,
+      "cancellation_probability": 0.07454822820822224,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 215,
+        "order_ts": "2026-02-07 20:39:00",
+        "city": "Mumbai",
+        "items": 27,
+        "order_value_inr": 18116.0,
+        "distance_km": 6.98,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 1
+      },
+      "eta_minutes": 71.26591464959844,
+      "cancellation_probability": 0.020199752725845063,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 35,
+        "order_ts": "2026-03-12 19:38:00",
+        "city": "Hyderabad",
+        "items": 6,
+        "order_value_inr": 1245.0,
+        "distance_km": 1.46,
+        "weather": "heavy_rain",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 55.69546008700916,
+      "cancellation_probability": 0.14549895730127646,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 49,
+        "order_ts": "2026-04-02 16:42:00",
+        "city": "Hyderabad",
+        "items": 3,
+        "order_value_inr": 431.0,
+        "distance_km": 9.75,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 1
+      },
+      "eta_minutes": 67.47010216469074,
+      "cancellation_probability": 0.0348719523038973,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 66,
+        "order_ts": "2026-04-25 13:22:00",
+        "city": "Delhi",
+        "items": 2,
+        "order_value_inr": 387.0,
+        "distance_km": 2.44,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 44.80676703234677,
+      "cancellation_probability": 0.015220219200112314,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 221,
+        "order_ts": "2026-04-29 20:06:00",
+        "city": "Mumbai",
+        "items": 3,
+        "order_value_inr": 575.0,
+        "distance_km": 1.67,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 44.71749692700624,
+      "cancellation_probability": 0.025496038280886583,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 134,
+        "order_ts": "2026-01-14 20:09:00",
+        "city": "Delhi",
+        "items": 3,
+        "order_value_inr": 824.0,
+        "distance_km": 1.49,
+        "weather": "rain",
+        "payment_mode": "cod",
+        "promo_used": 0
+      },
+      "eta_minutes": 48.64957249616124,
+      "cancellation_probability": 0.07732822611930006,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 149,
+        "order_ts": "2026-03-01 11:26:00",
+        "city": "Hyderabad",
+        "items": 2,
+        "order_value_inr": 657.0,
+        "distance_km": 2.91,
+        "weather": "rain",
+        "payment_mode": "upi",
+        "promo_used": 1
+      },
+      "eta_minutes": 53.29436799701373,
+      "cancellation_probability": 0.012406784283510384,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 214,
+        "order_ts": "2026-03-30 14:55:00",
+        "city": "Delhi",
+        "items": 3,
+        "order_value_inr": 792.0,
+        "distance_km": 17.72,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 1
+      },
+      "eta_minutes": 111.45088705234832,
+      "cancellation_probability": 0.27397210635872854,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 97,
+        "order_ts": "2026-02-16 20:14:00",
+        "city": "Mumbai",
+        "items": 5,
+        "order_value_inr": 748.0,
+        "distance_km": 6.05,
+        "weather": "rain",
+        "payment_mode": "card",
+        "promo_used": 1
+      },
+      "eta_minutes": 68.59454307427507,
+      "cancellation_probability": 0.05214788972966582,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 228,
+        "order_ts": "2026-03-29 18:39:00",
+        "city": "Delhi",
+        "items": 1,
+        "order_value_inr": 167.0,
+        "distance_km": 2.45,
+        "weather": "clear",
+        "payment_mode": "cod",
+        "promo_used": 1
+      },
+      "eta_minutes": 46.09039296666418,
+      "cancellation_probability": 0.016240881947465556,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 172,
+        "order_ts": "2026-04-25 14:43:00",
+        "city": "Pune",
+        "items": 1,
+        "order_value_inr": 124.0,
+        "distance_km": 13.01,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 88.63059939436037,
+      "cancellation_probability": 0.06336841859124187,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 20,
+        "order_ts": "2026-02-01 15:34:00",
+        "city": "Bengaluru",
+        "items": 1,
+        "order_value_inr": 147.0,
+        "distance_km": 2.07,
+        "weather": "heavy_rain",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 54.13486194289386,
+      "cancellation_probability": 0.02629982466698802,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 192,
+        "order_ts": "2026-03-29 18:20:00",
+        "city": "Pune",
+        "items": 6,
+        "order_value_inr": 1578.0,
+        "distance_km": 4.39,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 1
+      },
+      "eta_minutes": 57.90289984655776,
+      "cancellation_probability": 0.03649052850040054,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 29,
+        "order_ts": "2026-02-21 20:09:00",
+        "city": "Hyderabad",
+        "items": 2,
+        "order_value_inr": 406.0,
+        "distance_km": 4.78,
+        "weather": "heavy_rain",
+        "payment_mode": "wallet",
+        "promo_used": 0
+      },
+      "eta_minutes": 66.54140207855917,
+      "cancellation_probability": 0.09701920419297826,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 85,
+        "order_ts": "2026-04-03 20:20:00",
+        "city": "Hyderabad",
+        "items": 2,
+        "order_value_inr": 455.0,
+        "distance_km": 2.12,
+        "weather": "rain",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 44.410205240548365,
+      "cancellation_probability": 0.022943029584551928,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 113,
+        "order_ts": "2026-03-28 18:09:00",
+        "city": "Hyderabad",
+        "items": 6,
+        "order_value_inr": 866.0,
+        "distance_km": 4.45,
+        "weather": "rain",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 63.06993309838233,
+      "cancellation_probability": 0.03852474752314569,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 196,
+        "order_ts": "2026-03-20 15:06:00",
+        "city": "Mumbai",
+        "items": 2,
+        "order_value_inr": 390.0,
+        "distance_km": 2.36,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 35.93526770472149,
+      "cancellation_probability": 0.03242248272820728,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 127,
+        "order_ts": "2026-04-18 20:51:00",
+        "city": "Delhi",
+        "items": 4,
+        "order_value_inr": 502.0,
+        "distance_km": 1.63,
+        "weather": "rain",
+        "payment_mode": "cod",
+        "promo_used": 1
+      },
+      "eta_minutes": 52.38699506143447,
+      "cancellation_probability": 0.028943160333351366,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 9,
+        "order_ts": "2026-01-10 11:46:00",
+        "city": "Hyderabad",
+        "items": 6,
+        "order_value_inr": 1476.0,
+        "distance_km": 4.68,
+        "weather": "clear",
+        "payment_mode": "cod",
+        "promo_used": 0
+      },
+      "eta_minutes": 49.32419728972869,
+      "cancellation_probability": 0.1801888772647389,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 121,
+        "order_ts": "2026-02-05 14:05:00",
+        "city": "Hyderabad",
+        "items": 6,
+        "order_value_inr": 1772.0,
+        "distance_km": 6.48,
+        "weather": "clear",
+        "payment_mode": "wallet",
+        "promo_used": 0
+      },
+      "eta_minutes": 64.51736698226793,
+      "cancellation_probability": 0.12470557602513915,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 191,
+        "order_ts": "2026-04-26 12:13:00",
+        "city": "Pune",
+        "items": 1,
+        "order_value_inr": 102.0,
+        "distance_km": 0.77,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 39.54140709576819,
+      "cancellation_probability": 0.0063620187986247415,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 217,
+        "order_ts": "2026-01-11 12:06:00",
+        "city": "Mumbai",
+        "items": 3,
+        "order_value_inr": 568.0,
+        "distance_km": 0.94,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 40.94167672461327,
+      "cancellation_probability": 0.011813334484366738,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 239,
+        "order_ts": "2026-04-16 21:56:00",
+        "city": "Pune",
+        "items": 1,
+        "order_value_inr": 257.0,
+        "distance_km": 7.38,
+        "weather": "rain",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 78.97895497918043,
+      "cancellation_probability": 0.037951265079698294,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 145,
+        "order_ts": "2026-01-13 21:47:00",
+        "city": "Mumbai",
+        "items": 4,
+        "order_value_inr": 763.0,
+        "distance_km": 3.88,
+        "weather": "clear",
+        "payment_mode": "cod",
+        "promo_used": 1
+      },
+      "eta_minutes": 48.62435028403113,
+      "cancellation_probability": 0.10007875249853765,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 110,
+        "order_ts": "2026-02-27 18:55:00",
+        "city": "Hyderabad",
+        "items": 5,
+        "order_value_inr": 1207.0,
+        "distance_km": 2.2,
+        "weather": "heavy_rain",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 50.17055661015792,
+      "cancellation_probability": 0.16021266095972236,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 131,
+        "order_ts": "2026-04-30 18:53:00",
+        "city": "Delhi",
+        "items": 5,
+        "order_value_inr": 1039.0,
+        "distance_km": 4.84,
+        "weather": "heavy_rain",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 69.66297771234713,
+      "cancellation_probability": 0.13818986865543317,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 49,
+        "order_ts": "2026-02-28 11:47:00",
+        "city": "Delhi",
+        "items": 5,
+        "order_value_inr": 697.0,
+        "distance_km": 3.09,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 40.10675411343077,
+      "cancellation_probability": 0.01823661285720074,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 181,
+        "order_ts": "2026-03-27 13:29:00",
+        "city": "Hyderabad",
+        "items": 2,
+        "order_value_inr": 449.0,
+        "distance_km": 3.16,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 1
+      },
+      "eta_minutes": 49.07100332388556,
+      "cancellation_probability": 0.01101143329374646,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 176,
+        "order_ts": "2026-01-15 19:42:00",
+        "city": "Bengaluru",
+        "items": 4,
+        "order_value_inr": 510.0,
+        "distance_km": 6.24,
+        "weather": "clear",
+        "payment_mode": "cod",
+        "promo_used": 0
+      },
+      "eta_minutes": 71.61365099392042,
+      "cancellation_probability": 0.1377570735791557,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 239,
+        "order_ts": "2026-01-03 20:15:00",
+        "city": "Delhi",
+        "items": 4,
+        "order_value_inr": 756.0,
+        "distance_km": 3.39,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 56.65470610251884,
+      "cancellation_probability": 0.038141162581825684,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 34,
+        "order_ts": "2026-02-09 22:57:00",
+        "city": "Delhi",
+        "items": 5,
+        "order_value_inr": 1216.0,
+        "distance_km": 2.62,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 1
+      },
+      "eta_minutes": 39.856964937223054,
+      "cancellation_probability": 0.019637459781937122,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 220,
+        "order_ts": "2026-01-15 17:27:00",
+        "city": "Delhi",
+        "items": 5,
+        "order_value_inr": 1377.0,
+        "distance_km": 4.69,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 50.81111463207081,
+      "cancellation_probability": 0.09828537689304438,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 222,
+        "order_ts": "2026-02-02 14:18:00",
+        "city": "Delhi",
+        "items": 1,
+        "order_value_inr": 234.0,
+        "distance_km": 6.75,
+        "weather": "clear",
+        "payment_mode": "cod",
+        "promo_used": 1
+      },
+      "eta_minutes": 61.9613354791887,
+      "cancellation_probability": 0.06257513703805945,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 221,
+        "order_ts": "2026-01-17 12:30:00",
+        "city": "Mumbai",
+        "items": 3,
+        "order_value_inr": 534.0,
+        "distance_km": 1.85,
+        "weather": "clear",
+        "payment_mode": "card",
+        "promo_used": 0
+      },
+      "eta_minutes": 40.65834674877341,
+      "cancellation_probability": 0.023447626325177665,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 13,
+        "order_ts": "2026-03-16 10:37:00",
+        "city": "Delhi",
+        "items": 4,
+        "order_value_inr": 241.0,
+        "distance_km": 5.47,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 1
+      },
+      "eta_minutes": 51.913490971819115,
+      "cancellation_probability": 0.007277755714246656,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 151,
+        "order_ts": "2026-03-02 12:38:00",
+        "city": "Delhi",
+        "items": 2,
+        "order_value_inr": 419.0,
+        "distance_km": 1.65,
+        "weather": "rain",
+        "payment_mode": "cod",
+        "promo_used": 0
+      },
+      "eta_minutes": 39.53540676972109,
+      "cancellation_probability": 0.07340342375501284,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 229,
+        "order_ts": "2026-01-27 22:33:00",
+        "city": "Mumbai",
+        "items": 6,
+        "order_value_inr": 1071.0,
+        "distance_km": 4.59,
+        "weather": "clear",
+        "payment_mode": "cod",
+        "promo_used": 0
+      },
+      "eta_minutes": 50.439578941978915,
+      "cancellation_probability": 0.16987307909336213,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 14,
+        "order_ts": "2026-03-06 13:27:00",
+        "city": "Delhi",
+        "items": 1,
+        "order_value_inr": 182.0,
+        "distance_km": 0.61,
+        "weather": "clear",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 32.22992029502665,
+      "cancellation_probability": 0.010204961169936858,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 94,
+        "order_ts": "2026-04-26 21:57:00",
+        "city": "Pune",
+        "items": 1,
+        "order_value_inr": 193.0,
+        "distance_km": 2.14,
+        "weather": "rain",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 48.67133101319817,
+      "cancellation_probability": 0.0092298510062254,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 38,
+        "order_ts": "2026-04-08 18:57:00",
+        "city": "Bengaluru",
+        "items": 1,
+        "order_value_inr": 303.0,
+        "distance_km": 2.34,
+        "weather": "clear",
+        "payment_mode": "wallet",
+        "promo_used": 1
+      },
+      "eta_minutes": 48.36718237373083,
+      "cancellation_probability": 0.007345206883030852,
+      "flag": false
+    },
+    {
+      "input": {
+        "restaurant_id": 189,
+        "order_ts": "2026-01-29 20:45:00",
+        "city": "Mumbai",
+        "items": 5,
+        "order_value_inr": 1217.0,
+        "distance_km": 7.15,
+        "weather": "rain",
+        "payment_mode": "upi",
+        "promo_used": 0
+      },
+      "eta_minutes": 66.49408889409335,
+      "cancellation_probability": 0.12549185066100413,
+      "flag": true
+    },
+    {
+      "input": {
+        "restaurant_id": 127,
+        "order_ts": "2026-02-28 12:11:00",
+        "city": "Bengaluru",
+        "items": 6,
+        "order_value_inr": 1280.0,
+        "distance_km": 5.44,
+        "weather": "clear",
+        "payment_mode": "cod",
+        "promo_used": 0
+      },
+      "eta_minutes": 58.07127349294973,
+      "cancellation_probability": 0.18506994536608593,
+      "flag": true
     }
   ]
 }

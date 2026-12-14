@@ -151,6 +151,16 @@ PYTHONPATH=. python scripts/verify_artifact_hashes.py
 PYTHONPATH=. python scripts/partE_generate_docs.py
 ```
 
+The model exporter refreshes the Vercel TypeScript model parameters and the 200-row parity fixture from the saved Python pipelines. After regeneration, run the web checks from `web/`:
+
+```bash
+npm ci
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
+
 Expected measured completion summaries from this run:
 
 | Stage | Expected result |

@@ -40,11 +40,11 @@ export const anomalyResults = [
   {
     method: "Isolation Forest",
     flagged: 120,
-    truePositives: 116,
-    falsePositives: 4,
-    precision: 0.9667,
-    recall: 0.9667,
-    f1: 0.9667,
+    truePositives: 119,
+    falsePositives: 1,
+    precision: 0.9917,
+    recall: 0.9917,
+    f1: 0.9917,
   },
 ];
 
@@ -64,8 +64,8 @@ export const recommenderResults = {
 };
 
 export const driftResults = {
-  normalMaximumPsi: 0.004488,
-  shiftedDistancePsi: 5.983866,
-  shiftedWeatherPsi: 0.237578,
+  normalMaximumPsi: 0.006626,
+  shiftedDistancePsi: 4.910969,
+  shiftedWeatherPsi: 0.230972,
   shiftedRows: 2_392,
 };

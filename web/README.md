@@ -6,7 +6,7 @@ The interface and backend run locally without an API key or downloaded model wei
 
 Optional local model weights can be downloaded with `PYTHONPATH=. python scripts/setup_local_models.py` when sufficient disk space and network access are available. Model-backed results are only reported when those weights are present and used.
 
-The frontend is a Next.js app that calls the repository's FastAPI backend for live ETA, cancellation-risk, health, model-info, and support responses. Analysis sections that have no API endpoint are clearly labeled as saved project results.
+The frontend calls same-origin Next.js API routes. On Vercel, those routes run TypeScript replicas exported from the saved Python pipelines; local development proxies prediction and status calls to FastAPI. A checked-in 200-row parity fixture verifies that the TypeScript ETA and cancellation predictions match the current Python artifacts. Support uses the configured provider path in the hosted app and FastAPI locally. Analysis sections with no API endpoint are labeled as saved project results.
 
 ## Vercel environment variables
 

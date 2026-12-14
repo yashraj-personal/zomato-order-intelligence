@@ -415,6 +415,7 @@ python data\generate_data.py
 python scripts\partA_clean_and_audit.py
 python scripts\partB_eta.py
 python scripts\partB_cancel.py
+python web\tools\export_models.py
 python scripts\partB_neural.py
 python scripts\partC_customer_intelligence.py
 python scripts\partD_build_index.py
@@ -679,6 +680,16 @@ PYTHONPATH=. python tests/api_checks.py
 PYTHONPATH=. python scripts/partE_uvicorn_smoke.py
 PYTHONPATH=. python scripts/verify_artifact_hashes.py
 PYTHONPATH=. python scripts/partE_generate_docs.py
+```
+
+The model exporter refreshes the Vercel TypeScript model parameters and the 200-row parity fixture from the saved Python pipelines. After regeneration, run the web checks from `web/`:
+
+```bash
+npm ci
+npm test
+npm run lint
+npm run typecheck
+npm run build
 ```
 
 Expected measured completion summaries from this run:
