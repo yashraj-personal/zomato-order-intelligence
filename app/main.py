@@ -281,7 +281,6 @@ def predict_cancel_risk(payload: OrderPredictionRequest, request: Request) -> Ca
 @app.post("/support/ask", response_model=SupportResponse)
 def support_ask(payload: SupportQuestionRequest, request: Request) -> SupportResponse:
     assistant = getattr(request.app.state, "support_assistant", None)
-    support_version = "part-d-deterministic-extractive-stub" if assistant is not None else "unavailable"
     requested_provider = payload.provider or "stub"
     guard = validate_input(payload.question)
     try:
@@ -322,7 +321,7 @@ def support_ask(payload: SupportQuestionRequest, request: Request) -> SupportRes
             "latency_ms": 0.0,
         }
         request.state.inference_event = {
-            "model_version": support_version,
+            "model_version": f"{result['provider_used']}:{result['model']}",
             "prediction": {"refused": True, "source_count": 0},
             "confidence": None,
             "confidence_basis": "not_applicable_non_prediction",
@@ -330,7 +329,7 @@ def support_ask(payload: SupportQuestionRequest, request: Request) -> SupportRes
         }
         return SupportResponse(**result)
     request.state.inference_event = {
-        "model_version": support_version,
+        "model_version": f"{result['provider_used']}:{result['model']}",
         "prediction": {"refused": bool(result["refused"]), "source_count": len(result["sources"])},
         "confidence": None,
         "confidence_basis": "not_applicable_non_prediction",

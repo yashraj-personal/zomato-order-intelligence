@@ -127,6 +127,9 @@ def run_endpoint_and_equality_checks() -> dict:
         assert isinstance(support_result["sources"], list) and isinstance(support_result["guardrail_decisions"], dict)
         if not support_result["refused"]:
             assert support_result["sources"]
+        support_event = json.loads((ROOT / "logs" / "predictions.jsonl").read_text(encoding="utf-8").splitlines()[-1])
+        assert support_event["request_id"] == response.headers["X-Request-ID"]
+        assert support_event["model_version"] == f"{support_result['provider_used']}:{support_result['model']}"
         print(f"POST /support/ask (in-scope): HTTP {response.status_code}; refused={support_result['refused']}; source_count={len(support_result['sources'])}.")
 
         invalid_provider = client.post("/support/ask", json={"question": normal_question, "provider": "unknown"})
